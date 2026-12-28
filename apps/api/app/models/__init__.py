@@ -25,6 +25,25 @@ from app.models.clinic import (
     PractitionerRole,
     PractitionerSchedule,
 )
+from app.models.clinical import (
+    Allergy,
+    AllergyCategory,
+    AllergySeverity,
+    AllergyStatus,
+    ClinicalNote,
+    ClinicalStatus,
+    Consciousness,
+    Diagnosis,
+    DiagnosisRank,
+    EmergencyAccessGrant,
+    Encounter,
+    EncounterStatus,
+    Icd10Code,
+    News2Risk,
+    NoteKind,
+    NoteStatus,
+    VitalSigns,
+)
 from app.models.clinical_knowledge import (
     Condition,
     ConditionAlias,

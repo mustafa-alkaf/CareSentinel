@@ -29,9 +29,13 @@ const PatientDetail = lazy(() => import('../features/clinic/pages/PatientDetailP
 const Queue = lazy(() => import('../features/clinic/pages/QueuePage'));
 const MyAppointments = lazy(() => import('../features/clinic/pages/MyAppointmentsPage'));
 const MyProfile = lazy(() => import('../features/clinic/pages/MyProfilePage'));
+const Encounter = lazy(() => import('../features/record/pages/EncounterPage'));
+const MyHealth = lazy(() => import('../features/record/pages/MyHealthPage'));
+const EmergencyAccess = lazy(() => import('../features/record/pages/EmergencyAccessPage'));
 const AuthCallback = lazy(() => import('../auth/AuthCallbackPage'));
 
 const STAFF = ['doctor', 'nurse', 'receptionist', 'clinic_admin'] as const;
+const CLINICIANS = ['doctor', 'nurse'] as const;
 
 export function AppRouter() {
   return (
@@ -65,6 +69,22 @@ export function AppRouter() {
             }
           />
           <Route
+            path="admin/emergency-access"
+            element={
+              <RequireAuth roles={['clinic_admin']}>
+                <EmergencyAccess />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="clinic/visits/:encounterId"
+            element={
+              <RequireAuth roles={CLINICIANS}>
+                <Encounter />
+              </RequireAuth>
+            }
+          />
+          <Route
             path="clinic/queue"
             element={
               <RequireAuth roles={STAFF}>
@@ -93,6 +113,14 @@ export function AppRouter() {
             element={
               <RequireAuth roles={['patient']}>
                 <MyAppointments />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="my/health"
+            element={
+              <RequireAuth roles={['patient']}>
+                <MyHealth />
               </RequireAuth>
             }
           />

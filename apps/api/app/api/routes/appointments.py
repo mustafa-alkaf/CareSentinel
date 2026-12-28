@@ -4,7 +4,8 @@ Who may do what:
 - patients book, view and cancel only their own future appointments;
 - front-desk staff (receptionist, nurse, clinic admin) book for any patient, check patients in,
   cancel and record no-shows;
-- only the assigned doctor starts and completes a consultation.
+- only the assigned doctor starts and completes a consultation. Starting opens the visit
+  (encounter); completing finishes it, and is refused while the doctor has an unsigned note.
 Patients asking for someone else's appointment get 404, so they learn nothing about it.
 """
 
@@ -19,6 +20,7 @@ from app.core.time import as_utc, utc_now
 from app.models.clinic import Appointment, AppointmentSource, AppointmentStatus
 from app.models.identity import PatientProfile
 from app.schemas.clinic import AppointmentCancel, AppointmentCreate, AppointmentRead
+from app.services import clinical
 from app.services import patients as patient_service
 from app.services.directory import practitioner_for_user
 from app.services.notifications import queue_notifier
@@ -136,10 +138,17 @@ def cancel(
     return _apply(db, appointment, "cancel", payload.reason)
 
 
-def _apply(db: DbSession, appointment: Appointment, action: str, reason: str | None = None) -> AppointmentRead:
+def _apply(
+    db: DbSession, appointment: Appointment, action: str, reason: str | None = None, user_id: UUID | None = None
+) -> AppointmentRead:
     try:
         transition(appointment, action, reason=reason)
-    except SchedulingError as exc:
+        if action == "start":
+            clinical.open_for_appointment(db, appointment)
+        elif action == "complete" and user_id is not None:
+            clinical.finish_for_appointment(db, appointment, user_id)
+    except (SchedulingError, clinical.ClinicalError) as exc:
+        db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc
     return _commit_and_notify(db, appointment)
 
@@ -179,9 +188,9 @@ def no_show(appointment_id: UUID, db: DbSession, principal: CurrentPrincipal):
 
 @router.post("/{appointment_id}/start", response_model=AppointmentRead)
 def start(appointment_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
-    return _apply(db, _assigned_doctor_appointment(db, appointment_id, principal, user_id), "start")
+    return _apply(db, _assigned_doctor_appointment(db, appointment_id, principal, user_id), "start", user_id=user_id)
 
 
 @router.post("/{appointment_id}/complete", response_model=AppointmentRead)
 def complete(appointment_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
-    return _apply(db, _assigned_doctor_appointment(db, appointment_id, principal, user_id), "complete")
+    return _apply(db, _assigned_doctor_appointment(db, appointment_id, principal, user_id), "complete", user_id=user_id)

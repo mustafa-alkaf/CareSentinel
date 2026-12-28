@@ -5,9 +5,10 @@ set -eu
 if [ "${RUN_MIGRATIONS:-0}" = "1" ]; then
   echo "Applying database migrations"
   alembic upgrade head
-  echo "Seeding roles and importing the symptom catalogue"
+  echo "Seeding roles and importing the symptom catalogue and ICD-10-CM codes"
   python -m scripts.seed_database
   python -m scripts.import_symptom_catalog
+  python -m scripts.import_icd10
 fi
 
 if [ "${SEED_DEMO_DATA:-0}" = "1" ]; then

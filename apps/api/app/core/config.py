@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # `python -m scripts.train_baseline` (a build artifact, never committed).
     SYMPTOM_DATA_DIR: Path = REPOSITORY_ROOT / "data" / "symptom-disease"
     BASELINE_MODEL_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "baseline-svc.pkl"
+    # ICD-10-CM diagnosis codes (public domain), loaded by `python -m scripts.import_icd10`.
+    ICD10_DATA_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "icd10cm-2027.csv.gz"
+    ICD10_RELEASE: str = "2027"
+    ICD10_COMMON_CODES_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "common-primary-care.txt"
 
     # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
     OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"

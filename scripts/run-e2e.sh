@@ -41,6 +41,7 @@ export BASELINE_MODEL_PATH="$WORK/baseline-svc.pkl"
   .venv/bin/alembic upgrade head >/dev/null
   .venv/bin/python -m scripts.seed_database >/dev/null
   .venv/bin/python -m scripts.import_symptom_catalog >/dev/null
+  .venv/bin/python -m scripts.import_icd10 >/dev/null
   .venv/bin/python -m scripts.seed_demo_clinic
 )
 

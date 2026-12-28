@@ -6,7 +6,7 @@ audit events and consents can reference a stable internal user id. Roles are
 re-synchronized whenever the token's roles change.
 """
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
@@ -29,14 +29,30 @@ def _role_ids(db: Session, names: frozenset[str]) -> set:
     return {role.id for role in existing.values()}
 
 
+def _email_holder(db: Session, email: str | None) -> User | None:
+    if not email:
+        return None
+    return db.scalar(select(User).where(func.lower(User.email) == email.lower()))
+
+
 def sync_user(db: Session, principal: Principal) -> User:
-    """Create or update the local user for ``principal`` and commit only if something changed."""
+    """Create or update the local user for ``principal`` and commit only if something changed.
+
+    A user pre-created for staff (no identity-provider subject yet, for example by the demo
+    seed) is claimed by the first login with the same *verified* email. An email already held
+    by another account is never copied onto a new one, so a second account cannot collide.
+    """
     user = db.scalar(select(User).where(User.external_subject == principal.subject))
     changed = False
+    holder = _email_holder(db, principal.email) if user is None else None
+    if user is None and holder is not None and holder.external_subject is None and principal.email_verified:
+        holder.external_subject = principal.subject
+        user = holder
+        changed = True
     if user is None:
         user = User(
             external_subject=principal.subject,
-            email=principal.email,
+            email=principal.email if holder is None else None,
             first_name=principal.given_name or "",
             last_name=principal.family_name or "",
             is_active=True,
@@ -55,8 +71,13 @@ def sync_user(db: Session, principal: Principal) -> User:
         else:
             changed = True
     else:
+        email = principal.email
+        if email and (user.email or "").lower() != email.lower():
+            other = _email_holder(db, email)
+            if other is not None and other.id != user.id:
+                email = user.email  # another account holds this address; keep the current one
         for attribute, value in (
-            ("email", principal.email),
+            ("email", email),
             ("first_name", principal.given_name or ""),
             ("last_name", principal.family_name or ""),
         ):

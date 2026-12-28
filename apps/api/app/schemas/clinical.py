@@ -1,0 +1,285 @@
+"""Request and response bodies for the clinical record."""
+
+from datetime import date, datetime
+from typing import Literal
+from uuid import UUID
+
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+from app.models.clinical import (
+    AllergyCategory,
+    AllergySeverity,
+    AllergyStatus,
+    ClinicalStatus,
+    Consciousness,
+    DiagnosisRank,
+    EncounterStatus,
+    News2Risk,
+    NoteKind,
+    NoteStatus,
+)
+
+Text = Field(default=None, max_length=10_000)
+
+
+class Icd10Read(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    code: str
+    billable: bool
+    short_description: str
+    long_description: str
+
+
+# --- Vital signs ----------------------------------------------------------------------
+
+
+class VitalSignsCreate(BaseModel):
+    appointment_id: UUID | None = None
+    encounter_id: UUID | None = None
+    respiratory_rate: int | None = Field(default=None, ge=1, le=80, description="Breaths per minute")
+    spo2: int | None = Field(default=None, ge=40, le=100, description="Oxygen saturation, %")
+    on_supplemental_oxygen: bool | None = None
+    temperature_c: float | None = Field(default=None, ge=25, le=45)
+    systolic_bp: int | None = Field(default=None, ge=40, le=300, description="mmHg")
+    diastolic_bp: int | None = Field(default=None, ge=20, le=200, description="mmHg")
+    heart_rate: int | None = Field(default=None, ge=20, le=300, description="Beats per minute")
+    consciousness: Consciousness | None = None
+    weight_kg: float | None = Field(default=None, gt=0, le=500)
+    height_cm: float | None = Field(default=None, gt=20, le=260)
+    pain_score: int | None = Field(default=None, ge=0, le=10)
+
+    @model_validator(mode="after")
+    def check(self) -> "VitalSignsCreate":
+        measured = self.model_dump(exclude={"appointment_id", "encounter_id"}, exclude_none=True)
+        if not measured:
+            raise ValueError("Record at least one observation")
+        if (self.systolic_bp is None) != (self.diastolic_bp is None):
+            raise ValueError("Record both systolic and diastolic blood pressure")
+        if self.systolic_bp is not None and self.diastolic_bp is not None and self.diastolic_bp >= self.systolic_bp:
+            raise ValueError("Diastolic pressure must be lower than systolic pressure")
+        return self
+
+
+class VitalSignsRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    patient_id: UUID
+    appointment_id: UUID | None
+    encounter_id: UUID | None
+    recorded_at: datetime
+    recorded_by: str | None = None
+    respiratory_rate: int | None
+    spo2: int | None
+    on_supplemental_oxygen: bool | None
+    temperature_c: float | None
+    systolic_bp: int | None
+    diastolic_bp: int | None
+    heart_rate: int | None
+    consciousness: Consciousness | None
+    weight_kg: float | None
+    height_cm: float | None
+    bmi: float | None = None
+    pain_score: int | None
+    news2_score: int | None
+    news2_risk: News2Risk | None
+    news2_note: str | None
+
+
+# --- Notes ----------------------------------------------------------------------------
+
+
+class NoteWrite(BaseModel):
+    subjective: str | None = Text
+    objective: str | None = Text
+    assessment: str | None = Text
+    plan: str | None = Text
+
+
+class AddendumCreate(BaseModel):
+    body: str = Field(min_length=3, max_length=10_000)
+
+
+class NoteRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    encounter_id: UUID
+    author_user_id: UUID
+    author_name: str
+    kind: NoteKind
+    status: NoteStatus
+    amends_note_id: UUID | None
+    subjective: str | None
+    objective: str | None
+    assessment: str | None
+    plan: str | None
+    body: str | None
+    signed_at: datetime | None
+    created_at: datetime
+    updated_at: datetime
+
+
+# --- Diagnoses ------------------------------------------------------------------------
+
+
+class DiagnosisCreate(BaseModel):
+    code: str = Field(min_length=3, max_length=10)
+    rank: DiagnosisRank = DiagnosisRank.SECONDARY
+    is_chronic: bool = False
+    onset_on: date | None = None
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class DiagnosisUpdate(BaseModel):
+    clinical_status: ClinicalStatus | None = None
+    rank: DiagnosisRank | None = None
+    is_chronic: bool | None = None
+    resolved_on: date | None = None
+    comment: str | None = Field(default=None, max_length=500)
+
+
+class DiagnosisRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    patient_id: UUID
+    encounter_id: UUID
+    code: str
+    description: str
+    rank: DiagnosisRank
+    clinical_status: ClinicalStatus
+    is_chronic: bool
+    onset_on: date | None
+    resolved_on: date | None
+    comment: str | None
+    recorded_at: datetime
+
+
+# --- Allergies ------------------------------------------------------------------------
+
+
+class AllergyCreate(BaseModel):
+    substance: str = Field(min_length=2, max_length=160)
+    category: AllergyCategory
+    drug_code: str | None = Field(default=None, max_length=80)
+    drug_class: str | None = Field(default=None, max_length=80)
+    reaction: str | None = Field(default=None, max_length=300)
+    severity: AllergySeverity | None = None
+
+
+class AllergyUpdate(BaseModel):
+    status: AllergyStatus | None = None
+    reaction: str | None = Field(default=None, max_length=300)
+    severity: AllergySeverity | None = None
+
+
+class AllergyRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    substance: str
+    category: AllergyCategory
+    drug_code: str | None
+    drug_class: str | None
+    reaction: str | None
+    severity: AllergySeverity | None
+    status: AllergyStatus
+    created_at: datetime
+
+
+class AllergyList(BaseModel):
+    reviewed_at: datetime | None
+    allergies: list[AllergyRead]
+
+
+# --- Encounters -----------------------------------------------------------------------
+
+
+class EncounterPatient(BaseModel):
+    id: UUID
+    name: str
+    medical_record_number: str
+    date_of_birth: date | None
+    sex_at_birth: str | None
+
+
+class EncounterRead(BaseModel):
+    id: UUID
+    status: EncounterStatus
+    appointment_id: UUID | None
+    patient: EncounterPatient
+    practitioner_id: UUID
+    practitioner_name: str
+    started_at: datetime
+    finished_at: datetime | None
+    chief_complaint: str | None
+    vitals: list[VitalSignsRead]
+    notes: list[NoteRead]
+    diagnoses: list[DiagnosisRead]
+    allergies: AllergyList
+
+
+class EncounterSummary(BaseModel):
+    id: UUID
+    status: EncounterStatus
+    practitioner_name: str
+    started_at: datetime
+    finished_at: datetime | None
+    chief_complaint: str | None
+    primary_diagnosis: str | None
+
+
+class ChiefComplaintUpdate(BaseModel):
+    chief_complaint: str | None = Field(default=None, max_length=1000)
+
+
+# --- Patient-level views --------------------------------------------------------------
+
+
+class AccessRead(BaseModel):
+    basis: Literal["treating", "emergency"] | None
+    can_request_emergency: bool
+    emergency_expires_at: datetime | None
+
+
+class EmergencyAccessCreate(BaseModel):
+    reason: str = Field(min_length=15, max_length=1000, description="Why the record is needed now")
+
+
+class EmergencyAccessRead(BaseModel):
+    id: UUID
+    user_id: UUID
+    user_name: str
+    patient_id: UUID
+    patient_name: str
+    medical_record_number: str
+    reason: str
+    granted_at: datetime
+    expires_at: datetime
+
+
+class ClinicalSummary(BaseModel):
+    allergies: AllergyList
+    problems: list[DiagnosisRead]
+    latest_vitals: VitalSignsRead | None
+    recent_encounters: list[EncounterSummary]
+
+
+TimelineKind = Literal["appointment", "encounter", "vitals", "diagnosis", "note", "allergy"]
+
+
+class TimelineEvent(BaseModel):
+    kind: TimelineKind
+    occurred_at: datetime
+    title: str
+    detail: str | None = None
+    status: str | None = None
+    reference_id: UUID
+    encounter_id: UUID | None = None
+
+
+class Timeline(BaseModel):
+    patient_id: UUID
+    events: list[TimelineEvent]

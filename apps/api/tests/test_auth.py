@@ -156,3 +156,38 @@ def test_audit_log_is_admin_only_and_lists_events(client, db_session, make_token
     assert body["total"] == 1
     assert body["items"][0]["actor_email"] == "kc-doc@example.com"
     assert body["items"][0]["status_code"] == 200
+
+
+def test_first_login_claims_a_precreated_staff_user_with_verified_email(client, db_session, make_token):
+    precreated = User(email="new.doctor@example.com", first_name="New", last_name="Doctor", is_verified=True)
+    db_session.add(precreated)
+    db_session.commit()
+    token = make_token(roles=["doctor"], subject="kc-new", email="New.Doctor@example.com")
+    body = client.get("/api/v1/me", headers=bearer(token)).json()
+    assert body["user_id"] == str(precreated.id)
+    db_session.refresh(precreated)
+    assert precreated.external_subject == "kc-new"
+
+
+def test_unverified_or_duplicate_emails_never_take_over_or_crash(client, db_session, make_token):
+    precreated = User(email="shared@example.com", first_name="Pre", last_name="Created", is_verified=True)
+    db_session.add(precreated)
+    db_session.commit()
+    unverified = make_token(
+        roles=["patient"], subject="kc-unverified", email="shared@example.com", email_verified=False
+    )
+    response = client.get("/api/v1/me", headers=bearer(unverified))
+    assert response.status_code == 200
+    assert response.json()["user_id"] != str(precreated.id)
+    db_session.refresh(precreated)
+    assert precreated.external_subject is None
+    newcomer = db_session.scalar(select(User).where(User.external_subject == "kc-unverified"))
+    assert newcomer.email is None  # the address belongs to another account
+
+    # An existing user whose identity-provider email changes to a taken address keeps their own.
+    client.get("/api/v1/me", headers=bearer(make_token(roles=["patient"], subject="kc-mover")))
+    moved = make_token(roles=["patient"], subject="kc-mover", email="shared@example.com")
+    assert client.get("/api/v1/me", headers=bearer(moved)).status_code == 200
+    mover = db_session.scalar(select(User).where(User.external_subject == "kc-mover"))
+    db_session.refresh(mover)
+    assert mover.email == "kc-mover@example.com"

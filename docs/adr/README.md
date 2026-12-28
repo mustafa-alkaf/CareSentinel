@@ -11,3 +11,5 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0005](0005-postgres-with-pgvector.md) | PostgreSQL with pgvector as the single database | Accepted |
 | [0006](0006-live-queue-signals-without-patient-data.md) | Live queue: WebSocket signals that carry no patient data | Accepted |
 | [0007](0007-browser-tests-sign-their-own-tokens.md) | Browser tests sign their own tokens with throwaway keys | Accepted |
+| [0008](0008-clinical-access-needs-a-care-relationship.md) | Clinical records need a care relationship, with audited emergency access | Accepted |
+| [0009](0009-clinical-record-is-append-only.md) | The clinical record is append-only, and NEWS2 is stored when vitals are recorded | Accepted |

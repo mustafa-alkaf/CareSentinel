@@ -10,8 +10,11 @@ from app.api.deps import require_roles
 from app.core.security import Role
 from app.db.session import get_db
 from app.models.audit import AuditEvent
+from app.models.clinical import EmergencyAccessGrant
 from app.models.identity import User
 from app.schemas.audit import AuditEventPage, AuditEventRead
+from app.schemas.clinical import EmergencyAccessRead
+from app.services.emergency_access import present_grants
 
 router = APIRouter(tags=["governance"], dependencies=[Depends(require_roles(Role.CLINIC_ADMIN))])
 
@@ -48,3 +51,14 @@ def list_audit_events(
             )
         )
     return AuditEventPage(total=total, limit=limit, offset=offset, items=items)
+
+
+@router.get("/audit/emergency-access", response_model=list[EmergencyAccessRead])
+def list_emergency_access(
+    db: Annotated[Session, Depends(get_db)], limit: int = Query(100, ge=1, le=500)
+) -> list[EmergencyAccessRead]:
+    """Every 'break the glass' access, newest first, with the reason the clinician gave."""
+    grants = db.scalars(
+        select(EmergencyAccessGrant).order_by(EmergencyAccessGrant.granted_at.desc()).limit(limit)
+    ).all()
+    return present_grants(db, grants)

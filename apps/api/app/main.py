@@ -45,7 +45,7 @@ if settings.CORS_ORIGINS:
         allow_credentials=True,
         allow_methods=["*"],
         allow_headers=["*"],
-        expose_headers=["X-Request-ID"],
+        expose_headers=["X-Request-ID", "X-Emergency-Access"],
     )
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 app.include_router(realtime_router, prefix=settings.API_V1_PREFIX)

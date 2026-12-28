@@ -1,0 +1,224 @@
+"""A patient's clinical record: summary, timeline, vitals, allergies, problems and access.
+
+Staff routes check the care relationship on every request (see services/clinical_access.py).
+Patients read their own record under /patients/me; they cannot change it.
+"""
+
+from uuid import UUID
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+
+from app.api.clinical_support import clinical_errors, clinical_patient, load_patient
+from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, require_roles
+from app.core.security import Role
+from app.models.clinical import Allergy, Diagnosis, Encounter, VitalSigns
+from app.schemas.clinical import (
+    AccessRead,
+    AllergyCreate,
+    AllergyList,
+    AllergyRead,
+    AllergyUpdate,
+    ClinicalSummary,
+    DiagnosisRead,
+    DiagnosisUpdate,
+    EmergencyAccessCreate,
+    EmergencyAccessRead,
+    EncounterSummary,
+    Timeline,
+    VitalSignsCreate,
+    VitalSignsRead,
+)
+from app.services import clinical, clinical_views
+from app.services import patients as patient_service
+from app.services.clinical_access import decide, grant_emergency_access
+from app.services.emergency_access import present_grants
+from app.services.notifications import queue_notifier
+from app.services.scheduling import local_date
+
+router = APIRouter(prefix="/patients", tags=["clinical record"])
+patient_only = Depends(require_roles(Role.PATIENT))
+clinicians = Depends(require_roles(Role.DOCTOR, Role.NURSE))
+
+
+# --- The signed-in patient's own record (declared before /{patient_id}) ---------------
+
+
+def _own(db: DbSession, user_id: UUID):
+    patient = patient_service.patient_for_user(db, user_id)
+    if patient is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Complete your patient profile first")
+    return patient
+
+
+@router.get("/me/clinical-summary", response_model=ClinicalSummary, dependencies=[patient_only])
+def my_summary(db: DbSession, user_id: CurrentUserId) -> ClinicalSummary:
+    return clinical_views.summary(db, _own(db, user_id))
+
+
+@router.get("/me/timeline", response_model=Timeline, dependencies=[patient_only])
+def my_timeline(db: DbSession, user_id: CurrentUserId, limit: int = Query(200, ge=1, le=500)) -> Timeline:
+    return clinical_views.timeline(db, _own(db, user_id), limit)
+
+
+# --- Access ---------------------------------------------------------------------------
+
+
+@router.get("/{patient_id}/access", response_model=AccessRead)
+def access(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId) -> AccessRead:
+    """Whether the caller can open this patient's clinical record, and if not, whether they may break the glass."""
+    load_patient(db, patient_id)
+    decision = decide(db, principal, user_id, patient_id)
+    return AccessRead(
+        basis=decision.basis.value if decision.basis else None,
+        can_request_emergency=decision.can_request_emergency,
+        emergency_expires_at=decision.emergency_expires_at,
+    )
+
+
+@router.post("/{patient_id}/emergency-access", response_model=EmergencyAccessRead, status_code=201)
+def request_emergency_access(
+    patient_id: UUID,
+    payload: EmergencyAccessCreate,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+) -> EmergencyAccessRead:
+    load_patient(db, patient_id)
+    with clinical_errors(db):
+        grant = grant_emergency_access(db, principal, user_id, patient_id, payload.reason)
+    db.commit()
+    return present_grants(db, [grant])[0]
+
+
+# --- Summary and timeline -------------------------------------------------------------
+
+
+@router.get("/{patient_id}/clinical-summary", response_model=ClinicalSummary, dependencies=[clinicians])
+def summary(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
+    return clinical_views.summary(db, clinical_patient(db, principal, user_id, patient_id))
+
+
+@router.get("/{patient_id}/timeline", response_model=Timeline, dependencies=[clinicians])
+def timeline(
+    patient_id: UUID,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+    limit: int = Query(200, ge=1, le=500),
+):
+    return clinical_views.timeline(db, clinical_patient(db, principal, user_id, patient_id), limit)
+
+
+@router.get("/{patient_id}/encounters", response_model=list[EncounterSummary], dependencies=[clinicians])
+def encounters(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    rows = db.scalars(
+        select(Encounter).where(Encounter.patient_id == patient.id).order_by(Encounter.started_at.desc())
+    ).all()
+    return clinical_views.encounter_summaries(db, list(rows))
+
+
+# --- Vital signs ----------------------------------------------------------------------
+
+
+@router.post("/{patient_id}/vitals", response_model=VitalSignsRead, status_code=201, dependencies=[clinicians])
+def record_vitals(
+    patient_id: UUID, payload: VitalSignsCreate, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId
+):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    with clinical_errors(db):
+        vitals = clinical.record_vitals(db, patient, payload, user_id)
+    db.commit()
+    if payload.appointment_id is not None:
+        # The waiting-room board shows each patient's latest NEWS2.
+        queue_notifier.publish(local_date(vitals.recorded_at))
+    return clinical.present_vitals(db, [vitals])[0]
+
+
+@router.get("/{patient_id}/vitals", response_model=list[VitalSignsRead], dependencies=[clinicians])
+def list_vitals(
+    patient_id: UUID,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+    limit: int = Query(50, ge=1, le=500),
+):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    rows = db.scalars(
+        select(VitalSigns)
+        .where(VitalSigns.patient_id == patient.id, VitalSigns.entered_in_error.is_(False))
+        .order_by(VitalSigns.recorded_at.desc())
+        .limit(limit)
+    ).all()
+    return clinical.present_vitals(db, rows)
+
+
+# --- Allergies ------------------------------------------------------------------------
+
+
+@router.get("/{patient_id}/allergies", response_model=AllergyList, dependencies=[clinicians])
+def list_allergies(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
+    return clinical_views.allergy_list(db, clinical_patient(db, principal, user_id, patient_id))
+
+
+@router.post("/{patient_id}/allergies", response_model=AllergyRead, status_code=201, dependencies=[clinicians])
+def add_allergy(
+    patient_id: UUID, payload: AllergyCreate, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId
+):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    with clinical_errors(db):
+        allergy = clinical.add_allergy(db, patient, payload, user_id)
+    db.commit()
+    return AllergyRead.model_validate(allergy)
+
+
+@router.post("/{patient_id}/allergies/reviewed", response_model=AllergyList, dependencies=[clinicians])
+def confirm_reviewed(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
+    """Confirm the list with the patient. With no allergies listed this records 'no known allergies'."""
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    clinical.confirm_allergies_reviewed(db, patient)
+    db.commit()
+    return clinical_views.allergy_list(db, patient)
+
+
+@router.patch("/{patient_id}/allergies/{allergy_id}", response_model=AllergyRead, dependencies=[clinicians])
+def update_allergy(
+    patient_id: UUID,
+    allergy_id: UUID,
+    payload: AllergyUpdate,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    allergy = db.get(Allergy, allergy_id)
+    if allergy is None or allergy.patient_id != patient.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Allergy not found")
+    with clinical_errors(db):
+        clinical.update_allergy(allergy, payload)
+    db.commit()
+    return AllergyRead.model_validate(allergy)
+
+
+# --- Problem list ---------------------------------------------------------------------
+
+
+@router.patch("/{patient_id}/diagnoses/{diagnosis_id}", response_model=DiagnosisRead, dependencies=[clinicians])
+def update_diagnosis(
+    patient_id: UUID,
+    diagnosis_id: UUID,
+    payload: DiagnosisUpdate,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+):
+    patient = clinical_patient(db, principal, user_id, patient_id, doctor_only=True)
+    diagnosis = db.get(Diagnosis, diagnosis_id)
+    if diagnosis is None or diagnosis.patient_id != patient.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Diagnosis not found")
+    with clinical_errors(db):
+        clinical.update_diagnosis(db, diagnosis, payload)
+    db.commit()
+    read = DiagnosisRead.model_validate(diagnosis)
+    return read

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button } from 'primereact/button';
 import { Column } from 'primereact/column';
@@ -14,6 +15,8 @@ import { getMyPractitioner, getPractitioners, getQueue, runAppointmentAction } f
 import { AppointmentStatusTag, UrgencyTag } from '../components/AppointmentStatusTag';
 import { dateInZone, formatTime, useClinicTimezone } from '../time';
 import { useQueueEvents } from '../useQueueEvents';
+import { News2Badge } from '../../record/components/News2Badge';
+import { VitalsDialog } from '../../record/components/VitalsDialog';
 import type { AppointmentAction, QueueEntry } from '../types';
 
 const LIVE_LABEL = {
@@ -28,6 +31,9 @@ export default function QueuePage() {
   const queryClient = useQueryClient();
   const isDoctor = hasAnyRole(session.roles, ['doctor']);
   const isFrontDesk = hasAnyRole(session.roles, ['receptionist', 'nurse', 'clinic_admin']);
+  const isClinician = hasAnyRole(session.roles, ['doctor', 'nurse']);
+  const navigate = useNavigate();
+  const [vitalsFor, setVitalsFor] = useState<QueueEntry | null>(null);
   const today = dateInZone(new Date(), timeZone);
 
   const me = useQuery({
@@ -60,7 +66,13 @@ export default function QueuePage() {
   const action = useMutation({
     mutationFn: ({ id, kind }: { id: string; kind: AppointmentAction }) =>
       runAppointmentAction(id, kind),
-    onSuccess: refresh,
+    onSuccess: (appointment, { kind }) => {
+      refresh();
+      // Calling a patient in opens their visit.
+      if (kind === 'start' && appointment.encounter_id) {
+        navigate(`/clinic/visits/${appointment.encounter_id}`);
+      }
+    },
   });
 
   const actions = (entry: QueueEntry) => {
@@ -90,11 +102,31 @@ export default function QueuePage() {
       if (new Date(entry.start_at) < new Date())
         buttons.push(button('no-show', 'No-show', 'pi pi-times', 'danger'));
     }
+    if (isClinician && (entry.status === 'checked_in' || entry.status === 'in_consultation'))
+      buttons.push(
+        <Button
+          key="vitals"
+          label="Vitals"
+          icon="pi pi-heart"
+          size="small"
+          outlined
+          onClick={() => setVitalsFor(entry)}
+        />,
+      );
     if (isDoctor && mine && entry.status === 'checked_in')
       buttons.push(button('start', 'Call in', 'pi pi-megaphone'));
-    if (isDoctor && mine && entry.status === 'in_consultation') {
+    if (isClinician && entry.encounter_id && entry.status === 'in_consultation')
+      buttons.push(
+        <Button
+          key="open"
+          label="Open visit"
+          icon="pi pi-folder-open"
+          size="small"
+          onClick={() => navigate(`/clinic/visits/${entry.encounter_id}`)}
+        />,
+      );
+    if (isDoctor && mine && entry.status === 'in_consultation')
       buttons.push(button('complete', 'Complete', 'pi pi-check', 'success'));
-    }
     return <div className="row-actions">{buttons}</div>;
   };
 
@@ -159,11 +191,28 @@ export default function QueuePage() {
             body={(e: QueueEntry) => <AppointmentStatusTag status={e.status} />}
           />
           <Column
+            header="NEWS2"
+            body={(e: QueueEntry) => <News2Badge score={e.news2_score} risk={e.news2_risk} />}
+          />
+          <Column
             header="Waiting"
             body={(e: QueueEntry) => (e.waiting_minutes === null ? '' : `${e.waiting_minutes} min`)}
           />
           <Column header="" body={actions} />
         </DataTable>
+      )}
+      {vitalsFor && (
+        <VitalsDialog
+          visible
+          patientId={vitalsFor.patient.id}
+          patientName={vitalsFor.patient.name}
+          appointmentId={vitalsFor.id}
+          onHide={() => setVitalsFor(null)}
+          onSaved={() => {
+            setVitalsFor(null);
+            refresh();
+          }}
+        />
       )}
     </>
   );

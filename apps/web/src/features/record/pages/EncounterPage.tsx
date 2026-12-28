@@ -1,0 +1,171 @@
+import { useState } from 'react';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Button } from 'primereact/button';
+import { Card } from 'primereact/card';
+import { Message } from 'primereact/message';
+import { ProgressSpinner } from 'primereact/progressspinner';
+import { Tag } from 'primereact/tag';
+import { QueryError } from '../../../components/feedback/QueryState';
+import { hasAnyRole } from '../../../auth/roles';
+import { useSession } from '../../../auth/useSession';
+import { emergencyAccessAvailable, errorMessage } from '../../../services/api';
+import { getMe } from '../../../services/queries';
+import { getMyPractitioner, runAppointmentAction } from '../../clinic/api';
+import { age, formatDateTime, formatTime, useClinicTimezone } from '../../clinic/time';
+import { getEncounter } from '../api';
+import { AllergyBanner } from '../components/AllergyPanel';
+import { DiagnosesSection } from '../components/DiagnosesSection';
+import { News2Badge } from '../components/News2Badge';
+import { NotesSection } from '../components/NotesSection';
+import { VitalsDialog } from '../components/VitalsDialog';
+import { vitalsSummary } from '../labels';
+
+export default function EncounterPage() {
+  const { encounterId = '' } = useParams();
+  const session = useSession();
+  const timeZone = useClinicTimezone();
+  const navigate = useNavigate();
+  const queryClient = useQueryClient();
+  const [vitalsOpen, setVitalsOpen] = useState(false);
+  const isDoctor = hasAnyRole(session.roles, ['doctor']);
+
+  const encounter = useQuery({
+    queryKey: ['encounter', encounterId],
+    queryFn: () => getEncounter(encounterId),
+    retry: false,
+  });
+  const me = useQuery({ queryKey: ['me'], queryFn: getMe });
+  const practitioner = useQuery({
+    queryKey: ['my-practitioner'],
+    queryFn: getMyPractitioner,
+    enabled: isDoctor,
+    retry: false,
+  });
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['encounter', encounterId] });
+  const complete = useMutation({
+    mutationFn: () => runAppointmentAction(encounter.data!.appointment_id!, 'complete'),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['queue'] });
+      navigate('/clinic/queue');
+    },
+  });
+
+  if (encounter.isLoading) return <ProgressSpinner aria-label="Loading visit" />;
+  if (encounter.isError) {
+    // Clinicians outside the care team request emergency access from the patient's record.
+    if (emergencyAccessAvailable(encounter.error)) {
+      return (
+        <Message
+          severity="warn"
+          text="You are not caring for this patient. Find them under Patients and request emergency access to open their record."
+        />
+      );
+    }
+    return <QueryError message={errorMessage(encounter.error)} retry={() => encounter.refetch()} />;
+  }
+  const visit = encounter.data!;
+  const open = visit.status === 'in_progress';
+  const assigned = practitioner.data?.id === visit.practitioner_id;
+  const years = age(visit.patient.date_of_birth);
+  const latest = visit.vitals.at(-1);
+
+  return (
+    <>
+      <div className="page-heading">
+        <h1>{visit.patient.name}</h1>
+        <Tag value={visit.patient.medical_record_number} severity="secondary" />
+        <Tag
+          value={open ? 'Visit in progress' : 'Visit finished'}
+          severity={open ? 'warning' : 'success'}
+        />
+        <Link to={`/clinic/patients/${visit.patient.id}`}>Full record</Link>
+      </div>
+      <p className="muted">
+        {[years !== null ? `${years} years` : null, visit.patient.sex_at_birth]
+          .filter(Boolean)
+          .join(' · ')}{' '}
+        · {visit.practitioner_name} · started {formatDateTime(visit.started_at, timeZone)}
+        {visit.finished_at && ` · finished ${formatTime(visit.finished_at, timeZone)}`}
+      </p>
+      <AllergyBanner list={visit.allergies} />
+      {visit.chief_complaint && (
+        <p>
+          <strong>Presenting complaint:</strong> {visit.chief_complaint}
+        </p>
+      )}
+      <div className="encounter-grid">
+        <Card title="Notes">
+          <NotesSection
+            encounterId={visit.id}
+            notes={visit.notes}
+            currentUserId={me.data?.user_id ?? ''}
+            open={open}
+            timeZone={timeZone}
+            onChange={refresh}
+          />
+        </Card>
+        <div className="stack">
+          <Card title="Vital signs">
+            {latest ? (
+              <div className="stack">
+                <News2Badge
+                  score={latest.news2_score}
+                  risk={latest.news2_risk}
+                  note={latest.news2_note}
+                />
+                <span>{vitalsSummary(latest)}</span>
+                <span className="muted small">
+                  {formatTime(latest.recorded_at, timeZone)}
+                  {latest.recorded_by && ` · ${latest.recorded_by}`}
+                </span>
+              </div>
+            ) : (
+              <p className="muted">No observations yet.</p>
+            )}
+            {open && (
+              <Button
+                label="Record vitals"
+                icon="pi pi-heart"
+                size="small"
+                outlined
+                onClick={() => setVitalsOpen(true)}
+              />
+            )}
+          </Card>
+          <Card title="Diagnoses">
+            <DiagnosesSection
+              encounterId={visit.id}
+              diagnoses={visit.diagnoses}
+              canEdit={open && isDoctor}
+              onChange={refresh}
+            />
+          </Card>
+        </div>
+      </div>
+      {open && assigned && visit.appointment_id && (
+        <div className="form-actions">
+          {complete.isError && <Message severity="error" text={errorMessage(complete.error)} />}
+          <Button
+            label="Complete visit"
+            icon="pi pi-check"
+            severity="success"
+            loading={complete.isPending}
+            onClick={() => complete.mutate()}
+          />
+        </div>
+      )}
+      <VitalsDialog
+        patientId={visit.patient.id}
+        patientName={visit.patient.name}
+        encounterId={visit.id}
+        visible={vitalsOpen}
+        onHide={() => setVitalsOpen(false)}
+        onSaved={() => {
+          setVitalsOpen(false);
+          refresh();
+        }}
+      />
+    </>
+  );
+}

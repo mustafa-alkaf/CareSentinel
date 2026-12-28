@@ -68,10 +68,54 @@ def test_demo_clinic_seed_is_idempotent(db_session):
     db_session.commit()
     second = seed(db_session, today=weekday)
     db_session.commit()
-    assert first == {"departments": 4, "practitioners": 5, "schedules": 40, "patients": 12, "appointments": 6}
+    assert first == {
+        "departments": 4,
+        "practitioners": 5,
+        "schedules": 40,
+        "patients": 12,
+        "appointments": 6,
+        "visits": 0,  # no ICD-10-CM codes loaded, so no clinical history
+    }
     assert set(second.values()) == {0}
     assert db_session.scalar(select(func.count()).select_from(Practitioner)) == 5
     assert db_session.scalar(select(func.count()).select_from(PractitionerSchedule)) == 40
     assert db_session.scalar(select(func.count()).select_from(PatientProfile)) == 12
     assert db_session.scalar(select(func.count()).select_from(Appointment)) == 6
     assert seed(db_session, today=date(2030, 1, 12))["appointments"] == 0  # Saturday: closed
+
+
+def test_demo_clinic_seed_builds_a_clinical_history(db_session):
+    from datetime import date
+
+    from app.core.config import get_settings
+    from app.models.clinic import Appointment
+    from app.models.clinical import Encounter, EncounterStatus, News2Risk, VitalSigns
+    from app.models.identity import PatientProfile
+    from app.services import clinical, clinical_views
+    from scripts.import_icd10 import import_icd10
+    from scripts.seed_demo_clinic import seed
+
+    settings = get_settings()
+    import_icd10(db_session, settings.ICD10_DATA_PATH, settings.ICD10_RELEASE, settings.ICD10_COMMON_CODES_PATH)
+    counts = seed(db_session, today=date(2030, 1, 7))
+    db_session.commit()
+    assert (counts["appointments"], counts["visits"]) == (6, 5)
+    assert seed(db_session, today=date(2030, 1, 7))["visits"] == 0
+
+    aisha = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0001"))
+    summary = clinical_views.summary(db_session, aisha)
+    assert [p.code for p in summary.problems] == ["J45.20"]  # the cold resolved with its visit
+    assert [a.substance for a in summary.allergies.allergies] == ["Penicillin"]
+    kinds = {event.kind for event in clinical_views.timeline(db_session, aisha).events}
+    assert {"encounter", "vitals", "diagnosis", "note", "allergy"} <= kinds
+
+    kwame = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0004"))
+    assert sorted(p.code for p in clinical.problem_list(db_session, kwame.id)) == ["E11.9", "I10"]  # I10 listed once
+
+    # Today's board: the consultation in progress has an open visit, the urgent patient a high NEWS2.
+    in_progress = db_session.scalars(select(Encounter).where(Encounter.status == EncounterStatus.IN_PROGRESS)).all()
+    assert len(in_progress) == 1
+    fatima = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0005"))
+    triage = db_session.scalar(select(VitalSigns).where(VitalSigns.patient_id == fatima.id))
+    assert (triage.news2_score, triage.news2_risk) == (8, News2Risk.HIGH)
+    assert db_session.scalar(select(func.count()).select_from(Appointment)) == 11

@@ -70,3 +70,6 @@ class PatientProfile(UUIDPrimaryKeyMixin, TimestampMixin, Base):
     emergency_contact_name: Mapped[str | None] = mapped_column(String(240), nullable=True)
     emergency_contact_phone: Mapped[str | None] = mapped_column(String(40), nullable=True)
     emergency_contact_relationship: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    # When a clinician last confirmed the allergy list (including "no known allergies").
+    # Null means allergies were never reviewed, which prescribing checks treat as unknown.
+    allergies_reviewed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

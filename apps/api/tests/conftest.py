@@ -20,6 +20,8 @@ from app.db.base import Base
 from app.db.session import get_db
 from app.main import app as fastapi_app
 
+pytest_plugins = ["tests.clinic_support"]
+
 
 @pytest.fixture(scope="session", autouse=True)
 def baseline_model():

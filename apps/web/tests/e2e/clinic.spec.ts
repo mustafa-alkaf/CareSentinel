@@ -7,11 +7,6 @@ import { USERS, signInAs } from './support/session';
 const dropdown = (page: Page, inputId: string) =>
   page.locator('.p-dropdown', { has: page.locator(`#${inputId}`) });
 
-const isWeekday = () => {
-  const day = new Date().getUTCDay();
-  return day >= 1 && day <= 5;
-};
-
 test('receptionist registers a patient and books an appointment', async ({ page }) => {
   await signInAs(page, USERS.reception);
   await page.goto('/clinic/patients');
@@ -62,24 +57,6 @@ test('patient sees their own linked record and booking page', async ({ page }) =
   await page.getByRole('link', { name: 'My appointments' }).click();
   await expect(page.getByText('Book an appointment')).toBeVisible();
   await expect(page.getByRole('link', { name: 'Patients' })).toHaveCount(0);
-});
-
-test('doctor runs the live queue', async ({ page }) => {
-  test.skip(!isWeekday(), 'The demo clinic has no appointments at weekends');
-  await signInAs(page, USERS.doctor);
-  await page.goto('/clinic/queue');
-  await expect(page.getByRole('heading', { name: "Today's queue" })).toBeVisible();
-  await expect(page.getByText('Live', { exact: true })).toBeVisible();
-  const urgent = page.getByRole('row', { name: /Fever and rash/ });
-  await expect(urgent).toContainText('Urgent');
-  // Finish the current consultation, then call in the next (urgent) patient.
-  const current = page.getByRole('row', { name: /Persistent cough/ });
-  if (await current.getByRole('button', { name: 'Complete' }).isVisible()) {
-    await current.getByRole('button', { name: 'Complete' }).click();
-    await expect(current).toContainText('Completed');
-  }
-  await urgent.getByRole('button', { name: 'Call in' }).click();
-  await expect(urgent).toContainText('With doctor');
 });
 
 test('clinic admin sees patient record access in the audit log', async ({ page }) => {

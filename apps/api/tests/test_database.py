@@ -56,6 +56,13 @@ def test_model_metadata_loads():
         "practitioners",
         "practitioner_schedules",
         "appointments",
+        "icd10_codes",
+        "encounters",
+        "vital_signs",
+        "clinical_notes",
+        "diagnoses",
+        "allergies",
+        "emergency_access_grants",
     }
     assert required == set(Base.metadata.tables)
 
@@ -70,3 +77,45 @@ def test_required_unique_constraints_exist():
     assert primary_key("user_roles") == ("user_id", "role_id")
     assert Base.metadata.tables["users"].c.email.unique
     assert Base.metadata.tables["symptoms"].c.normalized_name.unique
+
+
+def test_migrated_schema_accepts_the_demo_data(tmp_path):
+    """Build the schema from the migrations (not the models) and load real data into it.
+
+    The other tests create tables from the models, so they cannot catch a migration whose
+    defaults or constraints only work on one database, such as a PostgreSQL-only `now()`.
+    """
+    import os
+    import subprocess
+    import sys
+    from datetime import date
+    from pathlib import Path
+
+    from sqlalchemy import create_engine
+    from sqlalchemy.orm import Session
+
+    from app.core.config import get_settings
+    from scripts.import_icd10 import import_icd10
+    from scripts.import_symptom_catalog import import_symptom_catalog_data
+    from scripts.seed_database import seed_roles
+    from scripts.seed_demo_clinic import seed
+
+    url = f"sqlite:///{tmp_path / 'migrated.db'}"
+    api_root = Path(__file__).resolve().parents[1]
+    subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=api_root,
+        env={**os.environ, "DATABASE_URL": url},
+        check=True,
+        capture_output=True,
+    )
+    settings = get_settings()
+    engine = create_engine(url)
+    with Session(engine) as session:
+        seed_roles(session)
+        import_symptom_catalog_data(session)
+        import_icd10(session, settings.ICD10_DATA_PATH, settings.ICD10_RELEASE, settings.ICD10_COMMON_CODES_PATH)
+        counts = seed(session, today=date(2030, 1, 7))
+        session.commit()
+    engine.dispose()
+    assert counts["visits"] == 5

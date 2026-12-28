@@ -1,4 +1,4 @@
-# Build context: repository root (the API image also needs the symptom dataset).
+# Build context: repository root (the API image also needs the datasets in data/).
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
@@ -6,7 +6,9 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_NO_CACHE_DIR=1 \
     PIP_DISABLE_PIP_VERSION_CHECK=1 \
     SYMPTOM_DATA_DIR=/opt/caresentinel/data/symptom-disease \
-    BASELINE_MODEL_PATH=/opt/caresentinel/models/baseline-svc.pkl
+    BASELINE_MODEL_PATH=/opt/caresentinel/models/baseline-svc.pkl \
+    ICD10_DATA_PATH=/opt/caresentinel/data/icd10cm/icd10cm-2027.csv.gz \
+    ICD10_COMMON_CODES_PATH=/opt/caresentinel/data/icd10cm/common-primary-care.txt
 
 RUN groupadd --system app && useradd --system --gid app --home-dir /app app
 WORKDIR /app
@@ -19,6 +21,7 @@ COPY apps/api/alembic.ini ./
 RUN python -m pip install .
 
 COPY data/symptom-disease /opt/caresentinel/data/symptom-disease
+COPY data/icd10cm /opt/caresentinel/data/icd10cm
 # The baseline model is trained from the dataset at build time, never copied in.
 RUN python -m scripts.train_baseline
 COPY --chmod=755 apps/api/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh

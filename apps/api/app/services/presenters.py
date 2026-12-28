@@ -8,8 +8,10 @@ from sqlalchemy.orm import Session
 
 from app.core.time import as_utc, utc_now
 from app.models.clinic import Appointment, AppointmentStatus, Department, Practitioner
+from app.models.clinical import Encounter
 from app.models.identity import PatientProfile
 from app.schemas.clinic import AppointmentRead, PersonName, QueueEntry
+from app.services.clinical import latest_vitals_by_appointment
 from app.services.directory import display_name
 
 
@@ -34,6 +36,10 @@ def present_appointments(db: Session, appointments: Sequence[Appointment]) -> li
             select(Department).where(Department.id.in_({p.department_id for p in practitioners.values()}))
         )
     }
+    encounters = {
+        e.appointment_id: e.id
+        for e in db.scalars(select(Encounter).where(Encounter.appointment_id.in_({a.id for a in appointments})))
+    }
     result = []
     for a in appointments:
         patient = patients[a.patient_id]
@@ -56,6 +62,7 @@ def present_appointments(db: Session, appointments: Sequence[Appointment]) -> li
                 completed_at=_optional_utc(a.completed_at),
                 cancelled_at=_optional_utc(a.cancelled_at),
                 cancellation_reason=a.cancellation_reason,
+                encounter_id=encounters.get(a.id),
             )
         )
     return result
@@ -63,6 +70,7 @@ def present_appointments(db: Session, appointments: Sequence[Appointment]) -> li
 
 def present_queue(db: Session, appointments: Sequence[Appointment], now: datetime | None = None) -> list[QueueEntry]:
     now = now or utc_now()
+    vitals = latest_vitals_by_appointment(db, {a.id for a in appointments})
     entries = []
     position = 0
     for item, base in zip(appointments, present_appointments(db, appointments), strict=True):
@@ -72,5 +80,15 @@ def present_queue(db: Session, appointments: Sequence[Appointment], now: datetim
             position += 1
             place = position
             waiting = max(0, int((now - as_utc(item.checked_in_at)).total_seconds() // 60))
-        entries.append(QueueEntry(**base.model_dump(), position=place, waiting_minutes=waiting))
+        latest = vitals.get(item.id)
+        entries.append(
+            QueueEntry(
+                **base.model_dump(),
+                position=place,
+                waiting_minutes=waiting,
+                news2_score=latest.news2_score if latest else None,
+                news2_risk=latest.news2_risk if latest else None,
+                vitals_recorded_at=as_utc(latest.recorded_at) if latest else None,
+            )
+        )
     return entries

@@ -6,6 +6,7 @@ from uuid import UUID
 from pydantic import AwareDatetime, BaseModel, ConfigDict, EmailStr, Field, computed_field, model_validator
 
 from app.models.clinic import AppointmentSource, AppointmentStatus, AppointmentUrgency, PractitionerRole
+from app.models.clinical import News2Risk
 
 
 class DepartmentCreate(BaseModel):
@@ -114,11 +115,15 @@ class AppointmentRead(BaseModel):
     completed_at: datetime | None
     cancelled_at: datetime | None
     cancellation_reason: str | None
+    encounter_id: UUID | None = Field(default=None, description="The visit, once the consultation has started")
 
 
 class QueueEntry(AppointmentRead):
     position: int | None = Field(description="Place in the waiting line (checked-in patients only)")
     waiting_minutes: int | None
+    news2_score: int | None = None
+    news2_risk: News2Risk | None = None
+    vitals_recorded_at: datetime | None = None
 
 
 class QueueResponse(BaseModel):

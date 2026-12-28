@@ -17,7 +17,7 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 | Phase | Status |
 |---|---|
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
-| **1: Clinic core** | **In progress.** Patients, staff directory, scheduling, booking and the live queue are done. Visits, prescriptions, labs and FHIR are next. |
+| **1: Clinic core** | **In progress.** Patients, scheduling, the live queue and the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline) are done. Prescriptions with safety checks and lab results are next, then synthetic-population import and FHIR. |
 | 2: ML rebuild and red-flag rules · 3: AI assistant · 4: Population health · 5: Evaluation | Planned |
 
 What works today:
@@ -25,7 +25,11 @@ What works today:
 - **Patients:** staff register and search patients; patients complete their own profile. A record created at reception is linked to the patient's login only when their email is *verified*.
 - **Scheduling:** departments, doctors and weekly schedules in the clinic's time zone. Free slots are calculated, and double-booking is impossible, enforced by the database.
 - **Appointments:** booking by reception or by patients themselves; check-in, call-in, completion, cancellation and no-show, each allowed only to the right role at the right time.
-- **Live queue:** a waiting-room board that updates instantly over WebSockets, urgent patients first, with waiting times.
+- **Live queue:** a waiting-room board that updates instantly over WebSockets, urgent patients first, with waiting times and each patient's latest NEWS2 score.
+- **Visits:** calling a patient in opens a visit. Nurses record triage vitals, and the **NEWS2** early-warning score (RCP 2017) is calculated and stored. Doctors write structured notes (subjective, objective, assessment, plan) that stay private drafts until signed; signed notes are corrected only by addenda.
+- **Diagnoses:** search across the full ICD-10-CM 2027 release (98,403 codes), ranked by code, by how often the clinic uses each code and by a curated primary-care list. Acute diagnoses resolve at the end of the visit; chronic ones build the problem list.
+- **Allergies and timeline:** allergies with severity and an allergy banner on every clinical screen, a "no known allergies" review, and one timeline of visits, vitals, notes and diagnoses. Patients see their own signed record under **My health**.
+- **Care-team access:** clinicians open only the records of patients they treat. Anyone else must *break the glass* with a written reason; the grant lasts 4 hours and administrators review it ([ADR 0008](docs/adr/0008-clinical-access-needs-a-care-relationship.md)). Nothing clinical is ever deleted: mistakes are marked as entered in error ([ADR 0009](docs/adr/0009-clinical-record-is-append-only.md)).
 - **Security:** Keycloak single sign-on with 6 roles, role and ownership checks on every endpoint, and an audit trail recording which user opened which record.
 - **Baseline symptom check** and the clinical knowledge catalogue from the original project.
 
@@ -38,7 +42,7 @@ cp .env.example .env
 docker compose up --build
 ```
 
-The first start takes a few minutes: it builds the images, imports the Keycloak realm, migrates the database and loads the clinical catalogue.
+The first start takes a few minutes: it builds the images, imports the Keycloak realm, migrates the database and loads the clinical catalogue and the ICD-10-CM codes.
 
 | Service | URL |
 |---|---|
@@ -49,15 +53,15 @@ The first start takes a few minutes: it builds the images, imports the Keycloak 
 
 ### Demo accounts (development only)
 
-All demo accounts use the password **`CareSentinel-demo-2026`**. The demo clinic (4 departments, 5 practitioners, 12 fictional patients and a queue for today on weekdays) loads automatically.
+All demo accounts use the password **`CareSentinel-demo-2026`**. The demo clinic (4 departments, 5 practitioners, 12 fictional patients with past visits, diagnoses and allergies, and a queue for today on weekdays) loads automatically.
 
 | Username | Role | What to try |
 |---|---|---|
 | `reception.demo` | Receptionist | **Patients**: register someone, then book them an appointment. **Today's queue**: check patients in. |
-| `doctor.demo` | Doctor (Dr Daniel Okafor) | **Today's queue**: complete the current consultation, then call in the next patient. |
-| `patient.demo` | Patient (Aisha Rahman) | **My appointments**: book and cancel. **My profile**. |
-| `nurse.demo` | Nurse | Check-in and the patient list |
-| `admin.demo` | Clinic admin | **Audit log**: see who opened which patient record |
+| `doctor.demo` | Doctor (Dr Daniel Okafor) | **Today's queue**: Fatima Zahra has a high NEWS2 score. Call her in, write and sign a note, add a diagnosis and complete the visit. Then open Mei Watanabe under **Patients**: she is not your patient, so you must break the glass. |
+| `patient.demo` | Patient (Aisha Rahman) | **My health**: problem list, allergies and timeline. **My appointments**: book and cancel. **My profile**. |
+| `nurse.demo` | Nurse (Priya Nair) | **Today's queue**: record vitals for a checked-in patient and watch the NEWS2 score appear. |
+| `admin.demo` | Clinic admin | **Audit log**: who opened which patient record. **Emergency access**: every break-the-glass grant and its reason. |
 | `analyst.demo` | Public health analyst | Governance APIs (the population-health dashboards arrive in Phase 4) |
 
 Open the queue as `doctor.demo` in one browser and `reception.demo` in another (or a private window): checking a patient in updates the doctor's screen instantly.
@@ -71,7 +75,7 @@ apps/api/      FastAPI core API: auth, RBAC, audit, clinical catalogue, assessme
 apps/web/      React + TypeScript + PrimeReact web app
 infra/         Keycloak realm, PostgreSQL init scripts
 docs/          Project plan, architecture decision records (docs/adr), workflow notes
-data/          Public symptom-disease dataset (seed catalogue and baseline training data)
+data/          Public datasets: symptom-disease (seed catalogue, baseline training) and ICD-10-CM codes
 scripts/       Developer scripts (local browser-test runner)
 .github/       CI: lint, types, unit, PostgreSQL migration, browser and Docker checks
 ```
@@ -86,7 +90,7 @@ make api          # starts db + keycloak containers, migrates, runs the API on :
 make web          # in a second terminal: web app on :5173
 ```
 
-Load the clinical catalogue once: `cd apps/api && .venv/bin/python -m scripts.seed_database && .venv/bin/python -m scripts.import_symptom_catalog`.
+Load the clinical catalogue once: `cd apps/api && .venv/bin/python -m scripts.seed_database && .venv/bin/python -m scripts.import_symptom_catalog && .venv/bin/python -m scripts.import_icd10`.
 
 ## Quality checks
 
@@ -102,7 +106,7 @@ The browser tests sign in as each role without Keycloak: a throwaway key pair is
 
 - **Identity:** Keycloak issues short-lived (5-minute) RS256 access tokens through the authorization-code flow with PKCE. The browser keeps tokens in session storage only.
 - **API:** every request with a token is validated locally (signature, issuer, audience `caresentinel-api`, expiry). Invalid tokens are always rejected, even on public endpoints. Users are provisioned on first login; roles are re-synchronized from each token.
-- **Authorization:** role checks in the API are the security boundary; the UI only hides what a user cannot use.
+- **Authorization:** role checks in the API are the security boundary; the UI only hides what a user cannot use. Clinical records also need a care relationship or an audited emergency grant.
 - **Audit:** each authenticated request records the user, route template, outcome, IP, user agent and request ID. Query strings are never recorded, because search text can contain health information.
 
 See [docs/adr](docs/adr) for the reasoning behind these choices.

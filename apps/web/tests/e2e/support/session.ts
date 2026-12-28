@@ -20,6 +20,9 @@ export type DemoUser = {
 export const USERS = {
   patient: { username: 'patient.demo', name: 'Aisha Rahman', roles: ['patient'] },
   doctor: { username: 'doctor.demo', name: 'Daniel Okafor', roles: ['doctor'] },
+  // A demo practitioner with no appointments with the demo patients (no Keycloak login needed here).
+  otherDoctor: { username: 'grace.lee', name: 'Grace Lee', roles: ['doctor'] },
+  nurse: { username: 'nurse.demo', name: 'Priya Nair', roles: ['nurse'] },
   reception: { username: 'reception.demo', name: 'Lucas Silva', roles: ['receptionist'] },
   admin: { username: 'admin.demo', name: 'Mei Chen', roles: ['clinic_admin'] },
 } satisfies Record<string, DemoUser>;

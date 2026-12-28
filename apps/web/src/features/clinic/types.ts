@@ -77,9 +77,16 @@ export type Appointment = {
   completed_at: string | null;
   cancelled_at: string | null;
   cancellation_reason: string | null;
+  encounter_id: string | null;
 };
 
-export type QueueEntry = Appointment & { position: number | null; waiting_minutes: number | null };
+export type QueueEntry = Appointment & {
+  position: number | null;
+  waiting_minutes: number | null;
+  news2_score: number | null;
+  news2_risk: 'low' | 'low_medium' | 'medium' | 'high' | null;
+  vitals_recorded_at: string | null;
+};
 export type QueueResponse = { date: string; timezone: string; entries: QueueEntry[] };
 
 export type BookingRequest = {
