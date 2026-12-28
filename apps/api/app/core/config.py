@@ -12,8 +12,11 @@ from sqlalchemy.engine import make_url
 if TYPE_CHECKING:
     from zoneinfo import ZoneInfo
 
-# apps/api/app/core/config.py -> repository root is four levels up.
-REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+# apps/api/app/core/config.py -> the repository root is four levels up. Installed elsewhere
+# (the Docker image keeps the code in /app), there is no repository: every path that depends
+# on it must then come from the environment, as the image's Dockerfile does.
+_HERE = Path(__file__).resolve()
+REPOSITORY_ROOT = _HERE.parents[4] if len(_HERE.parents) > 4 else Path.cwd()
 
 
 class Settings(BaseSettings):

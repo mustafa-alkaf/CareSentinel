@@ -77,10 +77,7 @@ class ConditionAlias(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
 class ConditionSymptom(Base):
     __tablename__ = "condition_symptoms"
-    __table_args__ = (
-        UniqueConstraint("condition_id", "symptom_id", name="uq_condition_symptoms_condition_symptom"),
-        CheckConstraint("weight IS NULL OR weight >= 0", name="weight_nonnegative"),
-    )
+    __table_args__ = (CheckConstraint("weight IS NULL OR weight >= 0", name="weight_nonnegative"),)
 
     condition_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("conditions.id", ondelete="CASCADE"), primary_key=True
@@ -118,15 +115,6 @@ class MedicationKnowledge(UUIDPrimaryKeyMixin, TimestampMixin, Base):
 
 class ConditionMedication(Base):
     __tablename__ = "condition_medications"
-    __table_args__ = (
-        UniqueConstraint(
-            "condition_id",
-            "medication_id",
-            "relationship_type",
-            name="uq_condition_medications_relationship",
-        ),
-    )
-
     condition_id: Mapped[uuid.UUID] = mapped_column(
         UUID(as_uuid=True), ForeignKey("conditions.id", ondelete="CASCADE"), primary_key=True
     )

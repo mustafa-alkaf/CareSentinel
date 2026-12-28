@@ -1,7 +1,5 @@
 """Session lifecycle and schema metadata tests."""
 
-from sqlalchemy import UniqueConstraint
-
 from app.db import session as session_module
 from app.db.base import Base
 
@@ -63,12 +61,12 @@ def test_model_metadata_loads():
 
 
 def test_required_unique_constraints_exist():
-    table = Base.metadata.tables["condition_medications"]
-    uniques = {
-        tuple(column.name for column in constraint.columns)
-        for constraint in table.constraints
-        if isinstance(constraint, UniqueConstraint)
-    }
-    assert ("condition_id", "medication_id", "relationship_type") in uniques
+    # Link tables are unique through their composite primary keys.
+    def primary_key(name: str) -> tuple[str, ...]:
+        return tuple(column.name for column in Base.metadata.tables[name].primary_key.columns)
+
+    assert primary_key("condition_medications") == ("condition_id", "medication_id", "relationship_type")
+    assert primary_key("condition_symptoms") == ("condition_id", "symptom_id")
+    assert primary_key("user_roles") == ("user_id", "role_id")
     assert Base.metadata.tables["users"].c.email.unique
     assert Base.metadata.tables["symptoms"].c.normalized_name.unique
