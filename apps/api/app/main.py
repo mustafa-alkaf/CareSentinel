@@ -1,0 +1,58 @@
+"""FastAPI application entry point."""
+
+import asyncio
+import logging
+from collections.abc import AsyncIterator
+from contextlib import asynccontextmanager
+
+from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from app import __version__
+from app.api.router import api_router, realtime_router
+from app.core.config import get_settings
+from app.core.logging import configure_logging
+from app.core.middleware import install_request_middleware
+from app.core.telemetry import configure_tracing
+from app.db.session import engine
+from app.schemas.health import RootResponse
+from app.services.notifications import queue_notifier
+
+settings = get_settings()
+configure_logging(settings.LOG_LEVEL)
+logger = logging.getLogger(__name__)
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncIterator[None]:
+    queue_notifier.bind(asyncio.get_running_loop())
+    logger.info("application_started", extra={"environment": settings.APP_ENV})
+    yield
+    logger.info("application_stopped")
+
+
+app = FastAPI(
+    title=settings.APP_NAME,
+    debug=settings.APP_DEBUG,
+    version=__version__,
+    lifespan=lifespan,
+)
+install_request_middleware(app)
+if settings.CORS_ORIGINS:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=settings.CORS_ORIGINS,
+        allow_credentials=True,
+        allow_methods=["*"],
+        allow_headers=["*"],
+        expose_headers=["X-Request-ID"],
+    )
+app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+app.include_router(realtime_router, prefix=settings.API_V1_PREFIX)
+configure_tracing(app, settings, engine)
+
+
+@app.get("/", response_model=RootResponse, tags=["service"])
+def root() -> RootResponse:
+    """Describe the API and point clients to its interactive documentation."""
+    return RootResponse(service=settings.APP_NAME, version=__version__, docs="/docs")

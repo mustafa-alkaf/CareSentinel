@@ -1,0 +1,33 @@
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.ipynb_checkpoints/
+
+# Node / web
+node_modules/
+dist/
+*.tsbuildinfo
+test-results/
+playwright-report/
+
+# Secrets and local settings (commit only the *.example files)
+.env
+.env.*
+!.env.example
+*.db
+apps/api/artifacts/
+apps/web/tests/e2e/.auth/

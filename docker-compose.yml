@@ -1,0 +1,104 @@
+# CareSentinel local stack. Start everything:   docker compose up --build
+# Add tracing (Jaeger UI on :16686):              docker compose --profile observability up --build
+# Development-only credentials come from .env (copy .env.example).
+name: caresentinel
+
+x-postgres-env: &postgres-env
+  POSTGRES_DB: ${POSTGRES_DB:-caresentinel}
+  POSTGRES_USER: ${POSTGRES_USER:-caresentinel}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-caresentinel-dev}
+
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    environment: *postgres-env
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./infra/postgres/init-databases.sql:/docker-entrypoint-initdb.d/01-init-databases.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    command: ["start-dev", "--import-realm"]
+    environment:
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN:-admin}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD:-admin-dev-only}
+      KC_DB: postgres
+      KC_DB_URL: jdbc:postgresql://db:5432/keycloak
+      KC_DB_USERNAME: ${POSTGRES_USER:-caresentinel}
+      KC_DB_PASSWORD: ${POSTGRES_PASSWORD:-caresentinel-dev}
+      # Browsers reach Keycloak on localhost:8080; the API reaches it as keycloak:8080.
+      # A fixed hostname keeps the token issuer identical for both.
+      KC_HOSTNAME: http://localhost:8080
+      KC_HOSTNAME_BACKCHANNEL_DYNAMIC: "true"
+      KC_HEALTH_ENABLED: "true"
+    ports:
+      - "8080:8080"
+    volumes:
+      - ./infra/keycloak:/opt/keycloak/data/import:ro
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - >-
+          exec 3<>/dev/tcp/127.0.0.1/9000 &&
+          printf 'GET /health/ready HTTP/1.1\r\nHost: localhost\r\nConnection: close\r\n\r\n' >&3 &&
+          grep -q '"UP"' <&3
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 30s
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      APP_ENV: development
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-caresentinel}:${POSTGRES_PASSWORD:-caresentinel-dev}@db:5432/${POSTGRES_DB:-caresentinel}
+      RUN_MIGRATIONS: "1"
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-1}
+      CLINIC_TIMEZONE: ${CLINIC_TIMEZONE:-UTC}
+      CORS_ORIGINS: http://localhost:5173,http://127.0.0.1:5173
+      OIDC_ISSUER: http://localhost:8080/realms/caresentinel
+      OIDC_AUDIENCE: caresentinel-api
+      OIDC_JWKS_URL: http://keycloak:8080/realms/caresentinel/protocol/openid-connect/certs
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+      keycloak:
+        condition: service_healthy
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    ports:
+      - "5173:80"
+    depends_on:
+      api:
+        condition: service_healthy
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    profiles: ["observability"]
+    environment:
+      COLLECTOR_OTLP_ENABLED: "true"
+    ports:
+      - "16686:16686"
+      - "4318:4318"
+
+volumes:
+  postgres_data:

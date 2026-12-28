@@ -1,0 +1,219 @@
+{
+  "realm": "caresentinel",
+  "displayName": "CareSentinel",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": false,
+  "resetPasswordAllowed": false,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "passwordPolicy": "length(12) and notUsername",
+  "roles": {
+    "realm": [
+      {
+        "name": "patient",
+        "description": "Person receiving care and using self-service features."
+      },
+      {
+        "name": "doctor",
+        "description": "Licensed physician who conducts consultations and approves clinical documentation."
+      },
+      {
+        "name": "nurse",
+        "description": "Nurse who records vitals and supports consultations."
+      },
+      {
+        "name": "receptionist",
+        "description": "Front-desk staff who register patients and manage appointments."
+      },
+      {
+        "name": "clinic_admin",
+        "description": "Administrator of clinic operations, staff and platform governance."
+      },
+      {
+        "name": "public_health_analyst",
+        "description": "Analyst with access to de-identified population health data only."
+      },
+      {
+        "name": "default-roles-caresentinel",
+        "description": "Granted to every new account (self-registration creates patients).",
+        "composite": true,
+        "composites": {
+          "realm": [
+            "patient",
+            "offline_access",
+            "uma_authorization"
+          ]
+        }
+      }
+    ]
+  },
+  "defaultRole": {
+    "name": "default-roles-caresentinel"
+  },
+  "clients": [
+    {
+      "clientId": "caresentinel-web",
+      "name": "CareSentinel web app",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": [
+        "http://localhost:5173/*",
+        "http://127.0.0.1:5173/*"
+      ],
+      "webOrigins": [
+        "http://localhost:5173",
+        "http://127.0.0.1:5173"
+      ],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "+"
+      },
+      "protocolMappers": [
+        {
+          "name": "caresentinel-api-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "config": {
+            "included.custom.audience": "caresentinel-api",
+            "access.token.claim": "true",
+            "id.token.claim": "false"
+          }
+        },
+        {
+          "name": "realm-roles",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-realm-role-mapper",
+          "config": {
+            "claim.name": "realm_access.roles",
+            "jsonType.label": "String",
+            "multivalued": "true",
+            "access.token.claim": "true",
+            "id.token.claim": "true",
+            "userinfo.token.claim": "true"
+          }
+        }
+      ]
+    }
+  ],
+  "users": [
+    {
+      "username": "patient.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Aisha",
+      "lastName": "Rahman",
+      "email": "patient.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "default-roles-caresentinel"
+      ]
+    },
+    {
+      "username": "doctor.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Daniel",
+      "lastName": "Okafor",
+      "email": "doctor.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "doctor"
+      ]
+    },
+    {
+      "username": "nurse.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Priya",
+      "lastName": "Nair",
+      "email": "nurse.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "nurse"
+      ]
+    },
+    {
+      "username": "reception.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Lucas",
+      "lastName": "Silva",
+      "email": "reception.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "receptionist"
+      ]
+    },
+    {
+      "username": "admin.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Mei",
+      "lastName": "Chen",
+      "email": "admin.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "clinic_admin"
+      ]
+    },
+    {
+      "username": "analyst.demo",
+      "enabled": true,
+      "emailVerified": true,
+      "firstName": "Omar",
+      "lastName": "Haddad",
+      "email": "analyst.demo@caresentinel.local",
+      "credentials": [
+        {
+          "type": "password",
+          "value": "CareSentinel-demo-2026",
+          "temporary": false
+        }
+      ],
+      "realmRoles": [
+        "public_health_analyst"
+      ]
+    }
+  ]
+}

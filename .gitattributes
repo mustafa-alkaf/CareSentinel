@@ -1,0 +1,7 @@
+* text=auto eol=lf
+*.pkl binary
+*.png binary
+*.pdf binary
+
+# Datasets are stored byte-for-byte so their checksums stay reproducible.
+data/**/*.csv -text

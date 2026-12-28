@@ -1,0 +1,103 @@
+"""Environment-backed application settings."""
+
+import json
+from functools import lru_cache
+from pathlib import Path
+from typing import TYPE_CHECKING, Annotated
+
+from pydantic import field_validator
+from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
+from sqlalchemy.engine import make_url
+
+if TYPE_CHECKING:
+    from zoneinfo import ZoneInfo
+
+# apps/api/app/core/config.py -> repository root is four levels up.
+REPOSITORY_ROOT = Path(__file__).resolve().parents[4]
+
+
+class Settings(BaseSettings):
+    """Validated configuration loaded from environment variables or `.env`."""
+
+    model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore", case_sensitive=True)
+
+    APP_NAME: str = "CareSentinel API"
+    APP_ENV: str = "development"
+    APP_DEBUG: bool = False
+    API_V1_PREFIX: str = "/api/v1"
+    DATABASE_URL: str = "postgresql+psycopg://caresentinel:caresentinel-dev@localhost:5432/caresentinel"
+    DATABASE_ECHO: bool = False
+    CORS_ORIGINS: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
+    LOG_LEVEL: str = "INFO"
+
+    # Public symptom-disease dataset, and the baseline model trained from it by
+    # `python -m scripts.train_baseline` (a build artifact, never committed).
+    SYMPTOM_DATA_DIR: Path = REPOSITORY_ROOT / "data" / "symptom-disease"
+    BASELINE_MODEL_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "baseline-svc.pkl"
+
+    # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
+    OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"
+    OIDC_AUDIENCE: str = "caresentinel-api"
+    # Optional internal URL for signing keys, e.g. http://keycloak:8080/... inside Docker,
+    # where the public issuer hostname is not reachable. Defaults to the issuer's certs endpoint.
+    OIDC_JWKS_URL: str | None = None
+
+    # Clinic operations. Schedules are defined in this IANA time zone; timestamps are stored in UTC.
+    CLINIC_TIMEZONE: str = "UTC"
+    BOOKING_HORIZON_DAYS: int = 60
+
+    # OpenTelemetry tracing is enabled only when an OTLP endpoint is configured.
+    OTEL_EXPORTER_OTLP_ENDPOINT: str | None = None
+    OTEL_SERVICE_NAME: str = "caresentinel-api"
+
+    @field_validator("CLINIC_TIMEZONE")
+    @classmethod
+    def validate_timezone(cls, value: str) -> str:
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError) as exc:
+            raise ValueError(f"Unknown time zone: {value}") from exc
+        return value
+
+    @property
+    def clinic_zone(self) -> "ZoneInfo":
+        from zoneinfo import ZoneInfo
+
+        return ZoneInfo(self.CLINIC_TIMEZONE)
+
+    @property
+    def oidc_jwks_url(self) -> str:
+        return self.OIDC_JWKS_URL or f"{self.OIDC_ISSUER.rstrip('/')}/protocol/openid-connect/certs"
+
+    @field_validator("API_V1_PREFIX")
+    @classmethod
+    def validate_prefix(cls, value: str) -> str:
+        if not value.startswith("/") or value.endswith("/"):
+            raise ValueError("API_V1_PREFIX must start with '/' and must not end with '/'")
+        return value
+
+    @field_validator("DATABASE_URL")
+    @classmethod
+    def validate_database_url(cls, value: str) -> str:
+        url = make_url(value)
+        if url.get_backend_name() not in {"postgresql", "sqlite"}:
+            raise ValueError("DATABASE_URL must use PostgreSQL (SQLite is permitted for tests)")
+        return value
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, value: object) -> object:
+        if isinstance(value, str):
+            if value.lstrip().startswith("["):
+                parsed = json.loads(value)
+                return parsed
+            return [origin.strip() for origin in value.split(",") if origin.strip()]
+        return value
+
+
+@lru_cache
+def get_settings() -> Settings:
+    """Return one cached settings instance per process."""
+    return Settings()

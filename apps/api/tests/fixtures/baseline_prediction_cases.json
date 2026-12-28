@@ -1,0 +1,6 @@
+[
+ {"name":"fungal","symptoms":["itching","skin rash","nodal skin eruptions"],"raw_label":"Fungal infection"},
+ {"name":"duplicate","symptoms":["itching","itching","skin_rash"],"raw_label":"Fungal infection"},
+ {"name":"mixed","symptoms":["itching","not real"],"raw_label":"Fungal infection"},
+ {"name":"peptic","symptoms":["vomiting","indigestion","loss of appetite","abdominal pain"],"raw_label":"Peptic ulcer diseae"}
+]

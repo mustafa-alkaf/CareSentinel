@@ -1,0 +1,92 @@
+# CareSentinel API
+
+FastAPI modular monolith: identity and roles, audit trail, clinical knowledge catalogue, and symptom assessments. Python 3.12, SQLAlchemy 2, Alembic, PostgreSQL.
+
+## Run
+
+The easiest way is the full Docker stack from the repository root (`docker compose up --build`). To run the API directly with hot reload:
+
+```bash
+cp .env.example .env
+docker compose up -d db keycloak     # from the repository root
+python3.12 -m venv .venv && source .venv/bin/activate
+python -m pip install -e ".[dev]"
+alembic upgrade head
+python -m scripts.seed_database      # roles
+python -m scripts.train_baseline          # baseline model from data/symptom-disease
+python -m scripts.import_symptom_catalog  # clinical catalogue from data/symptom-disease
+python -m scripts.seed_demo_clinic   # optional: fictional demo clinic
+uvicorn app.main:app --reload --port 8000
+```
+
+Open <http://127.0.0.1:8000/docs>. To call protected endpoints from Swagger, sign in to the web app, then paste an access token into **Authorize**.
+
+## Layout
+
+```text
+app/api/routes/   HTTP endpoints (thin: validate, call a service, return a schema)
+app/api/deps.py   Authentication and role dependencies (require_roles)
+app/core/         Settings, security (token validation), logging, middleware, telemetry
+app/services/     Business logic: assessments, catalogue, identity provisioning, audit
+app/models/       SQLAlchemy models    app/schemas/   Pydantic request/response models
+app/ml/           Framework-independent inference for the baseline SVC model
+alembic/          Migrations (the only way the schema changes)
+scripts/          Seed, import, audit and comparison commands
+```
+
+## Endpoints
+
+| Endpoint | Access |
+|---|---|
+| `GET /api/v1/health`, `/platform`, `/symptoms`, `/conditions[/{id}]` | Public |
+| `POST /api/v1/assessments/predict`, `GET /assessments/{id}[/result]` | Public (anonymous symptom check) |
+| `GET /api/v1/me` | Any signed-in user |
+| `GET /api/v1/departments`, `/practitioners`, `/practitioners/{id}/schedule`, `/practitioners/{id}/slots?date=` | Any signed-in user |
+| `POST /api/v1/departments`, `POST /practitioners`, `PUT /practitioners/{id}/schedule` | Clinic admin |
+| `GET /api/v1/practitioners/me` | Staff linked to a practitioner record |
+| `GET, POST /api/v1/patients`, `GET, PATCH /patients/{id}`, `GET /patients/{id}/appointments` | Staff |
+| `GET, POST, PUT /api/v1/patients/me` | Patient (own profile) |
+| `POST /api/v1/appointments` | Front desk (for any patient) or patient (for themselves) |
+| `GET /api/v1/appointments/mine`, `GET /appointments/{id}`, `POST /appointments/{id}/cancel` | Staff, or the patient who owns it |
+| `POST /api/v1/appointments/{id}/check-in`, `/no-show` | Receptionist, nurse, clinic admin |
+| `POST /api/v1/appointments/{id}/start`, `/complete` | The assigned doctor only |
+| `GET /api/v1/queue?date=&practitioner_id=` | Staff |
+| `WS /api/v1/queue/events` | Staff (token sent as the first message) |
+| `GET /api/v1/model-versions`, `/dataset-versions` | Clinic admin, public health analyst |
+| `GET /api/v1/audit-events` | Clinic admin |
+
+Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.
+
+## Configuration
+
+All settings are environment variables (see `.env.example` and `app/core/config.py`). The important ones:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection (SQLite is accepted for tests only) |
+| `OIDC_ISSUER`, `OIDC_AUDIENCE` | Expected token issuer and audience |
+| `OIDC_JWKS_URL` | Internal URL for signing keys, when the issuer host is not reachable from the API (Docker) |
+| `CORS_ORIGINS` | Comma-separated browser origins |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | Enables OpenTelemetry tracing when set |
+| `CLINIC_TIMEZONE` | IANA time zone of the clinic's schedules (timestamps are stored in UTC) |
+| `SYMPTOM_DATA_DIR`, `BASELINE_MODEL_PATH` | Location of the trusted baseline model and CSV data |
+
+## Checks
+
+```bash
+ruff check . && ruff format --check . && mypy app scripts
+pytest -m "not postgres"     # fast suite on in-memory SQLite
+TEST_DATABASE_URL=postgresql+psycopg://caresentinel:caresentinel-dev@localhost:5432/caresentinel_test pytest -m postgres
+```
+
+Authentication tests sign real RS256 tokens with a throwaway key, so the complete validation path is exercised without Keycloak.
+
+## Migrations
+
+```bash
+alembic upgrade head
+alembic revision --autogenerate -m "describe the change"   # always review the generated file
+alembic downgrade -1
+```
+
+The baseline model (`artifacts/baseline-svc.pkl`) is a pickle and is loaded as trusted code: always build it with `scripts.train_baseline`, never use a model file from anywhere else.
