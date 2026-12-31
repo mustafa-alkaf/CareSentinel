@@ -19,6 +19,7 @@ from app.schemas.health import RootResponse
 from app.services.formulary import get_formulary
 from app.services.lab_catalogue import get_catalogue
 from app.services.notifications import queue_notifier
+from app.services.triage_rules import get_ruleset
 
 settings = get_settings()
 configure_logging(settings.LOG_LEVEL)
@@ -28,14 +29,16 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     queue_notifier.bind(asyncio.get_running_loop())
-    # Fail fast: prescribing and result flagging must never run with broken clinical data.
-    formulary, catalogue = get_formulary(), get_catalogue()
+    # Fail fast: prescribing, result flagging and the red-flag rules must never run with
+    # broken clinical data.
+    formulary, catalogue, red_flags = get_formulary(), get_catalogue(), get_ruleset()
     logger.info(
         "application_started",
         extra={
             "environment": settings.APP_ENV,
             "formulary": formulary.version,
             "lab_catalogue": catalogue.version,
+            "red_flag_rules": red_flags.version,
         },
     )
     yield

@@ -43,6 +43,8 @@ class Settings(BaseSettings):
     ICD10_COMMON_CODES_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "common-primary-care.txt"
     FORMULARY_PATH: Path = REPOSITORY_ROOT / "data" / "formulary" / "formulary.json"
     LAB_CATALOGUE_PATH: Path = REPOSITORY_ROOT / "data" / "labs" / "catalogue.json"
+    # Deterministic red-flag triage rules, reviewed as YAML rather than as code.
+    RED_FLAG_RULES_PATH: Path = REPOSITORY_ROOT / "data" / "triage" / "red-flags.yaml"
 
     # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
     OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"

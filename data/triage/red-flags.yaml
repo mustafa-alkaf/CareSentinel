@@ -1,0 +1,1092 @@
+# CareSentinel red-flag triage rules.
+#
+# These rules run before any statistical model. A rule that fires raises the urgency of a
+# presentation; no rule can ever lower it. Rules are deliberately readable so a clinician can
+# review them without reading code: see data/triage/README.md for the file format and
+# docs/adr/0012-red-flag-rules-run-before-any-model.md for why the engine works this way.
+#
+# Teaching material. Every rule names a public source, but the thresholds have been simplified
+# for a student project and no clinician has signed them off. Do not use them to care for a
+# real patient.
+
+version: "2026.12"
+
+notice: >-
+  Red-flag rules for teaching and research use only. They are simplified from public guidance,
+  have not been clinically validated, and are not a substitute for a clinician's judgement.
+
+# Every rule cites one of these. Where no single guideline covers a red flag, it cites
+# general-emergency-practice and says so plainly.
+sources:
+  - id: news2-2017
+    title: "National Early Warning Score (NEWS) 2: standardising the assessment of acute-illness severity in the NHS"
+    publisher: "Royal College of Physicians"
+    year: 2017
+  - id: nice-ng51
+    title: "Sepsis: recognition, diagnosis and early management"
+    publisher: "NICE guideline NG51"
+    url: "https://www.nice.org.uk/guidance/ng51"
+  - id: nice-ng128
+    title: "Stroke and transient ischaemic attack in over 16s: diagnosis and initial management"
+    publisher: "NICE guideline NG128"
+    url: "https://www.nice.org.uk/guidance/ng128"
+  - id: nice-ng143
+    title: "Fever in under 5s: assessment and initial management"
+    publisher: "NICE guideline NG143"
+    url: "https://www.nice.org.uk/guidance/ng143"
+  - id: nice-ng232
+    title: "Head injury: assessment and early management"
+    publisher: "NICE guideline NG232"
+    url: "https://www.nice.org.uk/guidance/ng232"
+  - id: nice-cg151
+    title: "Neutropenic sepsis: prevention and management in people with cancer"
+    publisher: "NICE guideline CG151"
+    url: "https://www.nice.org.uk/guidance/cg151"
+  - id: nice-ng12
+    title: "Suspected cancer: recognition and referral"
+    publisher: "NICE guideline NG12"
+    url: "https://www.nice.org.uk/guidance/ng12"
+  - id: nice-ng133
+    title: "Hypertension in pregnancy: diagnosis and management"
+    publisher: "NICE guideline NG133"
+    url: "https://www.nice.org.uk/guidance/ng133"
+  - id: nice-ng136
+    title: "Hypertension in adults: diagnosis and management"
+    publisher: "NICE guideline NG136"
+    url: "https://www.nice.org.uk/guidance/ng136"
+  - id: nice-ng158
+    title: "Venous thromboembolic diseases: diagnosis, management and thrombophilia testing"
+    publisher: "NICE guideline NG158"
+    url: "https://www.nice.org.uk/guidance/ng158"
+  - id: nice-ng185
+    title: "Acute coronary syndromes"
+    publisher: "NICE guideline NG185"
+    url: "https://www.nice.org.uk/guidance/ng185"
+  - id: nice-ng225
+    title: "Self-harm: assessment, management and preventing recurrence"
+    publisher: "NICE guideline NG225"
+    url: "https://www.nice.org.uk/guidance/ng225"
+  - id: nice-ng111
+    title: "Pyelonephritis (acute): antimicrobial prescribing"
+    publisher: "NICE guideline NG111"
+    url: "https://www.nice.org.uk/guidance/ng111"
+  - id: resus-anaphylaxis
+    title: "Emergency treatment of anaphylaxis: guidelines for healthcare providers"
+    publisher: "Resuscitation Council UK"
+  - id: jbds-dka
+    title: "The management of diabetic ketoacidosis in adults"
+    publisher: "Joint British Diabetes Societies for Inpatient Care"
+  - id: bsr-gca
+    title: "Diagnosis and treatment of giant cell arteritis"
+    publisher: "British Society for Rheumatology"
+  - id: general-emergency-practice
+    title: "Time-critical presentations taught in general emergency practice; no single guideline is cited"
+    publisher: "CareSentinel"
+
+# Measurements a rule may compare. `min` and `max` are the plausible range: a value outside it
+# is a recording error, not a red flag, and is rejected rather than acted on.
+observations:
+  - name: age_years
+    label: "Age"
+    unit: "years"
+    min: 0
+    max: 130
+  - name: age_months
+    label: "Age"
+    unit: "months"
+    min: 0
+    max: 1560
+  - name: respiratory_rate
+    label: "Respiratory rate"
+    unit: "breaths/min"
+    min: 1
+    max: 80
+  - name: spo2
+    label: "Oxygen saturation"
+    unit: "%"
+    min: 40
+    max: 100
+  - name: heart_rate
+    label: "Heart rate"
+    unit: "beats/min"
+    min: 20
+    max: 300
+  - name: systolic_bp
+    label: "Systolic blood pressure"
+    unit: "mmHg"
+    min: 40
+    max: 300
+  - name: temperature_c
+    label: "Temperature"
+    unit: "°C"
+    min: 25
+    max: 45
+  - name: news2_score
+    label: "NEWS2 score"
+    unit: "points"
+    min: 0
+    max: 20
+  - name: capillary_glucose_mmol
+    label: "Capillary blood glucose"
+    unit: "mmol/L"
+    min: 0.5
+    max: 60
+  - name: gestation_weeks
+    label: "Weeks of pregnancy"
+    unit: "weeks"
+    min: 0
+    max: 45
+  - name: symptom_duration_hours
+    label: "How long the main complaint has lasted"
+    unit: "hours"
+    min: 0
+    max: 87600
+  - name: onset_to_peak_minutes
+    label: "Time from onset to worst severity"
+    unit: "minutes"
+    min: 0
+    max: 43200
+
+# Yes/no facts about the person, as opposed to a symptom they are feeling now. Each carries the
+# question to put to them, so an unanswered rule can say what it still needs.
+facts:
+  - name: pregnant
+    label: "Pregnant"
+    question: "Are you pregnant, or could you be?"
+  - name: immunosuppressed
+    label: "Immune system suppressed"
+    question: "Are you having chemotherapy, or do you take medicine that suppresses your immune system?"
+  - name: on_anticoagulant
+    label: "Taking an anticoagulant"
+    question: "Do you take a blood-thinning medicine such as warfarin, apixaban or rivaroxaban?"
+  - name: recent_head_injury
+    label: "Head injury in the last 48 hours"
+    question: "Have you hit your head in the last two days?"
+  - name: known_diabetes
+    label: "Known diabetes"
+    question: "Have you been diagnosed with diabetes?"
+  - name: known_epilepsy
+    label: "Known epilepsy or seizure disorder"
+    question: "Have you had seizures before, or been diagnosed with epilepsy?"
+  - name: suspected_infection
+    label: "An infection is suspected"
+    question: "Do you think you have an infection, or have you been treated for one recently?"
+  - name: sudden_onset
+    label: "Started suddenly"
+    question: "Did this start suddenly, over seconds or minutes?"
+  - name: recent_immobility
+    label: "Recent immobility, surgery or long travel"
+    question: "In the last six weeks, have you had surgery, been bed-bound, or travelled for more than four hours at a stretch?"
+  - name: self_harm_plan_or_means
+    label: "A plan or the means to act on thoughts of self-harm"
+    question: "Have you made a plan, or do you have the means to act on these thoughts?"
+
+# Symptoms a rule may test. `dataset_column` links a symptom to the public symptom-disease
+# dataset, so the baseline model and these rules share one vocabulary where they overlap.
+symptoms:
+  - name: unresponsive
+    label: "Unresponsive"
+    question: "Is the person awake and responding to you?"
+  - name: coma
+    label: "Unrousable"
+    question: "Can the person be woken at all?"
+    dataset_column: coma
+  - name: new_confusion
+    label: "New confusion"
+    question: "Is the person more confused than usual?"
+  - name: altered_sensorium
+    label: "Altered consciousness or awareness"
+    question: "Does the person seem drowsy, confused or not themselves?"
+    dataset_column: altered_sensorium
+  - name: breathlessness
+    label: "Breathlessness"
+    question: "Are you short of breath?"
+    dataset_column: breathlessness
+  - name: unable_to_speak_full_sentences
+    label: "Too breathless to speak in full sentences"
+    question: "Are you too breathless to finish a sentence?"
+  - name: stridor
+    label: "Noisy breathing in (stridor)"
+    question: "Is there a harsh noise when breathing in?"
+  - name: drooling
+    label: "Drooling or unable to swallow saliva"
+    question: "Are you unable to swallow your own saliva?"
+  - name: throat_tightness
+    label: "Tight throat"
+    question: "Does your throat feel like it is closing up?"
+  - name: lip_or_tongue_swelling
+    label: "Swelling of the lips or tongue"
+    question: "Are your lips or tongue swelling?"
+  - name: hives
+    label: "Hives or a sudden widespread rash"
+    question: "Has a raised, itchy rash appeared suddenly?"
+  - name: collapse
+    label: "Collapse or fainting"
+    question: "Have you collapsed or passed out?"
+  - name: chest_pain
+    label: "Chest pain"
+    question: "Do you have pain in your chest?"
+    dataset_column: chest_pain
+  - name: pain_radiating_to_arm_or_jaw
+    label: "Pain spreading to the arm, neck or jaw"
+    question: "Does the pain spread to your arm, neck or jaw?"
+  - name: sweating
+    label: "Cold sweat"
+    question: "Are you sweating or clammy?"
+    dataset_column: sweating
+  - name: nausea
+    label: "Nausea"
+    question: "Do you feel sick?"
+    dataset_column: nausea
+  - name: palpitations
+    label: "Palpitations"
+    question: "Can you feel your heart racing or pounding?"
+    dataset_column: palpitations
+  - name: face_droop
+    label: "Drooping on one side of the face"
+    question: "Has one side of the face dropped? Can the person smile evenly?"
+  - name: weakness_of_one_body_side
+    label: "Weakness down one side"
+    question: "Is one arm or leg weak, or can one arm not be held up?"
+    dataset_column: weakness_of_one_body_side
+  - name: slurred_speech
+    label: "Slurred or muddled speech"
+    question: "Is speech slurred, or are words coming out wrong?"
+    dataset_column: slurred_speech
+  - name: headache
+    label: "Headache"
+    question: "Do you have a headache?"
+    dataset_column: headache
+  - name: worst_headache_ever
+    label: "The worst headache of their life"
+    question: "Is this the worst headache you have ever had?"
+  - name: stiff_neck
+    label: "Stiff neck"
+    question: "Is your neck stiff or painful to bend forward?"
+    dataset_column: stiff_neck
+  - name: photophobia
+    label: "Light hurts the eyes"
+    question: "Does bright light hurt your eyes?"
+  - name: non_blanching_rash
+    label: "A rash that does not fade under pressure"
+    question: "Press a clear glass against the rash. Do the spots stay visible?"
+  - name: high_fever
+    label: "High fever"
+    question: "Do you have a high temperature?"
+    dataset_column: high_fever
+  - name: seizure_now
+    label: "A seizure happening now, or one after another"
+    question: "Is the person fitting right now, or have they had more than one fit without waking in between?"
+  - name: seizure
+    label: "A seizure"
+    question: "Has the person had a fit or convulsion?"
+  - name: vomiting
+    label: "Vomiting"
+    question: "Have you been sick?"
+    dataset_column: vomiting
+  - name: repeated_vomiting
+    label: "Vomiting repeatedly"
+    question: "Have you been sick more than twice?"
+  - name: vomiting_blood
+    label: "Vomiting blood"
+    question: "Is there blood in what you bring up?"
+  - name: black_tarry_stool
+    label: "Black, tar-like stools"
+    question: "Have your stools been black and sticky, like tar?"
+  - name: bloody_stool
+    label: "Blood in the stools"
+    question: "Have you seen blood when you open your bowels?"
+    dataset_column: bloody_stool
+  - name: abdominal_pain
+    label: "Abdominal pain"
+    question: "Do you have pain in your tummy?"
+    dataset_column: abdominal_pain
+  - name: abdominal_rigidity
+    label: "A hard, board-like abdomen"
+    question: "Is the tummy hard and too tender to press?"
+  - name: flank_pain
+    label: "Pain in the side or back, below the ribs"
+    question: "Do you have pain in your side or back, below the ribs?"
+  - name: burning_micturition
+    label: "Burning when passing urine"
+    question: "Does it burn or sting when you pass urine?"
+    dataset_column: burning_micturition
+  - name: bladder_discomfort
+    label: "Bladder discomfort"
+    question: "Is your bladder uncomfortable, or do you need to pass urine often?"
+    dataset_column: bladder_discomfort
+  - name: reduced_urine_output
+    label: "Passing much less urine than usual"
+    question: "Have there been far fewer wet nappies, or much less urine, than usual?"
+  - name: vaginal_bleeding
+    label: "Vaginal bleeding"
+    question: "Are you bleeding from the vagina?"
+  - name: swelling_of_face_or_hands
+    label: "Sudden swelling of the face or hands"
+    question: "Have your face, hands or feet swollen suddenly?"
+  - name: visual_disturbances
+    label: "Disturbed vision"
+    question: "Is your vision disturbed, with flashing lights, spots or double vision?"
+    dataset_column: visual_disturbances
+  - name: blurred_and_distorted_vision
+    label: "Blurred vision"
+    question: "Is your vision blurred?"
+    dataset_column: blurred_and_distorted_vision
+  - name: sudden_vision_loss
+    label: "Sudden loss of vision"
+    question: "Have you suddenly lost vision in one or both eyes?"
+  - name: red_painful_eye
+    label: "A red, painful eye"
+    question: "Is one eye red and painful?"
+  - name: scalp_tenderness
+    label: "Tender scalp"
+    question: "Is your scalp sore to touch, for example when brushing your hair?"
+  - name: jaw_pain_on_chewing
+    label: "Jaw pain when chewing"
+    question: "Does your jaw ache after chewing for a minute or two?"
+  - name: suicidal_thoughts
+    label: "Thoughts of suicide or self-harm"
+    question: "Have you had thoughts of harming yourself or ending your life?"
+  - name: testicular_pain
+    label: "Testicular pain"
+    question: "Do you have pain in a testicle?"
+  - name: calf_swelling
+    label: "A swollen calf"
+    question: "Is one calf swollen compared with the other?"
+  - name: calf_pain
+    label: "Calf pain"
+    question: "Is one calf painful?"
+  - name: blood_in_sputum
+    label: "Coughing up blood"
+    question: "Have you coughed up blood?"
+    dataset_column: blood_in_sputum
+  - name: weight_loss
+    label: "Unintended weight loss"
+    question: "Have you lost weight without trying?"
+    dataset_column: weight_loss
+  - name: loss_of_appetite
+    label: "Loss of appetite"
+    question: "Have you lost your appetite?"
+    dataset_column: loss_of_appetite
+  - name: night_sweats
+    label: "Drenching night sweats"
+    question: "Do you wake in the night soaked with sweat?"
+  - name: fatigue
+    label: "Unusual tiredness"
+    question: "Are you unusually tired?"
+    dataset_column: fatigue
+  - name: lethargy
+    label: "Lethargy"
+    question: "Is the person unusually floppy, listless or hard to rouse?"
+    dataset_column: lethargy
+  - name: sunken_eyes
+    label: "Sunken eyes"
+    question: "Do the eyes look sunken?"
+    dataset_column: sunken_eyes
+  - name: yellowish_skin
+    label: "Yellow skin"
+    question: "Has your skin turned yellow?"
+    dataset_column: yellowish_skin
+  - name: yellowing_of_eyes
+    label: "Yellow whites of the eyes"
+    question: "Have the whites of your eyes turned yellow?"
+    dataset_column: yellowing_of_eyes
+  - name: breast_lump
+    label: "A new breast lump"
+    question: "Have you found a new lump in your breast or armpit?"
+
+rules:
+  # ----- Early warning score -------------------------------------------------------------
+  - id: rf-news2-high
+    title: "NEWS2 score of 7 or more"
+    level: emergency
+    category: early_warning
+    source: news2-2017
+    rationale: >-
+      A NEWS2 aggregate of 7 or more is the threshold for an emergency response and continuous
+      monitoring, whatever the cause.
+    advice: "Needs an emergency response now: do not wait for a routine appointment."
+    when:
+      observation: news2_score
+      at_least: 7
+
+  - id: rf-news2-medium
+    title: "NEWS2 score of 5 or 6"
+    level: urgent
+    category: early_warning
+    source: news2-2017
+    rationale: >-
+      A NEWS2 aggregate of 5 or 6 is the key threshold for an urgent clinical review by a
+      clinician competent in acute illness.
+    advice: "Needs an urgent clinical review, today."
+    when:
+      all:
+        - observation: news2_score
+          at_least: 5
+        - observation: news2_score
+          at_most: 6
+
+  # ----- Airway and breathing ------------------------------------------------------------
+  - id: rf-airway-obstruction
+    title: "Possible upper-airway obstruction"
+    level: emergency
+    category: airway_breathing
+    source: general-emergency-practice
+    rationale: >-
+      Noisy breathing in, or being unable to swallow saliva, suggests the airway is narrowing.
+      The airway comes before everything else.
+    advice: "Call emergency services now. Keep the person upright and do not look inside the throat."
+    when:
+      any:
+        - symptom: stridor
+        - symptom: drooling
+
+  - id: rf-anaphylaxis
+    title: "Possible anaphylaxis"
+    level: emergency
+    category: airway_breathing
+    source: resus-anaphylaxis
+    rationale: >-
+      Sudden skin or mucosal change together with breathing or circulation trouble is the
+      pattern that defines anaphylaxis.
+    advice: >-
+      Call emergency services now. If adrenaline has been prescribed for this, use it as
+      directed and lie the person flat with their legs raised.
+    when:
+      all:
+        - any_symptom: [lip_or_tongue_swelling, hives, throat_tightness]
+        - any_symptom: [breathlessness, stridor, collapse]
+
+  - id: rf-critical-hypoxia
+    title: "Oxygen saturation at or below 91%"
+    level: emergency
+    category: airway_breathing
+    source: news2-2017
+    rationale: >-
+      On the NEWS2 scale-1 chart an oxygen saturation of 91% or less scores the maximum 3 points
+      on its own and marks severe hypoxaemia.
+    advice: "Needs emergency assessment and oxygen now."
+    when:
+      observation: spo2
+      at_most: 91
+
+  - id: rf-respiratory-distress
+    title: "Breathlessness with an abnormal respiratory rate or saturation"
+    level: emergency
+    category: airway_breathing
+    source: news2-2017
+    rationale: >-
+      Breathlessness that is already showing in the numbers, rather than reported alone, is
+      acute respiratory distress.
+    advice: "Needs emergency assessment now."
+    when:
+      all:
+        - any_symptom: [breathlessness, unable_to_speak_full_sentences]
+        - any:
+            - observation: respiratory_rate
+              at_least: 25
+            - observation: spo2
+              at_most: 93
+
+  - id: rf-pulmonary-embolism
+    title: "Possible pulmonary embolism"
+    level: emergency
+    category: airway_breathing
+    source: nice-ng158
+    rationale: >-
+      Sudden breathlessness or chest pain in someone with a swollen calf or a recent period of
+      immobility fits a pulmonary embolism, which is time-critical.
+    advice: "Needs emergency assessment today; do not wait."
+    when:
+      all:
+        - any_symptom: [breathlessness, chest_pain]
+        - fact: sudden_onset
+        - any:
+            - symptom: calf_swelling
+            - fact: recent_immobility
+
+  # ----- Circulation ---------------------------------------------------------------------
+  - id: rf-shock-hypotension
+    title: "Systolic blood pressure at or below 90 mmHg"
+    level: emergency
+    category: circulation
+    source: news2-2017
+    rationale: >-
+      A systolic pressure of 90 mmHg or less scores the maximum 3 NEWS2 points and may be the
+      first sign of shock.
+    advice: "Needs emergency assessment now. Lie the person down with their legs raised."
+    when:
+      observation: systolic_bp
+      at_most: 90
+
+  - id: rf-bradycardia
+    title: "Heart rate at or below 40 beats per minute"
+    level: emergency
+    category: circulation
+    source: news2-2017
+    rationale: "A rate of 40 or less scores the maximum 3 NEWS2 points and can precede collapse."
+    advice: "Needs emergency assessment now."
+    when:
+      observation: heart_rate
+      at_most: 40
+
+  - id: rf-severe-tachycardia
+    title: "Heart rate of 131 beats per minute or more"
+    level: urgent
+    category: circulation
+    source: news2-2017
+    rationale: "A rate of 131 or more scores the maximum 3 NEWS2 points."
+    advice: "Needs an urgent clinical review today."
+    when:
+      observation: heart_rate
+      at_least: 131
+
+  - id: rf-acute-coronary-syndrome
+    title: "Chest pain suggesting an acute coronary syndrome"
+    level: emergency
+    category: circulation
+    source: nice-ng185
+    rationale: >-
+      Chest pain with sweating, breathlessness, nausea, or pain spreading to the arm, neck or
+      jaw is treated as a possible heart attack until proven otherwise.
+    advice: >-
+      Call emergency services now. Sit the person down and keep them still while help is on
+      its way.
+    when:
+      all:
+        - symptom: chest_pain
+        - any_symptom: [sweating, breathlessness, nausea, pain_radiating_to_arm_or_jaw, collapse]
+
+  - id: rf-palpitations-with-collapse
+    title: "Palpitations with collapse or chest pain"
+    level: emergency
+    category: circulation
+    source: general-emergency-practice
+    rationale: >-
+      Fainting or chest pain during palpitations suggests a rhythm that is not maintaining the
+      circulation, which needs an ECG straight away.
+    advice: "Needs emergency assessment and an ECG now."
+    when:
+      all:
+        - symptom: palpitations
+        - any_symptom: [collapse, chest_pain]
+
+  - id: rf-hypertensive-emergency
+    title: "Very high blood pressure with new symptoms"
+    level: emergency
+    category: circulation
+    source: nice-ng136
+    rationale: >-
+      A systolic pressure of 180 mmHg or more alongside new headache, visual change, chest pain,
+      breathlessness or confusion suggests organ damage is already happening.
+    advice: "Needs same-day emergency assessment."
+    when:
+      all:
+        - observation: systolic_bp
+          at_least: 180
+        - any_symptom: [headache, visual_disturbances, chest_pain, breathlessness, altered_sensorium]
+
+  # ----- Consciousness and the nervous system --------------------------------------------
+  - id: rf-unresponsive
+    title: "Not responding"
+    level: emergency
+    category: neurological
+    source: news2-2017
+    rationale: >-
+      Anything other than alert scores 3 NEWS2 points. Someone who cannot be roused needs help
+      before any further assessment.
+    advice: "Call emergency services now and check breathing."
+    when:
+      any_symptom: [unresponsive, coma]
+
+  - id: rf-stroke-fast
+    title: "Possible stroke (FAST positive)"
+    level: emergency
+    category: neurological
+    source: nice-ng128
+    rationale: >-
+      A sudden facial droop, one-sided weakness or new speech difficulty is a positive FAST
+      test. Treatment depends on the hour it started.
+    advice: >-
+      Call emergency services now and write down the time the symptoms started; treatment
+      depends on it.
+    when:
+      all:
+        - fact: sudden_onset
+        - any_symptom: [face_droop, weakness_of_one_body_side, slurred_speech]
+
+  - id: rf-thunderclap-headache
+    title: "Headache that reached its worst within minutes"
+    level: emergency
+    category: neurological
+    source: general-emergency-practice
+    rationale: >-
+      A headache that peaks within minutes, or is the worst the person has known, is treated as
+      a subarachnoid haemorrhage until imaging says otherwise.
+    advice: "Needs emergency assessment and a brain scan now."
+    when:
+      all:
+        - symptom: headache
+        - any:
+            - symptom: worst_headache_ever
+            - observation: onset_to_peak_minutes
+              at_most: 5
+
+  - id: rf-seizure-continuing
+    title: "A seizure that has not stopped, or seizures one after another"
+    level: emergency
+    category: neurological
+    source: general-emergency-practice
+    rationale: >-
+      A prolonged seizure, or repeated seizures without recovery in between, is a medical
+      emergency.
+    advice: >-
+      Call emergency services now. Protect the head, do not restrain the person, and do not put
+      anything in their mouth.
+    when:
+      symptom: seizure_now
+
+  - id: rf-first-seizure
+    title: "A first seizure"
+    level: urgent
+    category: neurological
+    source: general-emergency-practice
+    rationale: "A first unprovoked seizure needs assessment to find the cause."
+    advice: "Needs urgent assessment today. Do not drive."
+    when:
+      all:
+        - symptom: seizure
+        - not:
+            fact: known_epilepsy
+
+  - id: rf-head-injury-warning
+    title: "Head injury with warning signs"
+    level: emergency
+    category: neurological
+    source: nice-ng232
+    rationale: >-
+      After a head injury, reduced consciousness, repeated vomiting, a seizure or new speech
+      difficulty are indications for an immediate CT head scan.
+    advice: "Needs emergency assessment and a CT head scan now."
+    when:
+      all:
+        - fact: recent_head_injury
+        - any_symptom: [altered_sensorium, new_confusion, repeated_vomiting, seizure_now, slurred_speech]
+
+  - id: rf-head-injury-anticoagulated
+    title: "Head injury while taking an anticoagulant"
+    level: emergency
+    category: neurological
+    source: nice-ng232
+    rationale: >-
+      Anticoagulation turns a minor head injury into a risk of bleeding inside the skull, which
+      may not show for hours.
+    advice: "Needs emergency assessment and a CT head scan, even if the person feels well."
+    when:
+      all:
+        - fact: recent_head_injury
+        - fact: on_anticoagulant
+
+  # ----- Infection -----------------------------------------------------------------------
+  - id: rf-sepsis-suspected
+    title: "Suspected sepsis"
+    level: emergency
+    category: infection
+    source: nice-ng51
+    rationale: >-
+      A likely infection alongside a NEWS2 score of 5 or more puts the person in the high-risk
+      group for severe illness from infection.
+    advice: "Needs an emergency response and antibiotics within the hour."
+    when:
+      all:
+        - fact: suspected_infection
+        - observation: news2_score
+          at_least: 5
+
+  - id: rf-neutropenic-sepsis
+    title: "Fever while immunosuppressed"
+    level: emergency
+    category: infection
+    source: nice-cg151
+    rationale: >-
+      Fever in someone having chemotherapy, or otherwise immunosuppressed, is treated as
+      neutropenic sepsis until a blood count says otherwise.
+    advice: "Needs emergency assessment now; do not wait for a routine appointment."
+    when:
+      all:
+        - fact: immunosuppressed
+        - any:
+            - symptom: high_fever
+            - observation: temperature_c
+              at_least: 38.0
+
+  - id: rf-meningitis
+    title: "Possible meningitis"
+    level: emergency
+    category: infection
+    source: general-emergency-practice
+    rationale: >-
+      Fever with a stiff neck, dislike of light or new confusion is the classic pattern of
+      meningitis, which moves quickly.
+    advice: "Needs emergency assessment now."
+    when:
+      all:
+        - any:
+            - symptom: high_fever
+            - observation: temperature_c
+              at_least: 38.0
+        - any_symptom: [stiff_neck, photophobia, new_confusion, altered_sensorium]
+
+  - id: rf-non-blanching-rash
+    title: "A rash that does not fade under pressure"
+    level: emergency
+    category: infection
+    source: nice-ng143
+    rationale: >-
+      A non-blanching rash can mean bacteria are already in the bloodstream. It is a red feature
+      at any age and must never be watched and waited on.
+    advice: "Call emergency services now."
+    when:
+      symptom: non_blanching_rash
+
+  - id: rf-persistent-fever
+    title: "Fever lasting more than five days"
+    level: urgent
+    category: infection
+    source: general-emergency-practice
+    rationale: >-
+      Fever that has not settled in five days needs a cause to be found rather than more
+      watchful waiting.
+    advice: "Needs an appointment within 24 hours."
+    when:
+      all:
+        - any:
+            - symptom: high_fever
+            - observation: temperature_c
+              at_least: 38.0
+        - observation: symptom_duration_hours
+          at_least: 120
+
+  - id: rf-pyelonephritis
+    title: "Urinary symptoms with fever or flank pain"
+    level: urgent
+    category: infection
+    source: nice-ng111
+    rationale: >-
+      Urinary symptoms with fever or loin pain point to infection in the kidney rather than the
+      bladder, and need treating promptly.
+    advice: "Needs an appointment within 24 hours."
+    when:
+      all:
+        - any_symptom: [burning_micturition, bladder_discomfort]
+        - any:
+            - symptom: flank_pain
+            - observation: temperature_c
+              at_least: 38.0
+
+  # ----- Children ------------------------------------------------------------------------
+  - id: rf-infant-fever
+    title: "Fever in a baby under three months"
+    level: emergency
+    category: paediatric
+    source: nice-ng143
+    rationale: >-
+      A temperature of 38°C or more in an infant under three months is a red feature on the
+      traffic-light system and needs urgent specialist assessment.
+    advice: "Take the baby to emergency care now."
+    when:
+      all:
+        - observation: age_months
+          at_most: 3
+        - observation: temperature_c
+          at_least: 38.0
+
+  - id: rf-child-dehydration
+    title: "Signs of dehydration in a young child"
+    level: urgent
+    category: paediatric
+    source: nice-ng143
+    rationale: >-
+      Reduced urine output, sunken eyes or lethargy in a child under five are amber or red
+      features that need same-day assessment.
+    advice: "Needs assessment today. Offer small amounts of fluid often in the meantime."
+    when:
+      all:
+        - observation: age_years
+          at_most: 5
+        - any_symptom: [reduced_urine_output, sunken_eyes, lethargy]
+
+  # ----- Pregnancy -----------------------------------------------------------------------
+  - id: rf-bleeding-in-pregnancy
+    title: "Vaginal bleeding in pregnancy"
+    level: emergency
+    category: obstetric
+    source: general-emergency-practice
+    rationale: >-
+      Bleeding at any stage of pregnancy needs immediate assessment of both the pregnant person
+      and the pregnancy.
+    advice: "Contact the maternity unit or emergency services now."
+    when:
+      all:
+        - fact: pregnant
+        - symptom: vaginal_bleeding
+
+  - id: rf-pre-eclampsia
+    title: "Possible pre-eclampsia"
+    level: emergency
+    category: obstetric
+    source: nice-ng133
+    rationale: >-
+      From 20 weeks, a systolic pressure of 160 mmHg or more, or 140 mmHg or more with headache,
+      visual change or sudden swelling, suggests pre-eclampsia.
+    advice: "Contact the maternity unit now for same-day assessment."
+    when:
+      all:
+        - observation: gestation_weeks
+          at_least: 20
+        - any:
+            - observation: systolic_bp
+              at_least: 160
+            - all:
+                - observation: systolic_bp
+                  at_least: 140
+                - any_symptom: [headache, visual_disturbances, swelling_of_face_or_hands]
+
+  # ----- Abdomen and gut -----------------------------------------------------------------
+  - id: rf-acute-abdomen
+    title: "Abdominal pain with rigidity or low blood pressure"
+    level: emergency
+    category: abdominal_gi
+    source: general-emergency-practice
+    rationale: >-
+      A board-like abdomen, or abdominal pain with a falling blood pressure, suggests
+      peritonitis or bleeding inside the abdomen.
+    advice: "Needs emergency surgical assessment now. Nothing to eat or drink."
+    when:
+      all:
+        - symptom: abdominal_pain
+        - any:
+            - symptom: abdominal_rigidity
+            - observation: systolic_bp
+              at_most: 100
+
+  - id: rf-gi-bleed-shock
+    title: "Gastrointestinal bleeding with signs of shock"
+    level: emergency
+    category: abdominal_gi
+    source: general-emergency-practice
+    rationale: >-
+      Vomiting blood or passing black, tar-like stools alongside a low blood pressure or a fast
+      pulse means the bleeding is significant.
+    advice: "Call emergency services now. Nothing to eat or drink."
+    when:
+      all:
+        - any_symptom: [vomiting_blood, black_tarry_stool]
+        - any:
+            - observation: systolic_bp
+              at_most: 100
+            - observation: heart_rate
+              at_least: 110
+
+  - id: rf-gi-bleed
+    title: "Vomiting blood or black, tar-like stools"
+    level: urgent
+    category: abdominal_gi
+    source: general-emergency-practice
+    rationale: "Either sign means bleeding in the upper gut and needs endoscopy."
+    advice: "Needs assessment within 24 hours, sooner if it continues."
+    when:
+      any_symptom: [vomiting_blood, black_tarry_stool]
+
+  - id: rf-new-jaundice
+    title: "New yellowing of the skin or eyes"
+    level: urgent
+    category: abdominal_gi
+    source: general-emergency-practice
+    rationale: >-
+      New jaundice can mean a blocked bile duct, a failing liver or breakdown of red blood
+      cells, and needs blood tests promptly.
+    advice: "Needs an appointment within 24 hours."
+    when:
+      any_symptom: [yellowish_skin, yellowing_of_eyes]
+
+  # ----- Possible cancer -----------------------------------------------------------------
+  - id: rf-haemoptysis
+    title: "Coughing up blood"
+    level: urgent
+    category: suspected_cancer
+    source: nice-ng12
+    rationale: >-
+      Coughing up blood is on the suspected-cancer referral pathway and may also mean infection
+      or a clot in the lung.
+    advice: "Needs an appointment within 24 hours and a chest X-ray."
+    when:
+      symptom: blood_in_sputum
+
+  - id: rf-unexplained-weight-loss
+    title: "Unintended weight loss with other systemic symptoms"
+    level: urgent
+    category: suspected_cancer
+    source: nice-ng12
+    rationale: >-
+      Weight loss nobody intended, from the age of 40 and with loss of appetite, night sweats or
+      unusual tiredness, is a suspected-cancer feature.
+    advice: "Needs an appointment within a week, and blood tests."
+    when:
+      all:
+        - symptom: weight_loss
+        - observation: age_years
+          at_least: 40
+        - any_symptom: [loss_of_appetite, night_sweats, fatigue]
+
+  - id: rf-rectal-bleeding-older-adult
+    title: "Blood in the stools from the age of 50"
+    level: urgent
+    category: suspected_cancer
+    source: nice-ng12
+    rationale: "Rectal bleeding in this age group is a suspected lower gastrointestinal cancer feature."
+    advice: "Needs an appointment within a week."
+    when:
+      all:
+        - symptom: bloody_stool
+        - observation: age_years
+          at_least: 50
+
+  - id: rf-breast-lump
+    title: "A new breast lump from the age of 30"
+    level: urgent
+    category: suspected_cancer
+    source: nice-ng12
+    rationale: "An unexplained breast lump from the age of 30 is a suspected-cancer referral feature."
+    advice: "Needs an appointment within a week for examination and referral."
+    when:
+      all:
+        - symptom: breast_lump
+        - observation: age_years
+          at_least: 30
+
+  # ----- Eyes ----------------------------------------------------------------------------
+  - id: rf-sudden-vision-loss
+    title: "Sudden loss of vision"
+    level: emergency
+    category: eye
+    source: general-emergency-practice
+    rationale: >-
+      Sudden vision loss can mean a blocked retinal artery, a detached retina or a stroke.
+      Sight is often saved only in the first hours.
+    advice: "Needs emergency eye assessment now."
+    when:
+      symptom: sudden_vision_loss
+
+  - id: rf-red-painful-eye
+    title: "A red, painful eye with disturbed vision"
+    level: urgent
+    category: eye
+    source: general-emergency-practice
+    rationale: >-
+      A painful red eye with blurred vision can be acute glaucoma or inflammation inside the
+      eye, both of which threaten sight.
+    advice: "Needs same-day assessment by an eye service."
+    when:
+      all:
+        - symptom: red_painful_eye
+        - any_symptom: [blurred_and_distorted_vision, visual_disturbances]
+
+  - id: rf-giant-cell-arteritis
+    title: "New headache from the age of 50 with scalp or jaw symptoms"
+    level: urgent
+    category: eye
+    source: bsr-gca
+    rationale: >-
+      Headache with a tender scalp or jaw ache on chewing, from the age of 50, suggests giant
+      cell arteritis, which can take sight within days.
+    advice: "Needs same-day assessment; treatment is started before the biopsy."
+    when:
+      all:
+        - observation: age_years
+          at_least: 50
+        - symptom: headache
+        - any_symptom: [scalp_tenderness, jaw_pain_on_chewing, visual_disturbances]
+
+  # ----- Metabolic -----------------------------------------------------------------------
+  - id: rf-hypoglycaemia
+    title: "Blood glucose at or below 3.5 mmol/L"
+    level: emergency
+    category: metabolic
+    source: general-emergency-practice
+    rationale: "A glucose this low causes confusion, seizures and loss of consciousness within minutes."
+    advice: "Give fast-acting sugar now if the person can swallow safely, then seek urgent help."
+    when:
+      observation: capillary_glucose_mmol
+      at_most: 3.5
+
+  - id: rf-diabetic-ketoacidosis
+    title: "Possible diabetic ketoacidosis"
+    level: emergency
+    category: metabolic
+    source: jbds-dka
+    rationale: >-
+      In someone with diabetes, a raised glucose with vomiting, deep breathing or drowsiness is
+      the pattern of ketoacidosis.
+    advice: "Needs emergency assessment now."
+    when:
+      all:
+        - fact: known_diabetes
+        - observation: capillary_glucose_mmol
+          at_least: 11.0
+        - any_symptom: [vomiting, breathlessness, altered_sensorium, abdominal_pain]
+
+  # ----- Mental health -------------------------------------------------------------------
+  - id: rf-self-harm-with-plan
+    title: "Thoughts of self-harm with a plan or the means"
+    level: emergency
+    category: mental_health
+    source: nice-ng225
+    rationale: >-
+      Thoughts of self-harm alongside a plan or the means to act are an immediate risk to life
+      and need a face-to-face assessment.
+    advice: >-
+      Do not leave the person alone. Contact emergency services or the local crisis team now.
+    when:
+      all:
+        - symptom: suicidal_thoughts
+        - fact: self_harm_plan_or_means
+
+  - id: rf-self-harm-thoughts
+    title: "Thoughts of self-harm"
+    level: urgent
+    category: mental_health
+    source: nice-ng225
+    rationale: "Any disclosure of thoughts of self-harm needs a timely, compassionate assessment of risk."
+    advice: "Needs a mental-health assessment within 24 hours."
+    when:
+      symptom: suicidal_thoughts
+
+  # ----- Other time-critical presentations ------------------------------------------------
+  - id: rf-testicular-torsion
+    title: "Sudden testicular pain"
+    level: emergency
+    category: urology
+    source: general-emergency-practice
+    rationale: >-
+      Sudden testicular pain is treated as torsion. The testicle is usually saved only if
+      surgery happens within about six hours.
+    advice: "Needs emergency surgical assessment now. Nothing to eat or drink."
+    when:
+      all:
+        - symptom: testicular_pain
+        - fact: sudden_onset
+
+  - id: rf-deep-vein-thrombosis
+    title: "A swollen, painful calf"
+    level: urgent
+    category: circulation
+    source: nice-ng158
+    rationale: >-
+      Swelling and pain in one calf suggest a deep-vein thrombosis, which needs a scan and
+      treatment before it reaches the lungs.
+    advice: "Needs same-day assessment and a scan."
+    when:
+      all:
+        - symptom: calf_swelling
+        - symptom: calf_pain

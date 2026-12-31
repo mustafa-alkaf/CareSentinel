@@ -15,3 +15,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0009](0009-clinical-record-is-append-only.md) | The clinical record is append-only, and NEWS2 is stored when vitals are recorded | Accepted |
 | [0010](0010-prescribing-checks-run-on-the-server.md) | Prescribing checks run on the server, from a curated formulary, and every alert is stored | Accepted |
 | [0011](0011-laboratory-results-are-flagged-on-the-server-and-reviewed-before-patients-see-them.md) | Laboratory results are flagged on the server and reviewed before patients see them | Accepted |
+| [0012](0012-red-flag-rules-run-before-any-model.md) | Red-flag rules run before any model, in three-valued logic | Accepted |

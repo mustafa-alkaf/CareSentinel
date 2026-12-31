@@ -18,7 +18,8 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 |---|---|
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
 | **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline), prescribing with safety checks and laboratory tests are done. Synthetic-population import and FHIR are next. |
-| 2: ML rebuild and red-flag rules · 3: AI assistant · 4: Population health · 5: Evaluation | Planned |
+| **2: ML rebuild and red-flag rules** | **In progress.** The deterministic red-flag rule engine is done. The retrained, calibrated model and the vignette benchmark are next. |
+| 3: AI assistant · 4: Population health · 5: Evaluation | Planned |
 
 What works today:
 
@@ -33,6 +34,7 @@ What works today:
 - **Allergies and timeline:** allergies with severity and an allergy banner on every clinical screen, a "no known allergies" review, and one timeline of visits, vitals, notes and diagnoses. Patients see their own signed record under **My health**.
 - **Care-team access:** clinicians open only the records of patients they treat. Anyone else must *break the glass* with a written reason; the grant lasts 4 hours and administrators review it ([ADR 0008](docs/adr/0008-clinical-access-needs-a-care-relationship.md)). Nothing clinical is ever deleted: mistakes are marked as entered in error ([ADR 0009](docs/adr/0009-clinical-record-is-append-only.md)).
 - **Security:** Keycloak single sign-on with 6 roles, role and ownership checks on every endpoint, and an audit trail recording which user opened which record.
+- **Red-flag triage rules:** 47 reviewable rules ([data/triage](data/triage)) run before any model and can only raise urgency. Anything nobody has asked about counts as *unknown*, not absent, so a rule that cannot be decided is reported along with the questions that would decide it, instead of quietly not firing ([ADR 0012](docs/adr/0012-red-flag-rules-run-before-any-model.md)).
 - **Baseline symptom check** and the clinical knowledge catalogue from the original project.
 
 ## Quick start (Docker)
@@ -77,7 +79,7 @@ apps/api/      FastAPI core API: auth, RBAC, audit, clinical catalogue, assessme
 apps/web/      React + TypeScript + PrimeReact web app
 infra/         Keycloak realm, PostgreSQL init scripts
 docs/          Project plan, architecture decision records (docs/adr), workflow notes
-data/          Reference data: symptom-disease (baseline training), ICD-10-CM codes, formulary, lab catalogue
+data/          Reference data: symptom-disease (baseline training), ICD-10-CM codes, formulary, lab catalogue, red-flag rules
 scripts/       Developer scripts (local browser-test runner)
 .github/       CI: lint, types, unit, PostgreSQL migration, browser and Docker checks
 ```
