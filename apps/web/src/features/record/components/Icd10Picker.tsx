@@ -9,6 +9,12 @@ type Props = { value: Icd10Code | null; onChange: (code: Icd10Code | null) => vo
 export function Icd10Picker({ value, onChange }: Props) {
   const [suggestions, setSuggestions] = useState<Icd10Code[]>([]);
   const [text, setText] = useState<string | Icd10Code>(value ?? '');
+  // Follow the selection: clearing it from outside clears the box, without a remount.
+  const [lastValue, setLastValue] = useState(value);
+  if (value !== lastValue) {
+    setLastValue(value);
+    setText(value ?? '');
+  }
   return (
     <AutoComplete
       inputId="diagnosis-search"

@@ -41,6 +41,7 @@ class Settings(BaseSettings):
     ICD10_DATA_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "icd10cm-2027.csv.gz"
     ICD10_RELEASE: str = "2027"
     ICD10_COMMON_CODES_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "common-primary-care.txt"
+    FORMULARY_PATH: Path = REPOSITORY_ROOT / "data" / "formulary" / "formulary.json"
 
     # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
     OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"

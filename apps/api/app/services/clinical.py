@@ -22,6 +22,7 @@ from app.core.time import as_utc, utc_now
 from app.models.clinic import Appointment
 from app.models.clinical import (
     Allergy,
+    AllergyCategory,
     AllergyStatus,
     ClinicalNote,
     ClinicalStatus,
@@ -45,6 +46,7 @@ from app.schemas.clinical import (
     VitalSignsRead,
 )
 from app.services import news2
+from app.services.formulary import get_formulary
 from app.services.scheduling import local_date
 
 
@@ -499,9 +501,10 @@ def add_allergy(
     for existing in active_allergies(db, patient.id):
         if existing.substance.lower() == substance.lower():
             raise ClinicalError("This allergy is already recorded")
+    drug_code, drug_class = _allergen(payload, substance)
     allergy = Allergy(
         patient_id=patient.id,
-        **{**payload.model_dump(), "substance": substance},
+        **{**payload.model_dump(), "substance": substance, "drug_code": drug_code, "drug_class": drug_class},
         status=AllergyStatus.ACTIVE,
         recorded_by_user_id=user_id,
     )
@@ -509,6 +512,22 @@ def add_allergy(
     patient.allergies_reviewed_at = now or utc_now()
     db.flush()
     return allergy
+
+
+def _allergen(payload: AllergyCreate, substance: str) -> tuple[str | None, str | None]:
+    """The formulary drug or class a medication allergy refers to, so prescribing can check it."""
+    if payload.category != AllergyCategory.MEDICATION:
+        if payload.drug_code or payload.drug_class:
+            raise ClinicalError("Only a medication allergy can name a drug or drug class")
+        return None, None
+    formulary = get_formulary()
+    if payload.drug_code and payload.drug_code not in formulary.drugs:
+        raise ClinicalError(f"'{payload.drug_code}' is not in the formulary")
+    if payload.drug_class and payload.drug_class not in formulary.classes:
+        raise ClinicalError(f"'{payload.drug_class}' is not a drug class in the formulary")
+    if payload.drug_code or payload.drug_class:
+        return payload.drug_code, payload.drug_class
+    return formulary.resolve_substance(substance)
 
 
 def update_allergy(allergy: Allergy, payload: AllergyUpdate) -> Allergy:

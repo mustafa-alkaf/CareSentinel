@@ -1,0 +1,2152 @@
+{
+  "version": "2026.12",
+  "notice": "Educational formulary for CareSentinel. Not exhaustive and not for clinical use.",
+  "classes": [
+    {
+      "code": "penicillin",
+      "name": "Penicillins",
+      "duplicate_severity": "major",
+      "cross_reactive": [
+        "cephalosporin"
+      ],
+      "allergy_class": true
+    },
+    {
+      "code": "cephalosporin",
+      "name": "Cephalosporins",
+      "duplicate_severity": "major",
+      "cross_reactive": [
+        "penicillin"
+      ],
+      "allergy_class": true
+    },
+    {
+      "code": "macrolide",
+      "name": "Macrolides",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "tetracycline",
+      "name": "Tetracyclines",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "fluoroquinolone",
+      "name": "Fluoroquinolones",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "nitroimidazole",
+      "name": "Nitroimidazoles",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "urinary-antibacterial",
+      "name": "Urinary tract antibacterials",
+      "duplicate_severity": null,
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "antibacterial",
+      "name": "Antibacterials",
+      "duplicate_severity": null,
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "azole-antifungal",
+      "name": "Azole antifungals",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "non-opioid-analgesic",
+      "name": "Non-opioid analgesics",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "nsaid",
+      "name": "Non-steroidal anti-inflammatory drugs (NSAIDs)",
+      "duplicate_severity": "major",
+      "cross_reactive": [
+        "salicylate"
+      ],
+      "allergy_class": true
+    },
+    {
+      "code": "salicylate",
+      "name": "Salicylates",
+      "duplicate_severity": "major",
+      "cross_reactive": [
+        "nsaid"
+      ],
+      "allergy_class": true
+    },
+    {
+      "code": "opioid",
+      "name": "Opioids",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "anticoagulant",
+      "name": "Anticoagulants",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "vitamin-k-antagonist",
+      "name": "Vitamin K antagonists",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "doac",
+      "name": "Direct oral anticoagulants",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antiplatelet",
+      "name": "Antiplatelet drugs",
+      "duplicate_severity": "moderate",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "ace-inhibitor",
+      "name": "ACE inhibitors",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "arb",
+      "name": "Angiotensin II receptor blockers",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "calcium-channel-blocker",
+      "name": "Calcium-channel blockers",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "beta-blocker",
+      "name": "Beta-blockers",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "thiazide-diuretic",
+      "name": "Thiazide and thiazide-like diuretics",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "loop-diuretic",
+      "name": "Loop diuretics",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "potassium-sparing-diuretic",
+      "name": "Potassium-sparing diuretics and aldosterone antagonists",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "statin",
+      "name": "Statins",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "nitrate",
+      "name": "Nitrates",
+      "duplicate_severity": "moderate",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "cardiac-glycoside",
+      "name": "Cardiac glycosides",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antiarrhythmic",
+      "name": "Antiarrhythmics",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "biguanide",
+      "name": "Biguanides",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "sulfonylurea",
+      "name": "Sulfonylureas",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "sglt2-inhibitor",
+      "name": "SGLT2 inhibitors",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "short-acting-beta2-agonist",
+      "name": "Short-acting beta2 agonists",
+      "duplicate_severity": "moderate",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "inhaled-corticosteroid",
+      "name": "Inhaled corticosteroids",
+      "duplicate_severity": "moderate",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "leukotriene-receptor-antagonist",
+      "name": "Leukotriene receptor antagonists",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "systemic-corticosteroid",
+      "name": "Systemic corticosteroids",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "proton-pump-inhibitor",
+      "name": "Proton pump inhibitors",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "ssri",
+      "name": "Selective serotonin re-uptake inhibitors (SSRIs)",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "tricyclic-antidepressant",
+      "name": "Tricyclic antidepressants",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antidepressant-other",
+      "name": "Other antidepressants",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "triptan",
+      "name": "Triptans",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "benzodiazepine",
+      "name": "Benzodiazepines",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antihistamine",
+      "name": "Non-sedating antihistamines",
+      "duplicate_severity": "moderate",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "thyroid-hormone",
+      "name": "Thyroid hormones",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "xanthine-oxidase-inhibitor",
+      "name": "Xanthine oxidase inhibitors",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antigout",
+      "name": "Other drugs for gout",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": false
+    },
+    {
+      "code": "pde5-inhibitor",
+      "name": "Phosphodiesterase type-5 inhibitors",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "antimetabolite",
+      "name": "Antimetabolites",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    },
+    {
+      "code": "mood-stabiliser",
+      "name": "Mood stabilisers",
+      "duplicate_severity": "major",
+      "cross_reactive": [],
+      "allergy_class": true
+    }
+  ],
+  "drugs": [
+    {
+      "code": "paracetamol",
+      "name": "Paracetamol",
+      "synonyms": [
+        "acetaminophen"
+      ],
+      "classes": [
+        "non-opioid-analgesic"
+      ],
+      "products": [
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "ibuprofen",
+      "name": "Ibuprofen",
+      "synonyms": [],
+      "classes": [
+        "nsaid"
+      ],
+      "products": [
+        {
+          "strength": "200 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "400 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "naproxen",
+      "name": "Naproxen",
+      "synonyms": [],
+      "classes": [
+        "nsaid"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "diclofenac",
+      "name": "Diclofenac",
+      "synonyms": [],
+      "classes": [
+        "nsaid"
+      ],
+      "products": [
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "aspirin",
+      "name": "Aspirin",
+      "synonyms": [
+        "acetylsalicylic acid"
+      ],
+      "classes": [
+        "salicylate",
+        "antiplatelet"
+      ],
+      "products": [
+        {
+          "strength": "75 mg",
+          "form": "dispersible tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "codeine",
+      "name": "Codeine phosphate",
+      "synonyms": [
+        "codeine"
+      ],
+      "classes": [
+        "opioid"
+      ],
+      "products": [
+        {
+          "strength": "15 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "30 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "tramadol",
+      "name": "Tramadol",
+      "synonyms": [],
+      "classes": [
+        "opioid"
+      ],
+      "products": [
+        {
+          "strength": "50 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "morphine",
+      "name": "Morphine sulfate",
+      "synonyms": [
+        "morphine"
+      ],
+      "classes": [
+        "opioid"
+      ],
+      "products": [
+        {
+          "strength": "10 mg/5 mL",
+          "form": "oral solution",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "amoxicillin",
+      "name": "Amoxicillin",
+      "synonyms": [
+        "amoxycillin"
+      ],
+      "classes": [
+        "penicillin",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "co-amoxiclav",
+      "name": "Co-amoxiclav",
+      "synonyms": [
+        "amoxicillin-clavulanate",
+        "amoxicillin with clavulanic acid"
+      ],
+      "classes": [
+        "penicillin",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "500 mg/125 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "phenoxymethylpenicillin",
+      "name": "Phenoxymethylpenicillin",
+      "synonyms": [
+        "penicillin v"
+      ],
+      "classes": [
+        "penicillin",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "flucloxacillin",
+      "name": "Flucloxacillin",
+      "synonyms": [],
+      "classes": [
+        "penicillin",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "cefalexin",
+      "name": "Cefalexin",
+      "synonyms": [
+        "cephalexin"
+      ],
+      "classes": [
+        "cephalosporin",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "clarithromycin",
+      "name": "Clarithromycin",
+      "synonyms": [],
+      "classes": [
+        "macrolide",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "azithromycin",
+      "name": "Azithromycin",
+      "synonyms": [],
+      "classes": [
+        "macrolide",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "doxycycline",
+      "name": "Doxycycline",
+      "synonyms": [],
+      "classes": [
+        "tetracycline",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "100 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "nitrofurantoin",
+      "name": "Nitrofurantoin",
+      "synonyms": [],
+      "classes": [
+        "urinary-antibacterial",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "100 mg",
+          "form": "modified-release capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "trimethoprim",
+      "name": "Trimethoprim",
+      "synonyms": [],
+      "classes": [
+        "urinary-antibacterial",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "200 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "ciprofloxacin",
+      "name": "Ciprofloxacin",
+      "synonyms": [],
+      "classes": [
+        "fluoroquinolone",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "250 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ],
+      "caution": "Fluoroquinolones can cause tendon damage and other long-lasting side effects; use only when other antibacterials are unsuitable."
+    },
+    {
+      "code": "metronidazole",
+      "name": "Metronidazole",
+      "synonyms": [],
+      "classes": [
+        "nitroimidazole",
+        "antibacterial"
+      ],
+      "products": [
+        {
+          "strength": "200 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "400 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "fluconazole",
+      "name": "Fluconazole",
+      "synonyms": [],
+      "classes": [
+        "azole-antifungal"
+      ],
+      "products": [
+        {
+          "strength": "50 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "150 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "ramipril",
+      "name": "Ramipril",
+      "synonyms": [],
+      "classes": [
+        "ace-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "1.25 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "2.5 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "10 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "lisinopril",
+      "name": "Lisinopril",
+      "synonyms": [],
+      "classes": [
+        "ace-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "2.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "losartan",
+      "name": "Losartan",
+      "synonyms": [],
+      "classes": [
+        "arb"
+      ],
+      "products": [
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "amlodipine",
+      "name": "Amlodipine",
+      "synonyms": [],
+      "classes": [
+        "calcium-channel-blocker"
+      ],
+      "products": [
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "verapamil",
+      "name": "Verapamil",
+      "synonyms": [],
+      "classes": [
+        "calcium-channel-blocker",
+        "antiarrhythmic"
+      ],
+      "products": [
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "80 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "120 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "bisoprolol",
+      "name": "Bisoprolol",
+      "synonyms": [],
+      "classes": [
+        "beta-blocker"
+      ],
+      "products": [
+        {
+          "strength": "1.25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "2.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "atenolol",
+      "name": "Atenolol",
+      "synonyms": [],
+      "classes": [
+        "beta-blocker"
+      ],
+      "products": [
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "propranolol",
+      "name": "Propranolol",
+      "synonyms": [],
+      "classes": [
+        "beta-blocker"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "80 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "indapamide",
+      "name": "Indapamide",
+      "synonyms": [],
+      "classes": [
+        "thiazide-diuretic"
+      ],
+      "products": [
+        {
+          "strength": "2.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "hydrochlorothiazide",
+      "name": "Hydrochlorothiazide",
+      "synonyms": [],
+      "classes": [
+        "thiazide-diuretic"
+      ],
+      "products": [
+        {
+          "strength": "12.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "furosemide",
+      "name": "Furosemide",
+      "synonyms": [
+        "frusemide"
+      ],
+      "classes": [
+        "loop-diuretic"
+      ],
+      "products": [
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "spironolactone",
+      "name": "Spironolactone",
+      "synonyms": [],
+      "classes": [
+        "potassium-sparing-diuretic"
+      ],
+      "products": [
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "atorvastatin",
+      "name": "Atorvastatin",
+      "synonyms": [],
+      "classes": [
+        "statin"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "80 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "simvastatin",
+      "name": "Simvastatin",
+      "synonyms": [],
+      "classes": [
+        "statin"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "warfarin",
+      "name": "Warfarin",
+      "synonyms": [],
+      "classes": [
+        "vitamin-k-antagonist",
+        "anticoagulant"
+      ],
+      "products": [
+        {
+          "strength": "1 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "3 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ],
+      "caution": "Needs INR monitoring; the dose is adjusted to the INR."
+    },
+    {
+      "code": "apixaban",
+      "name": "Apixaban",
+      "synonyms": [],
+      "classes": [
+        "doac",
+        "anticoagulant"
+      ],
+      "products": [
+        {
+          "strength": "2.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "clopidogrel",
+      "name": "Clopidogrel",
+      "synonyms": [],
+      "classes": [
+        "antiplatelet"
+      ],
+      "products": [
+        {
+          "strength": "75 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "glyceryl-trinitrate",
+      "name": "Glyceryl trinitrate",
+      "synonyms": [
+        "nitroglycerin",
+        "gtn"
+      ],
+      "classes": [
+        "nitrate"
+      ],
+      "products": [
+        {
+          "strength": "400 micrograms/dose",
+          "form": "sublingual spray",
+          "route": "sublingual"
+        }
+      ]
+    },
+    {
+      "code": "isosorbide-mononitrate",
+      "name": "Isosorbide mononitrate",
+      "synonyms": [
+        "ismn"
+      ],
+      "classes": [
+        "nitrate"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "digoxin",
+      "name": "Digoxin",
+      "synonyms": [],
+      "classes": [
+        "cardiac-glycoside"
+      ],
+      "products": [
+        {
+          "strength": "62.5 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "125 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "250 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "amiodarone",
+      "name": "Amiodarone",
+      "synonyms": [],
+      "classes": [
+        "antiarrhythmic"
+      ],
+      "products": [
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "200 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ],
+      "caution": "Needs thyroid, liver and lung monitoring; many interactions persist for months after stopping."
+    },
+    {
+      "code": "metformin",
+      "name": "Metformin",
+      "synonyms": [],
+      "classes": [
+        "biguanide"
+      ],
+      "products": [
+        {
+          "strength": "500 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "850 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "gliclazide",
+      "name": "Gliclazide",
+      "synonyms": [],
+      "classes": [
+        "sulfonylurea"
+      ],
+      "products": [
+        {
+          "strength": "80 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "empagliflozin",
+      "name": "Empagliflozin",
+      "synonyms": [],
+      "classes": [
+        "sglt2-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "salbutamol",
+      "name": "Salbutamol",
+      "synonyms": [
+        "albuterol"
+      ],
+      "classes": [
+        "short-acting-beta2-agonist"
+      ],
+      "products": [
+        {
+          "strength": "100 micrograms/dose",
+          "form": "pressurised inhaler",
+          "route": "inhalation"
+        }
+      ]
+    },
+    {
+      "code": "beclometasone",
+      "name": "Beclometasone dipropionate",
+      "synonyms": [
+        "beclomethasone",
+        "beclometasone"
+      ],
+      "classes": [
+        "inhaled-corticosteroid"
+      ],
+      "products": [
+        {
+          "strength": "100 micrograms/dose",
+          "form": "pressurised inhaler",
+          "route": "inhalation"
+        },
+        {
+          "strength": "200 micrograms/dose",
+          "form": "pressurised inhaler",
+          "route": "inhalation"
+        }
+      ]
+    },
+    {
+      "code": "montelukast",
+      "name": "Montelukast",
+      "synonyms": [],
+      "classes": [
+        "leukotriene-receptor-antagonist"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "prednisolone",
+      "name": "Prednisolone",
+      "synonyms": [],
+      "classes": [
+        "systemic-corticosteroid"
+      ],
+      "products": [
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "omeprazole",
+      "name": "Omeprazole",
+      "synonyms": [],
+      "classes": [
+        "proton-pump-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "lansoprazole",
+      "name": "Lansoprazole",
+      "synonyms": [],
+      "classes": [
+        "proton-pump-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "15 mg",
+          "form": "capsule",
+          "route": "oral"
+        },
+        {
+          "strength": "30 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "sertraline",
+      "name": "Sertraline",
+      "synonyms": [],
+      "classes": [
+        "ssri"
+      ],
+      "products": [
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "citalopram",
+      "name": "Citalopram",
+      "synonyms": [],
+      "classes": [
+        "ssri"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "20 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "40 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "fluoxetine",
+      "name": "Fluoxetine",
+      "synonyms": [],
+      "classes": [
+        "ssri"
+      ],
+      "products": [
+        {
+          "strength": "20 mg",
+          "form": "capsule",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "amitriptyline",
+      "name": "Amitriptyline",
+      "synonyms": [],
+      "classes": [
+        "tricyclic-antidepressant"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "mirtazapine",
+      "name": "Mirtazapine",
+      "synonyms": [],
+      "classes": [
+        "antidepressant-other"
+      ],
+      "products": [
+        {
+          "strength": "15 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "30 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "45 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "sumatriptan",
+      "name": "Sumatriptan",
+      "synonyms": [],
+      "classes": [
+        "triptan"
+      ],
+      "products": [
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "diazepam",
+      "name": "Diazepam",
+      "synonyms": [],
+      "classes": [
+        "benzodiazepine"
+      ],
+      "products": [
+        {
+          "strength": "2 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "5 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "cetirizine",
+      "name": "Cetirizine",
+      "synonyms": [],
+      "classes": [
+        "antihistamine"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "loratadine",
+      "name": "Loratadine",
+      "synonyms": [],
+      "classes": [
+        "antihistamine"
+      ],
+      "products": [
+        {
+          "strength": "10 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "levothyroxine",
+      "name": "Levothyroxine",
+      "synonyms": [
+        "thyroxine"
+      ],
+      "classes": [
+        "thyroid-hormone"
+      ],
+      "products": [
+        {
+          "strength": "25 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "allopurinol",
+      "name": "Allopurinol",
+      "synonyms": [],
+      "classes": [
+        "xanthine-oxidase-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "300 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "colchicine",
+      "name": "Colchicine",
+      "synonyms": [],
+      "classes": [
+        "antigout"
+      ],
+      "products": [
+        {
+          "strength": "500 micrograms",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "sildenafil",
+      "name": "Sildenafil",
+      "synonyms": [],
+      "classes": [
+        "pde5-inhibitor"
+      ],
+      "products": [
+        {
+          "strength": "25 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "50 mg",
+          "form": "tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "100 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ]
+    },
+    {
+      "code": "methotrexate",
+      "name": "Methotrexate",
+      "synonyms": [],
+      "classes": [
+        "antimetabolite"
+      ],
+      "products": [
+        {
+          "strength": "2.5 mg",
+          "form": "tablet",
+          "route": "oral"
+        }
+      ],
+      "caution": "Usually taken once a WEEK. Confirm the day with the patient: daily dosing by mistake has caused fatal overdoses."
+    },
+    {
+      "code": "lithium",
+      "name": "Lithium carbonate",
+      "synonyms": [
+        "lithium"
+      ],
+      "classes": [
+        "mood-stabiliser"
+      ],
+      "products": [
+        {
+          "strength": "200 mg",
+          "form": "modified-release tablet",
+          "route": "oral"
+        },
+        {
+          "strength": "400 mg",
+          "form": "modified-release tablet",
+          "route": "oral"
+        }
+      ],
+      "caution": "Needs regular serum lithium, kidney and thyroid monitoring."
+    }
+  ],
+  "interactions": [
+    {
+      "id": "pde5-nitrate",
+      "a": [
+        "class:pde5-inhibitor"
+      ],
+      "b": [
+        "class:nitrate"
+      ],
+      "severity": "contraindicated",
+      "effect": "Profound, potentially fatal fall in blood pressure.",
+      "advice": "Do not prescribe together."
+    },
+    {
+      "id": "simvastatin-clarithromycin",
+      "a": [
+        "drug:simvastatin"
+      ],
+      "b": [
+        "drug:clarithromycin"
+      ],
+      "severity": "contraindicated",
+      "effect": "Greatly increased simvastatin exposure, with a risk of myopathy and rhabdomyolysis.",
+      "advice": "Use another antibacterial, or suspend simvastatin for the course."
+    },
+    {
+      "id": "citalopram-qt",
+      "a": [
+        "drug:citalopram"
+      ],
+      "b": [
+        "drug:amiodarone",
+        "drug:clarithromycin"
+      ],
+      "severity": "contraindicated",
+      "effect": "Additive QT-interval prolongation, with a risk of ventricular arrhythmia.",
+      "advice": "Do not prescribe together."
+    },
+    {
+      "id": "atorvastatin-clarithromycin",
+      "a": [
+        "drug:atorvastatin"
+      ],
+      "b": [
+        "drug:clarithromycin"
+      ],
+      "severity": "major",
+      "effect": "Increased atorvastatin exposure and risk of myopathy.",
+      "advice": "Consider suspending atorvastatin for the course; otherwise use a low dose and watch for muscle symptoms."
+    },
+    {
+      "id": "anticoagulant-nsaid",
+      "a": [
+        "class:anticoagulant"
+      ],
+      "b": [
+        "class:nsaid"
+      ],
+      "severity": "major",
+      "effect": "Increased risk of bleeding, including gastrointestinal bleeding.",
+      "advice": "Avoid if possible and prefer paracetamol for pain. If essential, add gastroprotection and monitor."
+    },
+    {
+      "id": "anticoagulant-antiplatelet",
+      "a": [
+        "class:anticoagulant"
+      ],
+      "b": [
+        "class:antiplatelet"
+      ],
+      "severity": "major",
+      "effect": "Increased risk of bleeding.",
+      "advice": "Combine only when clearly indicated, for the shortest time, with gastroprotection."
+    },
+    {
+      "id": "warfarin-enzyme-inhibitor",
+      "a": [
+        "drug:warfarin"
+      ],
+      "b": [
+        "drug:clarithromycin",
+        "drug:fluconazole",
+        "drug:metronidazole",
+        "drug:ciprofloxacin"
+      ],
+      "severity": "major",
+      "effect": "Increased anticoagulant effect (raised INR) and risk of bleeding.",
+      "advice": "Check the INR within a few days of starting and adjust the warfarin dose."
+    },
+    {
+      "id": "warfarin-amiodarone",
+      "a": [
+        "drug:warfarin"
+      ],
+      "b": [
+        "drug:amiodarone"
+      ],
+      "severity": "major",
+      "effect": "Increased anticoagulant effect (raised INR) and risk of bleeding.",
+      "advice": "Reduce the warfarin dose and monitor the INR closely; the effect can last for months."
+    },
+    {
+      "id": "raas-potassium-sparing",
+      "a": [
+        "class:ace-inhibitor",
+        "class:arb"
+      ],
+      "b": [
+        "class:potassium-sparing-diuretic"
+      ],
+      "severity": "major",
+      "effect": "Risk of hyperkalaemia.",
+      "advice": "Monitor potassium and kidney function; avoid in kidney impairment."
+    },
+    {
+      "id": "ace-inhibitor-arb",
+      "a": [
+        "class:ace-inhibitor"
+      ],
+      "b": [
+        "class:arb"
+      ],
+      "severity": "major",
+      "effect": "Dual renin-angiotensin blockade: hyperkalaemia, low blood pressure and acute kidney injury.",
+      "advice": "Not recommended: use one or the other."
+    },
+    {
+      "id": "lithium-nsaid",
+      "a": [
+        "drug:lithium"
+      ],
+      "b": [
+        "class:nsaid"
+      ],
+      "severity": "major",
+      "effect": "Reduced lithium excretion, with a risk of lithium toxicity.",
+      "advice": "Avoid; if essential, monitor serum lithium closely."
+    },
+    {
+      "id": "lithium-raas",
+      "a": [
+        "drug:lithium"
+      ],
+      "b": [
+        "class:ace-inhibitor",
+        "class:arb"
+      ],
+      "severity": "major",
+      "effect": "Reduced lithium excretion, with a risk of lithium toxicity.",
+      "advice": "Monitor serum lithium closely."
+    },
+    {
+      "id": "lithium-thiazide",
+      "a": [
+        "drug:lithium"
+      ],
+      "b": [
+        "class:thiazide-diuretic"
+      ],
+      "severity": "major",
+      "effect": "Thiazides reduce lithium excretion, with a risk of lithium toxicity.",
+      "advice": "Avoid; if essential, reduce the lithium dose and monitor serum lithium."
+    },
+    {
+      "id": "serotonergic-tramadol",
+      "a": [
+        "class:ssri",
+        "class:tricyclic-antidepressant",
+        "class:antidepressant-other"
+      ],
+      "b": [
+        "drug:tramadol"
+      ],
+      "severity": "major",
+      "effect": "Risk of serotonin syndrome and seizures.",
+      "advice": "Avoid if possible. If used, start low and watch for agitation, tremor and fever."
+    },
+    {
+      "id": "ssri-tricyclic",
+      "a": [
+        "class:ssri"
+      ],
+      "b": [
+        "class:tricyclic-antidepressant"
+      ],
+      "severity": "major",
+      "effect": "Risk of serotonin syndrome; some SSRIs (notably fluoxetine) raise tricyclic concentrations.",
+      "advice": "Avoid unless on specialist advice."
+    },
+    {
+      "id": "ssri-triptan",
+      "a": [
+        "class:ssri"
+      ],
+      "b": [
+        "class:triptan"
+      ],
+      "severity": "moderate",
+      "effect": "Possible serotonin syndrome (rare).",
+      "advice": "Tell the patient which symptoms to report."
+    },
+    {
+      "id": "ssri-nsaid",
+      "a": [
+        "class:ssri"
+      ],
+      "b": [
+        "class:nsaid"
+      ],
+      "severity": "moderate",
+      "effect": "Increased risk of gastrointestinal bleeding.",
+      "advice": "Consider gastroprotection, especially in older patients."
+    },
+    {
+      "id": "ssri-anticoagulant",
+      "a": [
+        "class:ssri"
+      ],
+      "b": [
+        "class:anticoagulant"
+      ],
+      "severity": "moderate",
+      "effect": "Increased risk of bleeding.",
+      "advice": "Monitor and tell the patient which bleeding signs to report."
+    },
+    {
+      "id": "methotrexate-trimethoprim",
+      "a": [
+        "drug:methotrexate"
+      ],
+      "b": [
+        "drug:trimethoprim"
+      ],
+      "severity": "major",
+      "effect": "Increased risk of bone-marrow suppression, which can be fatal.",
+      "advice": "Avoid: choose another antibacterial."
+    },
+    {
+      "id": "beta-blocker-verapamil",
+      "a": [
+        "class:beta-blocker"
+      ],
+      "b": [
+        "drug:verapamil"
+      ],
+      "severity": "major",
+      "effect": "Risk of severe bradycardia, heart block, low blood pressure and heart failure.",
+      "advice": "Avoid unless under specialist supervision."
+    },
+    {
+      "id": "digoxin-raised-levels",
+      "a": [
+        "drug:digoxin"
+      ],
+      "b": [
+        "drug:amiodarone",
+        "drug:clarithromycin",
+        "drug:verapamil"
+      ],
+      "severity": "major",
+      "effect": "Increased digoxin concentration, with a risk of toxicity.",
+      "advice": "Reduce the digoxin dose and monitor levels."
+    },
+    {
+      "id": "amiodarone-clarithromycin",
+      "a": [
+        "drug:amiodarone"
+      ],
+      "b": [
+        "drug:clarithromycin"
+      ],
+      "severity": "major",
+      "effect": "Additive QT-interval prolongation, with a risk of ventricular arrhythmia.",
+      "advice": "Avoid: choose another antibacterial."
+    },
+    {
+      "id": "simvastatin-amiodarone",
+      "a": [
+        "drug:simvastatin"
+      ],
+      "b": [
+        "drug:amiodarone"
+      ],
+      "severity": "major",
+      "effect": "Increased risk of myopathy.",
+      "advice": "Do not exceed simvastatin 20 mg daily, or use another statin."
+    },
+    {
+      "id": "simvastatin-verapamil",
+      "a": [
+        "drug:simvastatin"
+      ],
+      "b": [
+        "drug:verapamil"
+      ],
+      "severity": "major",
+      "effect": "Increased risk of myopathy.",
+      "advice": "Do not exceed simvastatin 10 mg daily, or use another statin."
+    },
+    {
+      "id": "simvastatin-amlodipine",
+      "a": [
+        "drug:simvastatin"
+      ],
+      "b": [
+        "drug:amlodipine"
+      ],
+      "severity": "moderate",
+      "effect": "Increased simvastatin exposure.",
+      "advice": "Do not exceed simvastatin 20 mg daily."
+    },
+    {
+      "id": "clarithromycin-colchicine",
+      "a": [
+        "drug:clarithromycin"
+      ],
+      "b": [
+        "drug:colchicine"
+      ],
+      "severity": "major",
+      "effect": "Increased colchicine exposure; fatal toxicity has been reported.",
+      "advice": "Avoid. If unavoidable, reduce the colchicine dose; do not combine in kidney or liver impairment."
+    },
+    {
+      "id": "opioid-benzodiazepine",
+      "a": [
+        "class:opioid"
+      ],
+      "b": [
+        "class:benzodiazepine"
+      ],
+      "severity": "major",
+      "effect": "Additive sedation and respiratory depression, which can be fatal.",
+      "advice": "Avoid; if essential, use the lowest doses for the shortest time."
+    },
+    {
+      "id": "clopidogrel-omeprazole",
+      "a": [
+        "drug:clopidogrel"
+      ],
+      "b": [
+        "drug:omeprazole"
+      ],
+      "severity": "moderate",
+      "effect": "Omeprazole may reduce the antiplatelet effect of clopidogrel.",
+      "advice": "Prefer another proton pump inhibitor."
+    },
+    {
+      "id": "nsaid-raas",
+      "a": [
+        "class:nsaid"
+      ],
+      "b": [
+        "class:ace-inhibitor",
+        "class:arb"
+      ],
+      "severity": "moderate",
+      "effect": "Reduced blood-pressure control and risk of kidney injury, especially with a diuretic as well.",
+      "advice": "Use the lowest dose for the shortest time; check kidney function in patients at risk."
+    },
+    {
+      "id": "salicylate-nsaid",
+      "a": [
+        "class:salicylate"
+      ],
+      "b": [
+        "class:nsaid"
+      ],
+      "severity": "moderate",
+      "effect": "Increased risk of gastrointestinal bleeding; ibuprofen may reduce the antiplatelet effect of low-dose aspirin.",
+      "advice": "Avoid regular use together; consider gastroprotection."
+    },
+    {
+      "id": "corticosteroid-nsaid",
+      "a": [
+        "class:systemic-corticosteroid"
+      ],
+      "b": [
+        "class:nsaid"
+      ],
+      "severity": "moderate",
+      "effect": "Increased risk of gastrointestinal ulceration and bleeding.",
+      "advice": "Consider gastroprotection."
+    },
+    {
+      "id": "trimethoprim-hyperkalaemia",
+      "a": [
+        "drug:trimethoprim"
+      ],
+      "b": [
+        "class:ace-inhibitor",
+        "class:arb",
+        "class:potassium-sparing-diuretic"
+      ],
+      "severity": "moderate",
+      "effect": "Risk of hyperkalaemia.",
+      "advice": "Monitor potassium in older patients and in kidney impairment."
+    },
+    {
+      "id": "sulfonylurea-clarithromycin",
+      "a": [
+        "class:sulfonylurea"
+      ],
+      "b": [
+        "drug:clarithromycin"
+      ],
+      "severity": "moderate",
+      "effect": "Increased risk of hypoglycaemia.",
+      "advice": "Advise the patient to monitor blood glucose during the course."
+    }
+  ]
+}

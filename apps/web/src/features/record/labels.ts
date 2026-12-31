@@ -1,4 +1,12 @@
-import type { Consciousness, News2Risk, TimelineKind, VitalSigns } from './types';
+import type {
+  AlertSeverity,
+  Consciousness,
+  News2Risk,
+  Prescription,
+  PrescriptionStatus,
+  TimelineKind,
+  VitalSigns,
+} from './types';
 
 export const NEWS2_RISK_LABEL: Record<News2Risk, string> = {
   low: 'Low',
@@ -44,6 +52,7 @@ export const TIMELINE_ICON: Record<TimelineKind, string> = {
   diagnosis: 'pi pi-tag',
   note: 'pi pi-file-edit',
   allergy: 'pi pi-exclamation-triangle',
+  prescription: 'pi pi-box',
 };
 
 export const NOTE_SECTIONS = [
@@ -52,3 +61,30 @@ export const NOTE_SECTIONS = [
   { key: 'assessment', label: 'Assessment', hint: 'Your clinical impression' },
   { key: 'plan', label: 'Plan', hint: 'Treatment, advice, follow-up' },
 ] as const;
+
+export const ALERT_LABEL: Record<AlertSeverity, string> = {
+  contraindicated: 'Contraindicated',
+  major: 'Major',
+  moderate: 'For information',
+};
+
+/** PrimeReact Message severity for a prescribing alert. */
+export function alertSeverity(severity: AlertSeverity): 'error' | 'warn' | 'info' {
+  if (severity === 'contraindicated') return 'error';
+  return severity === 'major' ? 'warn' : 'info';
+}
+
+export const PRESCRIPTION_STATUS_LABEL: Record<PrescriptionStatus, string> = {
+  active: 'Current',
+  completed: 'Course finished',
+  stopped: 'Stopped',
+  entered_in_error: 'Entered in error',
+};
+
+/** "1 capsule three times a day for 5 days" */
+export function directions(p: Pick<Prescription, 'dose' | 'frequency' | 'duration_days'>): string {
+  const course = p.duration_days
+    ? ` for ${p.duration_days} day${p.duration_days === 1 ? '' : 's'}`
+    : '';
+  return `${p.dose} ${p.frequency}${course}`;
+}

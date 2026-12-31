@@ -16,6 +16,7 @@ from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
 from app.db.session import engine
 from app.schemas.health import RootResponse
+from app.services.formulary import get_formulary
 from app.services.notifications import queue_notifier
 
 settings = get_settings()
@@ -26,7 +27,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     queue_notifier.bind(asyncio.get_running_loop())
-    logger.info("application_started", extra={"environment": settings.APP_ENV})
+    formulary = get_formulary()  # fails fast: prescribing must never run with a broken rule set
+    logger.info("application_started", extra={"environment": settings.APP_ENV, "formulary": formulary.version})
     yield
     logger.info("application_stopped")
 

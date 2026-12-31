@@ -16,8 +16,10 @@ import { age, formatDateTime, formatTime, useClinicTimezone } from '../../clinic
 import { getEncounter } from '../api';
 import { AllergyBanner } from '../components/AllergyPanel';
 import { DiagnosesSection } from '../components/DiagnosesSection';
+import { MedicationList } from '../components/MedicationList';
 import { News2Badge } from '../components/News2Badge';
 import { NotesSection } from '../components/NotesSection';
+import { PrescribeDialog } from '../components/PrescribeDialog';
 import { VitalsDialog } from '../components/VitalsDialog';
 import { vitalsSummary } from '../labels';
 
@@ -28,6 +30,7 @@ export default function EncounterPage() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [vitalsOpen, setVitalsOpen] = useState(false);
+  const [prescribing, setPrescribing] = useState(false);
   const isDoctor = hasAnyRole(session.roles, ['doctor']);
 
   const encounter = useQuery({
@@ -42,7 +45,10 @@ export default function EncounterPage() {
     enabled: isDoctor,
     retry: false,
   });
-  const refresh = () => queryClient.invalidateQueries({ queryKey: ['encounter', encounterId] });
+  const refresh = () => {
+    queryClient.invalidateQueries({ queryKey: ['encounter', encounterId] });
+    queryClient.invalidateQueries({ queryKey: ['prescription-check', encounterId] });
+  };
   const complete = useMutation({
     mutationFn: () => runAppointmentAction(encounter.data!.appointment_id!, 'complete'),
     onSuccess: () => {
@@ -141,6 +147,25 @@ export default function EncounterPage() {
               onChange={refresh}
             />
           </Card>
+          <Card title={open ? 'Current medicines' : 'Prescribed in this visit'}>
+            <MedicationList
+              patientId={visit.patient.id}
+              medications={open ? visit.medications : visit.prescriptions}
+              editable={open && isDoctor}
+              encounterId={visit.id}
+              emptyText={open ? 'No current medicines.' : 'Nothing was prescribed.'}
+              onChange={refresh}
+            />
+            {open && isDoctor && (
+              <Button
+                label="Prescribe"
+                icon="pi pi-plus"
+                size="small"
+                outlined
+                onClick={() => setPrescribing(true)}
+              />
+            )}
+          </Card>
         </div>
       </div>
       {open && assigned && visit.appointment_id && (
@@ -155,6 +180,16 @@ export default function EncounterPage() {
           />
         </div>
       )}
+      <PrescribeDialog
+        encounterId={visit.id}
+        patientName={visit.patient.name}
+        visible={prescribing}
+        onHide={() => setPrescribing(false)}
+        onSaved={() => {
+          setPrescribing(false);
+          refresh();
+        }}
+      />
       <VitalsDialog
         patientId={visit.patient.id}
         patientName={visit.patient.name}

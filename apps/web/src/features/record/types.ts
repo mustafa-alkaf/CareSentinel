@@ -140,18 +140,23 @@ export type Encounter = {
   vitals: VitalSigns[];
   notes: Note[];
   diagnoses: Diagnosis[];
+  /** Written in this visit, whatever their status now. */
+  prescriptions: Prescription[];
+  /** The patient's current prescriptions, from any visit. */
+  medications: Prescription[];
   allergies: AllergyList;
 };
 
 export type ClinicalSummary = {
   allergies: AllergyList;
   problems: Diagnosis[];
+  medications: Prescription[];
   latest_vitals: VitalSigns | null;
   recent_encounters: EncounterSummary[];
 };
 
 export type TimelineKind =
-  'appointment' | 'encounter' | 'vitals' | 'diagnosis' | 'note' | 'allergy';
+  'appointment' | 'encounter' | 'vitals' | 'diagnosis' | 'note' | 'allergy' | 'prescription';
 export type TimelineEvent = {
   kind: TimelineKind;
   occurred_at: string;
@@ -179,4 +184,66 @@ export type EmergencyAccessGrant = {
   reason: string;
   granted_at: string;
   expires_at: string;
+};
+
+export type Product = { strength: string; form: string; route: string };
+export type Drug = {
+  code: string;
+  name: string;
+  synonyms: string[];
+  classes: string[];
+  products: Product[];
+  caution: string | null;
+};
+
+export type AlertSeverity = 'contraindicated' | 'major' | 'moderate';
+export type PrescriptionAlert = {
+  kind: 'allergy' | 'interaction' | 'duplicate' | 'caution';
+  severity: AlertSeverity;
+  rule: string;
+  message: string;
+  advice: string | null;
+  related_prescription_id: string | null;
+  related_allergy_id: string | null;
+  overridden: boolean;
+};
+
+/** What the safety checks need. */
+export type PrescriptionDraft = { drug_code: string; strength: string; form: string };
+export type PrescriptionInput = PrescriptionDraft & {
+  dose: string;
+  frequency: string;
+  duration_days?: number | null;
+  instructions?: string | null;
+  override_reason?: string | null;
+};
+export type PrescriptionCheck = {
+  formulary_version: string;
+  blocked: boolean;
+  override_required: boolean;
+  alerts: PrescriptionAlert[];
+};
+export type PrescriptionStatus = 'active' | 'completed' | 'stopped' | 'entered_in_error';
+export type Prescription = {
+  id: string;
+  encounter_id: string;
+  drug_code: string;
+  drug_name: string;
+  strength: string;
+  form: string;
+  route: string;
+  dose: string;
+  frequency: string;
+  duration_days: number | null;
+  quantity: string | null;
+  instructions: string | null;
+  start_on: string;
+  end_on: string | null;
+  status: PrescriptionStatus;
+  prescriber_name: string;
+  issued_at: string;
+  override_reason: string | null;
+  stop_reason: string | null;
+  stopped_at: string | null;
+  alerts: PrescriptionAlert[];
 };

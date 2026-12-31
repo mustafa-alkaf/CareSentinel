@@ -458,3 +458,36 @@ label {
   gap: 0.6rem;
   max-width: 42rem;
 }
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+  margin-bottom: 0.6rem;
+}
+.field .p-autocomplete,
+.field .p-autocomplete-input,
+.field .p-dropdown,
+.field .p-inputtextarea,
+.field .p-inputnumber,
+.field .p-inputtext {
+  width: 100%;
+}
+.alert-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+}
+.alert-list .p-message {
+  width: 100%;
+  justify-content: flex-start;
+}
+.medication + .medication {
+  border-top: 1px solid var(--surface-border, #dee2e6);
+  padding-top: 0.5rem;
+}
+.timeline-prescription > i {
+  color: #2e7d32;
+}

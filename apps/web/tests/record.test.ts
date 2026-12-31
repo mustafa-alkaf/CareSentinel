@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { visibleNavigation } from '../src/app/navigation';
-import { news2Severity, vitalsSummary } from '../src/features/record/labels';
+import {
+  alertSeverity,
+  directions,
+  news2Severity,
+  vitalsSummary,
+} from '../src/features/record/labels';
 import type { VitalSigns } from '../src/features/record/types';
 
 const vitals: VitalSigns = {
@@ -56,5 +61,25 @@ describe('clinical record navigation', () => {
     expect(paths(['doctor'])).not.toContain('/my/health');
     expect(paths(['clinic_admin'])).toContain('/admin/emergency-access');
     expect(paths(['doctor'])).not.toContain('/admin/emergency-access');
+  });
+});
+
+describe('prescribing display', () => {
+  it('shows contraindications as errors, major alerts as warnings and the rest as information', () => {
+    expect(alertSeverity('contraindicated')).toBe('error');
+    expect(alertSeverity('major')).toBe('warn');
+    expect(alertSeverity('moderate')).toBe('info');
+  });
+
+  it('writes directions with the course length only when there is one', () => {
+    expect(
+      directions({ dose: '1 capsule', frequency: 'three times a day', duration_days: 5 }),
+    ).toBe('1 capsule three times a day for 5 days');
+    expect(directions({ dose: '1 tablet', frequency: 'once a day', duration_days: 1 })).toBe(
+      '1 tablet once a day for 1 day',
+    );
+    expect(directions({ dose: '2 puffs', frequency: 'when required', duration_days: null })).toBe(
+      '2 puffs when required',
+    );
   });
 });

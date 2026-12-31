@@ -1,7 +1,7 @@
-"""The visit workspace: an encounter with its vitals, notes and diagnoses.
+"""The visit workspace: an encounter with its vitals, notes, diagnoses and prescriptions.
 
 Doctors and nurses caring for the patient can read a visit, take vital signs and write notes.
-Only doctors record diagnoses or change the presenting complaint.
+Only doctors record diagnoses, prescribe or change the presenting complaint.
 """
 
 from uuid import UUID
@@ -21,8 +21,10 @@ from app.schemas.clinical import (
     NoteRead,
     NoteWrite,
 )
-from app.services import clinical
+from app.schemas.medication import AlertRead, PrescriptionCheck, PrescriptionCreate, PrescriptionDraft, PrescriptionRead
+from app.services import clinical, prescribing
 from app.services.clinical_views import encounter_detail
+from app.services.formulary import get_formulary
 
 router = APIRouter(
     prefix="/encounters", tags=["clinical record"], dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))]
@@ -149,3 +151,35 @@ def add_diagnosis(
         diagnosis = clinical.add_diagnosis(db, encounter, payload, user_id)
     db.commit()
     return next(d for d in encounter_detail(db, encounter, user_id).diagnoses if d.id == diagnosis.id)
+
+
+# --- Prescriptions --------------------------------------------------------------------
+
+
+@router.post("/{encounter_id}/prescriptions/check", response_model=PrescriptionCheck)
+def check_prescription(
+    encounter_id: UUID, payload: PrescriptionDraft, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId
+):
+    """Preview the safety checks. Prescribing runs them again; this call changes nothing."""
+    encounter = _encounter(db, encounter_id, principal, user_id, doctor_only=True)
+    formulary = get_formulary()
+    with clinical_errors(db):
+        clinical.require_open(encounter)
+        result = prescribing.check(db, formulary, encounter.patient_id, payload)
+    return PrescriptionCheck(
+        formulary_version=formulary.version,
+        blocked=result.blocked,
+        override_required=result.override_required,
+        alerts=[AlertRead.model_validate(alert, from_attributes=True) for alert in result.alerts],
+    )
+
+
+@router.post("/{encounter_id}/prescriptions", response_model=PrescriptionRead, status_code=201)
+def prescribe(
+    encounter_id: UUID, payload: PrescriptionCreate, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId
+):
+    encounter = _encounter(db, encounter_id, principal, user_id, doctor_only=True)
+    with clinical_errors(db):
+        prescription = prescribing.prescribe(db, get_formulary(), encounter, payload, user_id)
+    db.commit()
+    return next(p for p in encounter_detail(db, encounter, user_id).prescriptions if p.id == prescription.id)

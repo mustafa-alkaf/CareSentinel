@@ -1,5 +1,5 @@
 """Seed a demonstration clinic: departments, practitioners, schedules, patients, today's queue
-and a few weeks of clinical history.
+and a few weeks of clinical history, including current medicines.
 
 Idempotent: existing records (matched by code, email or MRN) are left alone, today's demo
 appointments are created only if the demo doctor has none today, and the history only if the
@@ -46,8 +46,10 @@ from app.models.clinical import (
     VitalSigns,
 )
 from app.models.identity import PatientProfile, User
+from app.models.medication import Prescription, PrescriptionStatus
 from app.services import news2
 from app.services.clinical import age_on
+from app.services.formulary import get_formulary
 from app.services.scheduling import local_date
 
 DEMO_DOMAIN = "caresentinel.local"
@@ -129,6 +131,8 @@ class DemoVisit:
     vitals: tuple
     diagnoses: tuple[tuple[str, DiagnosisRank, bool], ...]  # (ICD-10-CM code, rank, chronic)
     note: tuple[str, str, str, str]  # subjective, objective, assessment, plan
+    # Long-term medicines started or continued: (formulary drug code, strength, form, dose, frequency)
+    medications: tuple[tuple[str, str, str, str, str], ...] = ()
 
 
 HISTORY = [
@@ -140,6 +144,7 @@ HISTORY = [
          "Mild expiratory wheeze bilaterally. Peak flow 82% of predicted.",
          "Mild intermittent asthma.",
          "Salbutamol inhaler as needed. Inhaler technique checked. Review in 6 weeks or sooner if worse."),
+        (("salbutamol", "100 micrograms/dose", "pressurised inhaler", "2 puffs", "when required for wheeze"),),
     ),
     DemoVisit(
         "CS-DEMO-0001", 2, "Sore throat and cough",
@@ -158,6 +163,8 @@ HISTORY = [
          "BP 152/94 on repeat. BMI 29. Feet examined: sensation intact.",
          "Stage 1 hypertension. Type 2 diabetes, stable.",
          "Start amlodipine 5 mg once daily. HbA1c and renal function. Review in 4 weeks."),
+        (("metformin", "500 mg", "tablet", "1 tablet", "twice a day with food"),
+         ("amlodipine", "5 mg", "tablet", "1 tablet", "once a day")),
     ),
     DemoVisit(
         "CS-DEMO-0009", 5, "Recurrent headaches",
@@ -167,6 +174,7 @@ HISTORY = [
          "Neurological examination normal. Fundi normal.",
          "Migraine without red-flag features.",
          "Headache diary. Ibuprofen at onset. Return urgently for sudden severe headache or weakness."),
+        (("ibuprofen", "400 mg", "tablet", "1 tablet", "at headache onset, up to three times a day"),),
     ),
     DemoVisit(
         "CS-DEMO-0012", 4, "Palpitations",
@@ -175,14 +183,28 @@ HISTORY = [
         ("Intermittent palpitations for a month, mild breathlessness on stairs.",
          "Irregularly irregular pulse 104. ECG: atrial fibrillation, no acute ischaemic changes.",
          "Atrial fibrillation, new diagnosis. Hypertension.",
-         "Rate control started. Anticoagulation discussed. Echocardiogram requested. Cardiology referral."),
+         "Rate control with bisoprolol. Apixaban started after stroke and bleeding risk discussed. "
+         "Echocardiogram requested. Cardiology referral."),
+        (("bisoprolol", "2.5 mg", "tablet", "1 tablet", "once a day"),
+         ("apixaban", "5 mg", "tablet", "1 tablet", "twice a day")),
+    ),
+    DemoVisit(
+        "CS-DEMO-0002", 10, "Cholesterol result",
+        (15, 98, False, 128, 80, 70, Consciousness.ALERT, 36.6),
+        (("E78.5", DiagnosisRank.PRIMARY, True),),
+        ("Routine check showed total cholesterol 7.1 mmol/L. Father had a heart attack at 58. Non-smoker.",
+         "BP 128/80. BMI 27. No xanthelasma.",
+         "Hyperlipidaemia with a raised cardiovascular risk.",
+         "Lifestyle advice. Start simvastatin 40 mg at night. Lipids and liver function in 3 months."),
+        (("simvastatin", "40 mg", "tablet", "1 tablet", "once a day at night"),),
     ),
 ]  # fmt: skip
 
-# (MRN, substance, drug class, reaction, severity); patients listed without one have no known allergies.
+# (MRN, substance, reaction, severity), linked to the formulary like allergies recorded in the app.
+# The patients in NO_KNOWN_ALLERGIES were asked and have none.
 ALLERGIES = [
-    ("CS-DEMO-0001", "Penicillin", "penicillin", "Hives", AllergySeverity.MODERATE),
-    ("CS-DEMO-0012", "Codeine", "opioid", "Severe nausea and vomiting", AllergySeverity.MILD),
+    ("CS-DEMO-0001", "Penicillin", "Hives", AllergySeverity.MODERATE),
+    ("CS-DEMO-0012", "Codeine", "Severe nausea and vomiting", AllergySeverity.MILD),
 ]
 NO_KNOWN_ALLERGIES = ["CS-DEMO-0004", "CS-DEMO-0009"]
 
@@ -310,6 +332,31 @@ def _vitals(patient: PatientProfile, values: tuple, at: datetime, **links) -> Vi
     )
 
 
+def _prescription(
+    encounter: Encounter, medication: tuple[str, str, str, str, str], at: datetime, user: User
+) -> Prescription:
+    formulary = get_formulary()
+    code, strength, form, dose, frequency = medication
+    drug = formulary.drug(code)
+    product = next(p for p in drug.products if (p.strength, p.form) == (strength, form))
+    return Prescription(
+        patient_id=encounter.patient_id,
+        encounter_id=encounter.id,
+        prescriber_user_id=user.id,
+        drug_code=drug.code,
+        drug_name=drug.name,
+        formulary_version=formulary.version,
+        strength=product.strength,
+        form=product.form,
+        route=product.route,
+        dose=dose,
+        frequency=frequency,
+        start_on=local_date(at),
+        issued_at=at,
+        status=PrescriptionStatus.ACTIVE,
+    )
+
+
 def _diagnose(
     session: Session, encounter: Encounter, code: str, rank: DiagnosisRank, chronic: bool, at: datetime, user: User
 ) -> Diagnosis:
@@ -413,12 +460,17 @@ def _seed_history(
         for code, rank, chronic in visit.diagnoses:
             _diagnose(session, encounter, code, rank, chronic, start + timedelta(minutes=15), doctor_user)
         session.add(_note(encounter, doctor_user, visit.note, start + timedelta(minutes=18)))
-    for mrn, substance, drug_class, reaction, severity in ALLERGIES:
+        for medication in visit.medications:
+            session.add(_prescription(encounter, medication, start + timedelta(minutes=17), doctor_user))
+    formulary = get_formulary()
+    for mrn, substance, reaction, severity in ALLERGIES:
+        drug_code, drug_class = formulary.resolve_substance(substance)
         session.add(
             Allergy(
                 patient_id=patients[mrn].id,
                 substance=substance,
                 category=AllergyCategory.MEDICATION,
+                drug_code=drug_code,
                 drug_class=drug_class,
                 reaction=reaction,
                 severity=severity,

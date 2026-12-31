@@ -18,6 +18,7 @@ from app.models.clinical import (
     NoteKind,
     NoteStatus,
 )
+from app.schemas.medication import PrescriptionRead
 
 Text = Field(default=None, max_length=10_000)
 
@@ -218,6 +219,8 @@ class EncounterRead(BaseModel):
     vitals: list[VitalSignsRead]
     notes: list[NoteRead]
     diagnoses: list[DiagnosisRead]
+    prescriptions: list[PrescriptionRead]  # written in this visit, whatever their status now
+    medications: list[PrescriptionRead]  # the patient's current prescriptions, from any visit
     allergies: AllergyList
 
 
@@ -263,11 +266,12 @@ class EmergencyAccessRead(BaseModel):
 class ClinicalSummary(BaseModel):
     allergies: AllergyList
     problems: list[DiagnosisRead]
+    medications: list[PrescriptionRead]  # current prescriptions
     latest_vitals: VitalSignsRead | None
     recent_encounters: list[EncounterSummary]
 
 
-TimelineKind = Literal["appointment", "encounter", "vitals", "diagnosis", "note", "allergy"]
+TimelineKind = Literal["appointment", "encounter", "vitals", "diagnosis", "note", "allergy", "prescription"]
 
 
 class TimelineEvent(BaseModel):

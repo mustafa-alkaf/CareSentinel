@@ -1,4 +1,4 @@
-"""Shared clinic fixtures: a fixed clock, a two-doctor clinic and staff tokens.
+"""Shared clinic fixtures: a fixed clock, a two-doctor clinic, staff tokens and a checked-in visit.
 
 Registered as a pytest plugin in conftest.py, so every test module can use the fixtures.
 """
@@ -8,8 +8,10 @@ from datetime import UTC, date, datetime, time, timedelta
 import pytest
 
 from app.models.clinic import Department, Practitioner, PractitionerRole, PractitionerSchedule
+from app.models.clinical import Icd10Code
 from tests.conftest import bearer
 
+API = "/api/v1"
 MONDAY = date(2030, 1, 7)
 TUESDAY = MONDAY + timedelta(days=1)
 DOCTOR_SUB = "kc-doctor"  # make_token derives the email kc-doctor@example.com
@@ -33,6 +35,7 @@ def clock(monkeypatch):
         "app.api.routes.queue",
         "app.services.clinical",
         "app.services.clinical_access",
+        "app.services.prescribing",
     ):
         monkeypatch.setattr(f"{module}.utc_now", clock)
     return clock
@@ -105,3 +108,61 @@ def book(client, headers, practitioner_id, start_at, **extra):
         json={"practitioner_id": str(practitioner_id), "start_at": start_at, **extra},
         headers=headers,
     )
+
+
+@pytest.fixture
+def icd10(db_session):
+    db_session.add_all(
+        [
+            Icd10Code(code="I10", billable=True, short_description="Essential hypertension",
+                      long_description="Essential (primary) hypertension", release="2027", is_common=True),
+            Icd10Code(code="J06.9", billable=True, short_description="Acute URI",
+                      long_description="Acute upper respiratory infection, unspecified", release="2027"),
+            Icd10Code(code="J45", billable=False, short_description="Asthma",
+                      long_description="Asthma", release="2027"),
+            Icd10Code(code="J45.909", billable=True, short_description="Unspecified asthma",
+                      long_description="Unspecified asthma, uncomplicated", release="2027", is_common=True),
+            Icd10Code(code="Z82.5", billable=True, short_description="Family history of asthma",
+                      long_description="Family history of asthma and other chronic lower respiratory diseases",
+                      release="2027"),
+            Icd10Code(code="E11.9", billable=True, short_description="Type 2 diabetes",
+                      long_description="Type 2 diabetes mellitus without complications", release="2027"),
+        ]
+    )  # fmt: skip
+    db_session.commit()
+
+
+@pytest.fixture
+def nurse(db_session, clinic, make_token):
+    db_session.add(
+        Practitioner(
+            department_id=clinic["department"].id,
+            role=PractitionerRole.NURSE,
+            given_name="Priya",
+            family_name="Nair",
+            email="kc-nurse@example.com",
+            is_active=True,
+        )
+    )
+    db_session.commit()
+    return bearer(make_token(roles=["nurse"], subject="kc-nurse"))
+
+
+@pytest.fixture
+def visit(client, clinic, staff, clock, icd10):
+    """A patient booked with the doctor at 09:00 on Monday, checked in at 08:00."""
+    patient = register(client, staff["reception"], date_of_birth="1980-03-01")
+    appointment = book(
+        client, staff["reception"], clinic["doctor"].id, at(MONDAY, 9), patient_id=patient["id"], reason="Cough"
+    ).json()
+    assert (
+        client.post(f"{API}/appointments/{appointment['id']}/check-in", headers=staff["reception"]).status_code == 200
+    )
+    return {"patient": patient, "appointment": appointment}
+
+
+def start(client, staff, visit):
+    response = client.post(f"{API}/appointments/{visit['appointment']['id']}/start", headers=staff["doctor"])
+    assert response.status_code == 200, response.text
+    assert response.json()["encounter_id"]
+    return response.json()["encounter_id"]

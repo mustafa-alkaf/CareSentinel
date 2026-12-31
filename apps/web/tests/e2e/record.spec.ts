@@ -32,6 +32,81 @@ test('nurse records triage vitals and the queue shows NEWS2', async ({ page }) =
   await expect(row).toContainText('NEWS2 4 · Low');
 });
 
+// Runs before the doctor's full-visit test below, which completes this consultation.
+test('prescribing refuses a contraindication, needs a reason for a major alert and stops medicines', async ({
+  page,
+}) => {
+  test.skip(!isWeekday(), 'The demo clinic has no appointments at weekends');
+  await signInAs(page, USERS.doctor);
+  await page.goto('/clinic/queue');
+  await page
+    .getByRole('row', { name: /Persistent cough/ })
+    .getByRole('button', { name: 'Open visit' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Tomás García' })).toBeVisible();
+  const medicines = page.getByRole('list', { name: 'Medicines' });
+  await expect(medicines).toContainText('Simvastatin 40 mg tablet'); // seeded from a past visit
+
+  await page.getByRole('button', { name: 'Prescribe', exact: true }).click();
+  const dialog = page.getByRole('dialog', { name: /Prescribe for Tomás García/ });
+  const search = dialog.locator('#drug-search');
+  // Pick with the keyboard: PrimeReact hides its suggestion list on mousedown, so a click
+  // can land after the list has gone.
+  const choose = async (text: string, option: string) => {
+    await search.fill('');
+    await search.pressSequentially(text);
+    await expect(page.getByRole('option', { name: new RegExp(`^${option}`) })).toBeVisible();
+    await search.press('ArrowDown');
+    await search.press('Enter');
+    await expect(search).toHaveValue(option);
+  };
+
+  // Clarithromycin with simvastatin: a hard stop.
+  await choose('clarith', 'Clarithromycin');
+  const checks = dialog.getByRole('region', { name: 'Safety checks' });
+  await expect(checks).toContainText('Contraindicated');
+  await expect(checks).toContainText('cannot be prescribed');
+  await dialog.locator('#rx-dose').fill('1 tablet');
+  await dialog.locator('#rx-frequency').fill('twice a day');
+  await expect(dialog.getByRole('button', { name: 'Prescribe', exact: true })).toBeDisabled();
+
+  // Amoxicillin instead: no alerts.
+  await choose('amoxi', 'Amoxicillin');
+  const product = dialog.locator('.p-dropdown', { has: page.locator('#rx-product') });
+  await product.click();
+  await page.getByRole('option', { name: '500 mg capsule (oral)' }).click();
+  await expect(product).toContainText('500 mg capsule');
+  await expect(checks).toContainText('No allergy, interaction or duplicate-therapy alerts');
+  await dialog.locator('#rx-dose').fill('1 capsule');
+  await dialog.locator('#rx-frequency').fill('three times a day');
+  await dialog.locator('#rx-duration').pressSequentially('5');
+  await dialog.getByRole('button', { name: 'Prescribe', exact: true }).click();
+  await expect(dialog).toBeHidden();
+  await expect(medicines).toContainText('Amoxicillin 500 mg capsule');
+  await expect(medicines).toContainText('1 capsule three times a day for 5 days');
+
+  // A second statin is a major duplicate: it needs a reason.
+  await page.getByRole('button', { name: 'Prescribe', exact: true }).click();
+  await choose('atorva', 'Atorvastatin');
+  await expect(checks).toContainText('both statins');
+  await dialog.locator('#rx-dose').fill('1 tablet');
+  await dialog.locator('#rx-frequency').fill('once a day at night');
+  const override = dialog.getByRole('button', { name: 'Prescribe with override' });
+  await expect(override).toBeDisabled();
+  await dialog.locator('#rx-override').fill('Switching from simvastatin, which is being stopped');
+  await override.click();
+  await expect(dialog).toBeHidden();
+  await expect(medicines).toContainText('Alert overridden');
+
+  await page.getByRole('button', { name: 'Stop Simvastatin' }).click();
+  const stop = page.getByRole('dialog', { name: 'Stop Simvastatin' });
+  await stop.locator('#rx-stop-reason').fill('Replaced by atorvastatin');
+  await stop.getByRole('button', { name: 'Confirm' }).click();
+  await expect(stop).toBeHidden();
+  await expect(medicines).not.toContainText('Simvastatin');
+  await expect(medicines).toContainText('Atorvastatin 10 mg tablet');
+});
+
 test('doctor sees the sickest patient, writes and signs a note, codes and completes the visit', async ({
   page,
 }) => {

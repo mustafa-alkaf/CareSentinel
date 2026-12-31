@@ -13,6 +13,7 @@ from app.api.clinical_support import clinical_errors, clinical_patient, load_pat
 from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, require_roles
 from app.core.security import Role
 from app.models.clinical import Allergy, Diagnosis, Encounter, VitalSigns
+from app.models.medication import Prescription
 from app.schemas.clinical import (
     AccessRead,
     AllergyCreate,
@@ -29,7 +30,8 @@ from app.schemas.clinical import (
     VitalSignsCreate,
     VitalSignsRead,
 )
-from app.services import clinical, clinical_views
+from app.schemas.medication import PrescriptionRead, PrescriptionUpdate
+from app.services import clinical, clinical_views, prescribing
 from app.services import patients as patient_service
 from app.services.clinical_access import decide, grant_emergency_access
 from app.services.emergency_access import present_grants
@@ -222,3 +224,44 @@ def update_diagnosis(
     db.commit()
     read = DiagnosisRead.model_validate(diagnosis)
     return read
+
+
+# --- Prescriptions --------------------------------------------------------------------
+
+
+@router.get("/{patient_id}/prescriptions", response_model=list[PrescriptionRead], dependencies=[clinicians])
+def list_prescriptions(
+    patient_id: UUID,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+    current_only: bool = Query(False, description="Only prescriptions that are active and have not run out"),
+):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    if current_only:
+        return clinical_views.current_medications(db, patient.id)
+    rows = db.scalars(
+        select(Prescription).where(Prescription.patient_id == patient.id).order_by(Prescription.issued_at.desc())
+    )
+    return clinical_views.prescription_reads(db, list(rows))
+
+
+@router.patch(
+    "/{patient_id}/prescriptions/{prescription_id}", response_model=PrescriptionRead, dependencies=[clinicians]
+)
+def stop_prescription(
+    patient_id: UUID,
+    prescription_id: UUID,
+    payload: PrescriptionUpdate,
+    db: DbSession,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+):
+    patient = clinical_patient(db, principal, user_id, patient_id, doctor_only=True)
+    prescription = db.get(Prescription, prescription_id)
+    if prescription is None or prescription.patient_id != patient.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "Prescription not found")
+    with clinical_errors(db):
+        prescribing.stop(prescription, payload, user_id)
+    db.commit()
+    return clinical_views.prescription_reads(db, [prescription])[0]

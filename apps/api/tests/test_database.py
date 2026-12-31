@@ -63,6 +63,8 @@ def test_model_metadata_loads():
         "diagnoses",
         "allergies",
         "emergency_access_grants",
+        "prescriptions",
+        "prescription_alerts",
     }
     assert required == set(Base.metadata.tables)
 
@@ -118,4 +120,4 @@ def test_migrated_schema_accepts_the_demo_data(tmp_path):
         counts = seed(session, today=date(2030, 1, 7))
         session.commit()
     engine.dispose()
-    assert counts["visits"] == 5
+    assert counts["visits"] == 6

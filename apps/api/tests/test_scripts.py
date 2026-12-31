@@ -91,7 +91,9 @@ def test_demo_clinic_seed_builds_a_clinical_history(db_session):
     from app.models.clinic import Appointment
     from app.models.clinical import Encounter, EncounterStatus, News2Risk, VitalSigns
     from app.models.identity import PatientProfile
-    from app.services import clinical, clinical_views
+    from app.schemas.medication import PrescriptionDraft
+    from app.services import clinical, clinical_views, prescribing
+    from app.services.formulary import get_formulary
     from scripts.import_icd10 import import_icd10
     from scripts.seed_demo_clinic import seed
 
@@ -99,18 +101,29 @@ def test_demo_clinic_seed_builds_a_clinical_history(db_session):
     import_icd10(db_session, settings.ICD10_DATA_PATH, settings.ICD10_RELEASE, settings.ICD10_COMMON_CODES_PATH)
     counts = seed(db_session, today=date(2030, 1, 7))
     db_session.commit()
-    assert (counts["appointments"], counts["visits"]) == (6, 5)
+    assert (counts["appointments"], counts["visits"]) == (6, 6)
     assert seed(db_session, today=date(2030, 1, 7))["visits"] == 0
 
     aisha = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0001"))
     summary = clinical_views.summary(db_session, aisha)
     assert [p.code for p in summary.problems] == ["J45.20"]  # the cold resolved with its visit
-    assert [a.substance for a in summary.allergies.allergies] == ["Penicillin"]
+    assert [(a.substance, a.drug_class) for a in summary.allergies.allergies] == [("Penicillin", "penicillin")]
+    assert [m.drug_code for m in summary.medications] == ["salbutamol"]
     kinds = {event.kind for event in clinical_views.timeline(db_session, aisha).events}
     assert {"encounter", "vitals", "diagnosis", "note", "allergy"} <= kinds
 
     kwame = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0004"))
     assert sorted(p.code for p in clinical.problem_list(db_session, kwame.id)) == ["E11.9", "I10"]  # I10 listed once
+    ibrahim = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0012"))
+    codeine = clinical.active_allergies(db_session, ibrahim.id)[0]
+    assert (codeine.drug_code, codeine.drug_class) == ("codeine", None)  # the drug, not every opioid
+
+    # The demo's prescribing story: Tomás, in consultation today, takes simvastatin.
+    tomas = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0002"))
+    cough = PrescriptionDraft(drug_code="clarithromycin", strength="500 mg", form="tablet", dose="1",
+                              frequency="twice a day")  # fmt: skip
+    result = prescribing.check(db_session, get_formulary(), tomas.id, cough)
+    assert result.blocked and result.alerts[0].rule == "simvastatin-clarithromycin"
 
     # Today's board: the consultation in progress has an open visit, the urgent patient a high NEWS2.
     in_progress = db_session.scalars(select(Encounter).where(Encounter.status == EncounterStatus.IN_PROGRESS)).all()
@@ -118,4 +131,4 @@ def test_demo_clinic_seed_builds_a_clinical_history(db_session):
     fatima = db_session.scalar(select(PatientProfile).where(PatientProfile.medical_record_number == "CS-DEMO-0005"))
     triage = db_session.scalar(select(VitalSigns).where(VitalSigns.patient_id == fatima.id))
     assert (triage.news2_score, triage.news2_risk) == (8, News2Risk.HIGH)
-    assert db_session.scalar(select(func.count()).select_from(Appointment)) == 11
+    assert db_session.scalar(select(func.count()).select_from(Appointment)) == 12  # 6 today, 6 in the past

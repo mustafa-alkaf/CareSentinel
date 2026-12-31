@@ -7,11 +7,16 @@ import type {
   ClinicalSummary,
   Diagnosis,
   DiagnosisInput,
+  Drug,
   EmergencyAccessGrant,
   Encounter,
   Icd10Code,
   Note,
   NoteInput,
+  Prescription,
+  PrescriptionCheck,
+  PrescriptionDraft,
+  PrescriptionInput,
   Timeline,
   VitalSigns,
   VitalSignsInput,
@@ -66,3 +71,23 @@ export const addDiagnosis = (encounterId: string, input: DiagnosisInput) =>
   data(api.post<Diagnosis>(`/encounters/${encounterId}/diagnoses`, input));
 export const searchIcd10 = (q: string) =>
   data(api.get<Icd10Code[]>('/terminology/icd10', { params: { q, limit: 15 } }));
+
+// Prescribing
+export const searchDrugs = (q: string) =>
+  data(api.get<Drug[]>('/terminology/drugs', { params: { q, limit: 15 } }));
+export const checkPrescription = (encounterId: string, draft: PrescriptionDraft) =>
+  data(api.post<PrescriptionCheck>(`/encounters/${encounterId}/prescriptions/check`, draft));
+export const prescribe = (encounterId: string, input: PrescriptionInput) =>
+  data(api.post<Prescription>(`/encounters/${encounterId}/prescriptions`, input));
+export const stopPrescription = (
+  patientId: string,
+  prescriptionId: string,
+  status: 'stopped' | 'entered_in_error',
+  reason: string,
+) =>
+  data(
+    api.patch<Prescription>(`/patients/${patientId}/prescriptions/${prescriptionId}`, {
+      status,
+      reason,
+    }),
+  );

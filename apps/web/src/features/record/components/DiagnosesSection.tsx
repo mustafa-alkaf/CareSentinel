@@ -28,14 +28,12 @@ export function DiagnosesSection({ encounterId, diagnoses, canEdit, onChange }: 
   const [code, setCode] = useState<Icd10Code | null>(null);
   const [rank, setRank] = useState<'primary' | 'secondary'>(hasPrimary ? 'secondary' : 'primary');
   const [chronic, setChronic] = useState(false);
-  const [pickerKey, setPickerKey] = useState(0);
   const add = useMutation({
     mutationFn: () => addDiagnosis(encounterId, { code: code!.code, rank, is_chronic: chronic }),
     onSuccess: () => {
       setCode(null);
       setChronic(false);
       setRank('secondary');
-      setPickerKey((k) => k + 1);
       onChange();
     },
   });
@@ -57,7 +55,7 @@ export function DiagnosesSection({ encounterId, diagnoses, canEdit, onChange }: 
       )}
       {canEdit && (
         <div className="diagnosis-form">
-          <Icd10Picker key={pickerKey} value={code} onChange={setCode} />
+          <Icd10Picker value={code} onChange={setCode} />
           <SelectButton
             aria-label="Diagnosis rank"
             value={rank}

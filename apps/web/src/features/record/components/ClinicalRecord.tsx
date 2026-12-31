@@ -10,6 +10,7 @@ import { formatDateTime } from '../../clinic/time';
 import { getSummary, getTimeline } from '../api';
 import { vitalsSummary } from '../labels';
 import { AllergyPanel } from './AllergyPanel';
+import { MedicationList } from './MedicationList';
 import { News2Badge } from './News2Badge';
 import { ProblemList } from './ProblemList';
 import { TimelineList } from './TimelineList';
@@ -53,6 +54,14 @@ export function ClinicalRecord({ patientId, timeZone, isDoctor }: Props) {
             <ProblemList
               patientId={patientId}
               problems={s.problems}
+              editable={isDoctor}
+              onChange={refresh}
+            />
+          </Card>
+          <Card title="Current medicines">
+            <MedicationList
+              patientId={patientId}
+              medications={s.medications}
               editable={isDoctor}
               onChange={refresh}
             />

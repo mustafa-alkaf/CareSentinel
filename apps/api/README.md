@@ -15,6 +15,7 @@ alembic upgrade head
 python -m scripts.seed_database      # roles
 python -m scripts.train_baseline          # baseline model from data/symptom-disease
 python -m scripts.import_symptom_catalog  # clinical catalogue from data/symptom-disease
+python -m scripts.import_icd10            # ICD-10-CM codes from data/icd10cm (needed for diagnoses)
 python -m scripts.seed_demo_clinic   # optional: fictional demo clinic
 uvicorn app.main:app --reload --port 8000
 ```

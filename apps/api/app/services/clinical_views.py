@@ -20,7 +20,8 @@ from app.models.clinical import (
     NoteStatus,
     VitalSigns,
 )
-from app.models.identity import PatientProfile
+from app.models.identity import PatientProfile, User
+from app.models.medication import Prescription, PrescriptionStatus
 from app.schemas.clinical import (
     AllergyList,
     AllergyRead,
@@ -33,8 +34,10 @@ from app.schemas.clinical import (
     Timeline,
     TimelineEvent,
 )
-from app.services import clinical
+from app.schemas.medication import AlertRead, PrescriptionRead
+from app.services import clinical, prescribing
 from app.services.directory import display_name
+from app.services.scheduling import local_date
 
 RECENT_ENCOUNTERS = 5
 RISK_LABELS = {"low": "low", "low_medium": "low-medium", "medium": "medium", "high": "high"}
@@ -63,6 +66,45 @@ def _note(item: ClinicalNote) -> NoteRead:
     read.created_at = as_utc(item.created_at)
     read.updated_at = as_utc(item.updated_at)
     return read
+
+
+def prescription_reads(db: Session, prescriptions: list[Prescription]) -> list[PrescriptionRead]:
+    today = local_date(clinical.utc_now())
+    alerts = prescribing.alerts_for(db, [p.id for p in prescriptions])
+    prescriber_ids = {p.prescriber_user_id for p in prescriptions if p.prescriber_user_id}
+    users = {u.id: u for u in db.scalars(select(User).where(User.id.in_(prescriber_ids)))} if prescriber_ids else {}
+    return [
+        PrescriptionRead(
+            id=p.id,
+            encounter_id=p.encounter_id,
+            drug_code=p.drug_code,
+            drug_name=p.drug_name,
+            strength=p.strength,
+            form=p.form,
+            route=p.route,
+            dose=p.dose,
+            frequency=p.frequency,
+            duration_days=p.duration_days,
+            quantity=p.quantity,
+            instructions=p.instructions,
+            start_on=p.start_on,
+            end_on=p.end_on,
+            status=prescribing.display_status(p, today),
+            prescriber_name=clinical.user_display_name(users.get(p.prescriber_user_id))
+            if p.prescriber_user_id
+            else "Unknown user",
+            issued_at=as_utc(p.issued_at),
+            override_reason=p.override_reason,
+            stop_reason=p.stop_reason,
+            stopped_at=_utc(p.stopped_at),
+            alerts=[AlertRead.model_validate(a) for a in alerts[p.id]],
+        )
+        for p in prescriptions
+    ]
+
+
+def current_medications(db: Session, patient_id: uuid.UUID) -> list[PrescriptionRead]:
+    return prescription_reads(db, prescribing.current_prescriptions(db, patient_id, local_date(clinical.utc_now())))
 
 
 def _practitioner_names(db: Session, ids: set[uuid.UUID]) -> dict[uuid.UUID, str]:
@@ -103,6 +145,17 @@ def encounter_detail(db: Session, encounter: Encounter, viewer_id: uuid.UUID) ->
         vitals=clinical.present_vitals(db, vitals),
         notes=[_note(n) for n in clinical.notes_for_encounter(db, encounter.id, viewer_id)],
         diagnoses=[_diagnosis(d) for d in diagnoses],
+        prescriptions=prescription_reads(
+            db,
+            list(
+                db.scalars(
+                    select(Prescription)
+                    .where(Prescription.encounter_id == encounter.id)
+                    .order_by(Prescription.issued_at)
+                )
+            ),
+        ),
+        medications=current_medications(db, patient.id),
         allergies=allergy_list(db, patient),
     )
 
@@ -146,6 +199,7 @@ def summary(db: Session, patient: PatientProfile) -> ClinicalSummary:
     return ClinicalSummary(
         allergies=allergy_list(db, patient),
         problems=[_diagnosis(d) for d in clinical.problem_list(db, patient.id)],
+        medications=current_medications(db, patient.id),
         latest_vitals=clinical.present_vitals(db, [latest])[0] if latest else None,
         recent_encounters=encounter_summaries(db, encounters),
     )
@@ -263,6 +317,24 @@ def timeline(db: Session, patient: PatientProfile, limit: int = 200) -> Timeline
                 detail=allergy.reaction,
                 status=allergy.status.value,
                 reference_id=allergy.id,
+            )
+        )
+    today = local_date(clinical.utc_now())
+    for rx in db.scalars(
+        select(Prescription).where(
+            Prescription.patient_id == patient.id, Prescription.status != PrescriptionStatus.ENTERED_IN_ERROR
+        )
+    ):
+        course = f" for {rx.duration_days} days" if rx.duration_days else ""
+        events.append(
+            TimelineEvent(
+                kind="prescription",
+                occurred_at=as_utc(rx.issued_at),
+                title=f"Prescribed {rx.drug_name} {rx.strength} {rx.form}",
+                detail=f"{rx.dose} {rx.frequency}{course}",
+                status=prescribing.display_status(rx, today),
+                reference_id=rx.id,
+                encounter_id=rx.encounter_id,
             )
         )
     events.sort(key=lambda event: event.occurred_at, reverse=True)

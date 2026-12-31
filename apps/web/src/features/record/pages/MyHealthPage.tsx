@@ -9,6 +9,7 @@ import { errorMessage } from '../../../services/api';
 import { formatDateTime, useClinicTimezone } from '../../clinic/time';
 import { getMySummary, getMyTimeline } from '../api';
 import { AllergyBanner } from '../components/AllergyPanel';
+import { MedicationList } from '../components/MedicationList';
 import { ProblemList } from '../components/ProblemList';
 import { TimelineList } from '../components/TimelineList';
 import { vitalsSummary } from '../labels';
@@ -43,6 +44,9 @@ export default function MyHealthPage() {
       <div className="card-grid">
         <Card title="Current conditions">
           <ProblemList patientId="" problems={s.problems} editable={false} />
+        </Card>
+        <Card title="Current medicines">
+          <MedicationList patientId="" medications={s.medications} editable={false} />
         </Card>
         <Card title="Latest measurements">
           {s.latest_vitals ? (
