@@ -1,0 +1,151 @@
+# How soon someone with each condition should be seen, if that is what they have.
+#
+# A classifier trained on the public symptom-disease dataset returns a condition, never an
+# urgency, so it cannot be compared with a triage system at all without this mapping. Each of the
+# 41 labels is given the soonest assessment a typical presentation of it warrants.
+#
+# The labels are written exactly as the dataset spells them, trailing spaces and misspellings
+# included ("Peptic ulcer diseae", "Osteoarthristis", "Diabetes "), because they are the model's
+# own class names. The knowledge catalogue resolves them to readable names through aliases.
+#
+# Teaching material, like the red-flag rules. These are defaults for a *typical* presentation;
+# severity is the rules' job, which is why the pipeline runs them first and never lets this
+# mapping lower what they raised.
+
+version: "2026.12"
+
+notice: >-
+  Default urgency per condition, for teaching and research use only. A real presentation can be
+  more or less urgent than its diagnosis suggests; these defaults are not clinical advice.
+
+conditions:
+  # --- Needs help now ------------------------------------------------------------------
+  - label: "Heart attack"
+    urgency: emergency
+    note: "Time to reperfusion decides the outcome."
+  - label: "Paralysis (brain hemorrhage)"
+    urgency: emergency
+    note: "A stroke is treatable only within hours of onset."
+  - label: "Hypoglycemia"
+    urgency: emergency
+    note: "Glucose low enough to cause symptoms causes seizures and loss of consciousness within minutes."
+
+  # --- Needs assessment within 24 hours ---------------------------------------------------
+  - label: "Pneumonia"
+    urgency: urgent
+    note: "Needs examination, a chest X-ray and antibiotics the same day."
+  - label: "Bronchial Asthma"
+    urgency: urgent
+    note: "An asthma presentation needs its severity assessed before anything else."
+  - label: "Dengue"
+    urgency: urgent
+    note: "Needs a platelet count and fluid assessment; it can deteriorate as the fever settles."
+  - label: "Malaria"
+    urgency: urgent
+    note: "Falciparum malaria can become severe within a day; it needs a blood film now."
+  - label: "Typhoid"
+    urgency: urgent
+    note: "Needs cultures and treatment; perforation is the thing to get ahead of."
+  - label: "Tuberculosis"
+    urgency: urgent
+    note: "Needs prompt diagnosis both for the person and to stop transmission."
+  - label: "AIDS"
+    urgency: urgent
+    note: "An advanced HIV presentation needs specialist assessment and screening for infections."
+  - label: "Drug Reaction"
+    urgency: urgent
+    note: "The drug must be stopped and the reaction assessed before it progresses."
+  - label: "Alcoholic hepatitis"
+    urgency: urgent
+    note: "Needs liver function, clotting and an assessment of decompensation."
+  - label: "hepatitis A"
+    urgency: urgent
+    note: "Acute hepatitis needs liver function and clotting checked."
+  - label: "Hepatitis B"
+    urgency: urgent
+    note: "Acute hepatitis needs liver function and clotting checked."
+  - label: "Hepatitis C"
+    urgency: urgent
+    note: "Acute hepatitis needs liver function and clotting checked."
+  - label: "Hepatitis D"
+    urgency: urgent
+    note: "Acute hepatitis needs liver function and clotting checked."
+  - label: "Hepatitis E"
+    urgency: urgent
+    note: "Acute hepatitis needs liver function and clotting checked, and more so in pregnancy."
+  - label: "Jaundice"
+    urgency: urgent
+    note: "New jaundice can mean obstruction, liver failure or haemolysis; all need same-day tests."
+  - label: "Chronic cholestasis"
+    urgency: urgent
+    note: "Obstruction of the bile duct needs imaging before it becomes infected."
+  - label: "Gastroenteritis"
+    urgency: urgent
+    note: "The risk is dehydration, which turns on how much is being lost and who is losing it."
+  - label: "Peptic ulcer diseae"
+    urgency: urgent
+    note: "Needs assessment for bleeding and perforation before anything else."
+
+  # --- Needs an appointment in the next few days ------------------------------------------
+  - label: "Diabetes "
+    urgency: soon
+    note: "A new diagnosis needs confirming and starting on, but not today."
+  - label: "Hypertension "
+    urgency: soon
+    note: "Confirmed over repeated readings, unless it is very high or symptomatic."
+  - label: "Hyperthyroidism"
+    urgency: soon
+    note: "Needs thyroid function tests and treatment; a thyroid storm would be an emergency."
+  - label: "Hypothyroidism"
+    urgency: soon
+    note: "Needs thyroid function tests and replacement, and is rarely acute."
+  - label: "Urinary tract infection"
+    urgency: soon
+    note: "A lower urinary tract infection needs treating promptly; fever or loin pain changes that."
+  - label: "Migraine"
+    urgency: soon
+    note: "Needs the diagnosis confirmed and a plan; a sudden severe headache is a different question."
+  - label: "Chicken pox"
+    urgency: soon
+    note: "Mostly self-limiting, but worth confirming and advising on contacts."
+  - label: "Impetigo"
+    urgency: soon
+    note: "Needs topical or oral antibiotics and advice on spread."
+  - label: "Cervical spondylosis"
+    urgency: soon
+    note: "Needs examination for nerve involvement."
+  - label: "Arthritis"
+    urgency: soon
+    note: "Inflammatory arthritis needs an early rheumatology opinion."
+  - label: "Osteoarthristis"
+    urgency: soon
+    note: "Managed in primary care over weeks, not hours."
+  - label: "Dimorphic hemmorhoids(piles)"
+    urgency: soon
+    note: "Needs examining, mostly to rule out anything else causing the bleeding."
+  - label: "Varicose veins"
+    urgency: soon
+    note: "Needs assessment for skin changes and ulceration."
+  - label: "GERD"
+    urgency: soon
+    note: "Treated in primary care; chest pain has to be excluded first."
+  - label: "(vertigo) Paroymsal  Positional Vertigo"
+    urgency: soon
+    note: "Benign, but worth confirming it is not central."
+  - label: "Allergy"
+    urgency: soon
+    note: "Needs the trigger identified and a plan; anaphylaxis is a separate, immediate matter."
+  - label: "Psoriasis"
+    urgency: soon
+    note: "Needs treatment and a check for joint involvement."
+
+  # --- Routine or self-care ---------------------------------------------------------------
+  - label: "Common Cold"
+    urgency: routine
+    note: "Self-care with advice on what would change that."
+  - label: "Acne"
+    urgency: routine
+    note: "Treated over months in primary care."
+  - label: "Fungal infection"
+    urgency: routine
+    note: "Treated topically; worth reviewing if it does not settle."

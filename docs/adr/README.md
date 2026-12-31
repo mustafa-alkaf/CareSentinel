@@ -16,3 +16,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0010](0010-prescribing-checks-run-on-the-server.md) | Prescribing checks run on the server, from a curated formulary, and every alert is stored | Accepted |
 | [0011](0011-laboratory-results-are-flagged-on-the-server-and-reviewed-before-patients-see-them.md) | Laboratory results are flagged on the server and reviewed before patients see them | Accepted |
 | [0012](0012-red-flag-rules-run-before-any-model.md) | Red-flag rules run before any model, in three-valued logic | Accepted |
+| [0013](0013-the-triage-pipeline-fuses-rules-and-model-by-a-written-rule.md) | The triage pipeline fuses rules and model by a written rule, and abstention is not reassurance | Accepted |

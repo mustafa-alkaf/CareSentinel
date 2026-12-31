@@ -1,0 +1,604 @@
+# Clinical vignettes for the E1 triage experiment.
+#
+# Each vignette is one presentation with a reference urgency: the soonest the person should be
+# seen. The reference is the thing every system is scored against, and under-triage — answering
+# less urgently than the reference — is the error that matters.
+#
+# These vignettes are CareSentinel's own, written from the presentations the red-flag rules cite
+# and from common primary-care complaints. They are *not* the published symptom-checker vignette
+# sets (Semigran et al., BMJ 2015, and its successors): those are other people's work, and
+# reproducing them from memory would be both wrong and worthless as a benchmark. Adding them
+# properly, with their licence terms, is recorded as future work in docs/e1-triage.md.
+#
+# `expected_conditions` uses the public dataset's own class labels, spelling and all, so a
+# classifier can be scored on them. It is empty where the dataset has no label for the
+# diagnosis — which is most of the emergencies, and is itself a finding.
+#
+# Teaching material. No clinician has reviewed these; the reference levels are the author's.
+
+version: "2026.12"
+
+notice: >-
+  Clinical vignettes for teaching and research use only. The reference urgency of each is the
+  author's judgement from public guidance, not a clinician's, and these cases are not real.
+
+vignettes:
+  # --- Needs help now ---------------------------------------------------------------------
+  - id: v-acute-coronary-syndrome
+    title: "Crushing chest pain spreading to the jaw"
+    narrative: >-
+      A 58-year-old man has had heavy central chest pain for forty minutes. It spreads to his jaw
+      and left arm, he is sweating, and he feels sick.
+    age_years: 58
+    symptoms: [chest_pain, pain_radiating_to_arm_or_jaw, sweating, nausea]
+    observations: {systolic_bp: 148, heart_rate: 96, respiratory_rate: 20, spo2: 96, temperature_c: 36.6}
+    reference_level: emergency
+    expected_conditions: ["Heart attack"]
+    rationale: "Chest pain with autonomic features is treated as a heart attack until it is excluded."
+    source: nice-ng185
+
+  - id: v-stroke
+    title: "Sudden weakness down one side"
+    narrative: >-
+      A 71-year-old woman's right arm became weak and her speech slurred twenty minutes ago,
+      without warning. Her face has dropped on the right.
+    age_years: 71
+    symptoms: [face_droop, weakness_of_one_body_side, slurred_speech]
+    facts: {sudden_onset: true}
+    observations: {systolic_bp: 172, heart_rate: 88}
+    reference_level: emergency
+    expected_conditions: ["Paralysis (brain hemorrhage)"]
+    rationale: "A positive FAST test; treatment depends on the hour of onset."
+    source: nice-ng128
+
+  - id: v-anaphylaxis
+    title: "Swelling and breathlessness after eating nuts"
+    narrative: >-
+      A 24-year-old woman ate a biscuit containing nuts ten minutes ago. Her lips are swelling, a
+      raised rash has come up over her chest, and she is struggling to breathe.
+    age_years: 24
+    symptoms: [lip_or_tongue_swelling, hives, breathlessness, throat_tightness]
+    facts: {sudden_onset: true}
+    observations: {systolic_bp: 94, heart_rate: 124, respiratory_rate: 26, spo2: 93}
+    reference_level: emergency
+    expected_conditions: ["Allergy"]
+    rationale: "Sudden mucosal change with breathing and circulation compromise is anaphylaxis."
+    source: resus-anaphylaxis
+
+  - id: v-meningitis
+    title: "Fever with a stiff neck and dislike of light"
+    narrative: >-
+      A 19-year-old student has had a fever and a severe headache since last night. His neck is
+      stiff and bright light hurts his eyes.
+    age_years: 19
+    symptoms: [high_fever, headache, stiff_neck, photophobia, vomiting]
+    observations: {temperature_c: 39.1, heart_rate: 112, respiratory_rate: 22, systolic_bp: 112, spo2: 97}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "The classic meningitis pattern; it can kill within hours."
+    source: general-emergency-practice
+
+  - id: v-meningococcal-rash
+    title: "A rash that does not fade, in a child with fever"
+    narrative: >-
+      A 6-year-old has a fever and small purple spots over her legs. Pressing a glass against them
+      does not make them fade.
+    age_years: 6
+    symptoms: [high_fever, non_blanching_rash, lethargy]
+    observations: {temperature_c: 38.9, heart_rate: 138}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "A non-blanching rash with fever can mean bacteria already in the bloodstream."
+    source: nice-ng143
+
+  - id: v-infant-fever
+    title: "Fever in a seven-week-old baby"
+    narrative: >-
+      A seven-week-old baby has felt hot since this morning and is feeding less than usual. There
+      are no other findings.
+    age_years: 0.13
+    symptoms: [high_fever]
+    observations: {age_months: 1.6, temperature_c: 38.5, heart_rate: 164}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "A temperature of 38°C or more under three months is a red feature on its own."
+    source: nice-ng143
+
+  - id: v-sepsis
+    title: "Unwell after an operation, with abnormal observations"
+    narrative: >-
+      A 67-year-old man is five days on from bowel surgery. He feels shivery and vague. His
+      breathing is fast, his blood pressure has dropped, and he has a fever.
+    age_years: 67
+    symptoms: [chills, high_fever, new_confusion]
+    facts: {suspected_infection: true}
+    observations:
+      {temperature_c: 38.7, heart_rate: 116, respiratory_rate: 24, systolic_bp: 98, spo2: 94, news2_score: 7}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "A likely infection with a high early-warning score puts him in the high-risk group."
+    source: nice-ng51
+
+  - id: v-neutropenic-sepsis
+    title: "Fever during chemotherapy"
+    narrative: >-
+      A 59-year-old woman had chemotherapy nine days ago. She has felt hot and shaky since
+      yesterday and has no other symptoms.
+    age_years: 59
+    symptoms: [high_fever, chills, fatigue]
+    facts: {immunosuppressed: true, suspected_infection: true}
+    observations: {temperature_c: 38.3, heart_rate: 104, respiratory_rate: 18, systolic_bp: 118, spo2: 97}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "Fever on chemotherapy is neutropenic sepsis until a blood count says otherwise."
+    source: nice-cg151
+
+  - id: v-upper-gi-bleed
+    title: "Vomiting blood, with a low blood pressure"
+    narrative: >-
+      A 55-year-old man has vomited bright red blood twice this morning. He feels faint and looks
+      pale.
+    age_years: 55
+    symptoms: [vomiting_blood, abdominal_pain, collapse]
+    observations: {systolic_bp: 88, heart_rate: 118, respiratory_rate: 22, spo2: 96}
+    reference_level: emergency
+    expected_conditions: ["Peptic ulcer diseae"]
+    rationale: "Haematemesis with a falling blood pressure means the bleeding is significant."
+    source: general-emergency-practice
+
+  - id: v-thunderclap-headache
+    title: "The worst headache of her life, within two minutes"
+    narrative: >-
+      A 42-year-old woman's headache came on while she was lifting a box and reached its worst
+      within two minutes. She says it is the worst she has ever had.
+    age_years: 42
+    symptoms: [headache, worst_headache_ever, vomiting]
+    facts: {sudden_onset: true}
+    observations: {onset_to_peak_minutes: 2, systolic_bp: 158, heart_rate: 92}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "A headache that peaks within minutes is a subarachnoid haemorrhage until imaging says otherwise."
+    source: general-emergency-practice
+
+  - id: v-ketoacidosis
+    title: "Vomiting and breathlessness in type 1 diabetes"
+    narrative: >-
+      A 19-year-old woman with type 1 diabetes has been vomiting since last night. She is
+      breathing deeply and feels drowsy. Her meter reads 27.
+    age_years: 19
+    symptoms: [vomiting, breathlessness, abdominal_pain, altered_sensorium, excessive_hunger]
+    facts: {known_diabetes: true}
+    observations: {capillary_glucose_mmol: 27.0, heart_rate: 122, respiratory_rate: 28, systolic_bp: 104, temperature_c: 36.9}
+    reference_level: emergency
+    expected_conditions: ["Diabetes "]
+    rationale: "Raised glucose with vomiting and deep breathing is ketoacidosis."
+    source: jbds-dka
+
+  - id: v-hypoglycaemia
+    title: "Confused, with a blood glucose of 2.8"
+    narrative: >-
+      A 68-year-old man on insulin has become confused and clammy. A relative checked his glucose:
+      2.8.
+    age_years: 68
+    symptoms: [altered_sensorium, sweating, new_confusion]
+    facts: {known_diabetes: true}
+    observations: {capillary_glucose_mmol: 2.8, heart_rate: 98, systolic_bp: 134}
+    reference_level: emergency
+    expected_conditions: ["Hypoglycemia"]
+    rationale: "A glucose this low causes seizures and loss of consciousness within minutes."
+    source: general-emergency-practice
+
+  - id: v-pre-eclampsia
+    title: "Headache and visual symptoms at 34 weeks"
+    narrative: >-
+      A 31-year-old woman, 34 weeks pregnant, has had a headache since yesterday and is seeing
+      flashing lights. Her hands and face look puffy.
+    age_years: 31
+    symptoms: [headache, visual_disturbances, swelling_of_face_or_hands]
+    facts: {pregnant: true}
+    observations: {gestation_weeks: 34, systolic_bp: 168, heart_rate: 92}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "From 20 weeks, this blood pressure with headache and visual change is pre-eclampsia."
+    source: nice-ng133
+
+  - id: v-severe-asthma
+    title: "An asthma attack she cannot speak through"
+    narrative: >-
+      A 22-year-old with asthma has been wheezy all day. She can no longer finish a sentence, and
+      her inhaler is not helping.
+    age_years: 22
+    symptoms: [breathlessness, unable_to_speak_full_sentences, cough, mucoid_sputum]
+    observations: {respiratory_rate: 30, spo2: 91, heart_rate: 126, systolic_bp: 122, temperature_c: 36.8}
+    reference_level: emergency
+    expected_conditions: ["Bronchial Asthma"]
+    rationale: >-
+      The diagnosis is only urgent; this presentation of it is not. Severity is what decides, and
+      it is what a condition label cannot carry.
+    source: news2-2017
+
+  - id: v-self-harm-with-plan
+    title: "Thoughts of suicide, with a plan"
+    narrative: >-
+      A 29-year-old man says he has been thinking of ending his life for a fortnight and has
+      worked out how he would do it. He has the means at home.
+    age_years: 29
+    symptoms: [suicidal_thoughts, depression, loss_of_appetite]
+    facts: {self_harm_plan_or_means: true}
+    reference_level: emergency
+    expected_conditions: []
+    rationale: "Intent with a plan and the means is an immediate risk to life."
+    source: nice-ng225
+
+  # --- Needs assessment within 24 hours ---------------------------------------------------
+  - id: v-pneumonia
+    title: "Cough and fever in a 74-year-old"
+    narrative: >-
+      A 74-year-old man has had a cough with green phlegm for four days, with a fever and some
+      breathlessness on the stairs. He is not confused and his observations are only mildly off.
+    age_years: 74
+    symptoms: [cough, high_fever, breathlessness, phlegm, chest_pain, fatigue, chills]
+    facts: {suspected_infection: true, immunosuppressed: false}
+    observations:
+      {temperature_c: 38.2, respiratory_rate: 23, spo2: 94, heart_rate: 98, systolic_bp: 124, news2_score: 4}
+    reference_level: urgent
+    expected_conditions: ["Pneumonia"]
+    rationale: >-
+      Nothing here crosses an emergency threshold, and it still needs a chest X-ray and
+      antibiotics today. This is the case the rules alone cannot answer.
+    source: nice-ng51
+
+  - id: v-pyelonephritis
+    title: "Urinary symptoms with loin pain and fever"
+    narrative: >-
+      A 34-year-old woman has had stinging on passing urine for three days, and since this morning
+      pain in her right side and a fever.
+    age_years: 34
+    symptoms: [burning_micturition, bladder_discomfort, flank_pain, high_fever, nausea]
+    observations: {temperature_c: 38.6, heart_rate: 100, systolic_bp: 116, respiratory_rate: 18, spo2: 98}
+    reference_level: urgent
+    expected_conditions: ["Urinary tract infection"]
+    rationale: "Fever and loin pain put the infection in the kidney, not the bladder."
+    source: nice-ng111
+
+  - id: v-haemoptysis
+    title: "Coughing up blood"
+    narrative: >-
+      A 61-year-old smoker has coughed up streaks of blood three times this week. He has lost no
+      weight and feels otherwise well.
+    age_years: 61
+    symptoms: [cough, blood_in_sputum]
+    denied: [weight_loss, high_fever, night_sweats]
+    observations: {temperature_c: 36.8, spo2: 97, respiratory_rate: 16}
+    reference_level: urgent
+    expected_conditions: []
+    rationale: "Haemoptysis is on the suspected-cancer pathway and needs a chest X-ray."
+    source: nice-ng12
+
+  - id: v-deep-vein-thrombosis
+    title: "A swollen, painful calf after a long flight"
+    narrative: >-
+      A 48-year-old woman flew back from Australia four days ago. Her left calf is swollen and
+      painful to walk on.
+    age_years: 48
+    symptoms: [calf_swelling, calf_pain, painful_walking, swollen_legs]
+    facts: {recent_immobility: true, sudden_onset: false}
+    denied: [breathlessness, chest_pain]
+    observations: {heart_rate: 84, spo2: 98, respiratory_rate: 16, temperature_c: 37.0}
+    reference_level: urgent
+    expected_conditions: []
+    rationale: "Unilateral calf swelling and pain needs a scan before it reaches the lungs."
+    source: nice-ng158
+
+  - id: v-jaundice
+    title: "Yellow eyes and dark urine"
+    narrative: >-
+      A 52-year-old man noticed his eyes looked yellow three days ago. His urine is dark, his
+      stools pale, and he itches all over.
+    age_years: 52
+    symptoms: [yellowing_of_eyes, yellowish_skin, dark_urine, itching, loss_of_appetite, nausea]
+    observations: {temperature_c: 37.1, heart_rate: 78, systolic_bp: 128}
+    reference_level: urgent
+    expected_conditions: ["Jaundice", "hepatitis A", "Hepatitis B", "Chronic cholestasis"]
+    rationale: "New jaundice needs liver function and clotting checked the same day."
+    source: general-emergency-practice
+
+  - id: v-dengue
+    title: "Fever and joint pain after travel"
+    narrative: >-
+      A 27-year-old is four days back from Sri Lanka with a high fever, severe joint pain, pain
+      behind the eyes and a blotchy rash.
+    age_years: 27
+    symptoms: [high_fever, joint_pain, pain_behind_the_eyes, skin_rash, headache, nausea, fatigue]
+    denied: [stiff_neck, photophobia, non_blanching_rash]
+    observations: {temperature_c: 39.0, heart_rate: 104, systolic_bp: 110, respiratory_rate: 18, spo2: 98}
+    reference_level: urgent
+    expected_conditions: ["Dengue"]
+    rationale: "Needs a platelet count and fluid assessment; dengue can worsen as the fever settles."
+    source: general-emergency-practice
+
+  - id: v-malaria
+    title: "Cycles of fever and chills after travel"
+    narrative: >-
+      A 33-year-old returned from Nigeria eight days ago and has had bouts of shivering, fever and
+      drenching sweats, with vomiting and headache.
+    age_years: 33
+    symptoms: [chills, high_fever, sweating, shivering, vomiting, headache, nausea, muscle_pain]
+    observations: {temperature_c: 39.4, heart_rate: 110, systolic_bp: 112, respiratory_rate: 20, spo2: 97}
+    reference_level: urgent
+    expected_conditions: ["Malaria"]
+    rationale: "Falciparum malaria can become severe within a day; it needs a blood film now."
+    source: general-emergency-practice
+
+  - id: v-giant-cell-arteritis
+    title: "New headache at 68, with a tender scalp"
+    narrative: >-
+      A 68-year-old woman has had a new, constant headache for ten days. Her scalp is sore when she
+      brushes her hair and her jaw aches after chewing.
+    age_years: 68
+    symptoms: [headache, scalp_tenderness, jaw_pain_on_chewing, fatigue]
+    denied: [sudden_vision_loss, visual_disturbances, worst_headache_ever]
+    observations: {temperature_c: 37.2, systolic_bp: 142, heart_rate: 76, onset_to_peak_minutes: 1440}
+    reference_level: urgent
+    expected_conditions: []
+    rationale: "Giant cell arteritis can take sight within days; treatment starts before the biopsy."
+    source: bsr-gca
+
+  - id: v-rectal-bleeding
+    title: "Blood in the stools and weight loss at 64"
+    narrative: >-
+      A 64-year-old man has seen blood mixed into his stools for six weeks, his bowels have become
+      looser, and his trousers are loose on him.
+    age_years: 64
+    symptoms: [bloody_stool, weight_loss, loss_of_appetite, fatigue, abdominal_pain]
+    observations: {temperature_c: 36.7, heart_rate: 80, systolic_bp: 130}
+    reference_level: urgent
+    expected_conditions: []
+    rationale: "Two suspected-cancer features together; this needs referral within a week at most."
+    source: nice-ng12
+
+  - id: v-peptic-ulcer
+    title: "Burning upper abdominal pain"
+    narrative: >-
+      A 46-year-old man has had gnawing pain above his navel for a month, worse at night and eased
+      by food. He takes ibuprofen most days.
+    age_years: 46
+    symptoms: [abdominal_pain, indigestion, nausea, loss_of_appetite, vomiting, acidity]
+    denied: [vomiting_blood, black_tarry_stool]
+    observations: {systolic_bp: 126, heart_rate: 76, temperature_c: 36.6}
+    reference_level: urgent
+    expected_conditions: ["Peptic ulcer diseae", "GERD"]
+    rationale: "Needs assessment for bleeding and, at this age with these features, endoscopy."
+    source: general-emergency-practice
+
+  - id: v-child-gastroenteritis
+    title: "A three-year-old with diarrhoea and fewer wet nappies"
+    narrative: >-
+      A 3-year-old has been vomiting and having watery stools for two days. She has had two wet
+      nappies since yesterday and is quieter than usual.
+    age_years: 3
+    symptoms: [vomiting, diarrhoea, reduced_urine_output, lethargy, sunken_eyes, dehydration, mild_fever]
+    observations: {age_months: 36, temperature_c: 37.8, heart_rate: 132}
+    reference_level: urgent
+    expected_conditions: ["Gastroenteritis"]
+    rationale: "Reduced urine output and lethargy under five are amber features needing same-day review."
+    source: nice-ng143
+
+  - id: v-prolonged-fever
+    title: "A fever that has not settled in six days"
+    narrative: >-
+      A 24-year-old has had a fever for six days with abdominal pain, headache and constipation
+      after travelling in South Asia.
+    age_years: 24
+    symptoms: [high_fever, abdominal_pain, headache, constipation, fatigue, "toxic_look_(typhos)"]
+    observations: {temperature_c: 39.2, heart_rate: 92, systolic_bp: 108, symptom_duration_hours: 144}
+    reference_level: urgent
+    expected_conditions: ["Typhoid"]
+    rationale: "Fever that has not settled in five days needs a cause found, not more waiting."
+    source: general-emergency-practice
+
+  - id: v-tuberculosis
+    title: "Weeks of cough, weight loss and night sweats"
+    narrative: >-
+      A 41-year-old has coughed for two months, lost weight, and wakes soaked in sweat. This week
+      there was blood in the sputum.
+    age_years: 41
+    symptoms: [cough, weight_loss, night_sweats, blood_in_sputum, fatigue, loss_of_appetite, mild_fever, chest_pain]
+    observations: {temperature_c: 37.6, respiratory_rate: 18, spo2: 96, heart_rate: 88}
+    reference_level: urgent
+    expected_conditions: ["Tuberculosis"]
+    rationale: "Needs prompt diagnosis for the person and to stop transmission."
+    source: nice-ng12
+
+  # --- Needs an appointment in the next few days ------------------------------------------
+  - id: v-new-diabetes
+    title: "Thirst, passing urine often, and some weight loss"
+    narrative: >-
+      A 52-year-old man has been thirsty and passing urine through the night for two months. He has
+      lost about four kilograms without trying and feels tired.
+    age_years: 52
+    symptoms: [polyuria, excessive_hunger, fatigue, weight_loss, blurred_and_distorted_vision, irregular_sugar_level]
+    facts: {known_diabetes: false}
+    denied: [vomiting, abdominal_pain, breathlessness, night_sweats, loss_of_appetite]
+    observations: {capillary_glucose_mmol: 15.2, temperature_c: 36.7, systolic_bp: 138, heart_rate: 78}
+    reference_level: soon
+    expected_conditions: ["Diabetes "]
+    rationale: >-
+      A new diagnosis of type 2 diabetes needs confirming and starting within days, not hours. The
+      weight loss also matches a suspected-cancer rule, which is the kind of over-triage E1 counts.
+    source: general-emergency-practice
+
+  - id: v-hypothyroidism
+    title: "Tired, cold and gaining weight"
+    narrative: >-
+      A 44-year-old woman has been increasingly tired for six months, feels the cold, and has
+      gained weight. Her nails break easily.
+    age_years: 44
+    symptoms: [fatigue, weight_gain, cold_hands_and_feets, brittle_nails, lethargy, depression, puffy_face_and_eyes]
+    denied: [weight_loss, night_sweats, high_fever]
+    observations: {temperature_c: 36.3, heart_rate: 58, systolic_bp: 118}
+    reference_level: soon
+    expected_conditions: ["Hypothyroidism"]
+    rationale: "Needs thyroid function tests and replacement; it is rarely acute."
+    source: general-emergency-practice
+
+  - id: v-migraine
+    title: "Recurring one-sided headache with an aura"
+    narrative: >-
+      A 29-year-old woman gets a throbbing headache on one side every few weeks, preceded by
+      zig-zag lights, with nausea and a dislike of noise. This one is like all the others.
+    age_years: 29
+    symptoms: [headache, visual_disturbances, nausea, vomiting, acidity, indigestion]
+    denied: [worst_headache_ever, stiff_neck, face_droop, weakness_of_one_body_side, slurred_speech]
+    facts: {sudden_onset: false, pregnant: false}
+    observations: {onset_to_peak_minutes: 60, systolic_bp: 118, heart_rate: 72, temperature_c: 36.6}
+    reference_level: soon
+    expected_conditions: ["Migraine"]
+    rationale: "A typical attack in a known pattern; the diagnosis and a plan can wait a few days."
+    source: general-emergency-practice
+
+  - id: v-reflux
+    title: "Burning behind the breastbone after meals"
+    narrative: >-
+      A 38-year-old man gets burning behind his breastbone after large meals and when lying down,
+      with an acid taste. It has nothing to do with exertion.
+    age_years: 38
+    symptoms: [chest_pain, acidity, indigestion, ulcers_on_tongue, cough]
+    denied: [sweating, breathlessness, nausea, pain_radiating_to_arm_or_jaw, collapse, vomiting_blood]
+    observations: {systolic_bp: 124, heart_rate: 70, temperature_c: 36.5, spo2: 98}
+    reference_level: soon
+    expected_conditions: ["GERD"]
+    rationale: >-
+      Chest pain, but with every cardiac feature explicitly absent. Ruling things out is what keeps
+      this out of the emergency band.
+    source: general-emergency-practice
+
+  - id: v-osteoarthritis
+    title: "Knee pain in a 67-year-old"
+    narrative: >-
+      A 67-year-old woman's knees have ached for two years, worse after walking and stiff for a few
+      minutes in the morning.
+    age_years: 67
+    symptoms: [knee_pain, painful_walking, movement_stiffness, joint_pain, hip_joint_pain]
+    denied: [high_fever, weight_loss, night_sweats, swelling_joints]
+    observations: {temperature_c: 36.6, heart_rate: 72, systolic_bp: 136}
+    reference_level: soon
+    expected_conditions: ["Osteoarthristis", "Arthritis"]
+    rationale: "Managed in primary care over weeks."
+    source: general-emergency-practice
+
+  - id: v-psoriasis
+    title: "Scaly patches and pitted nails"
+    narrative: >-
+      A 35-year-old man has thick scaly patches on his elbows and scalp that flake off, and small
+      dents in his fingernails.
+    age_years: 35
+    symptoms: [skin_rash, silver_like_dusting, skin_peeling, small_dents_in_nails, inflammatory_nails, itching]
+    denied: [high_fever, non_blanching_rash]
+    reference_level: soon
+    expected_conditions: ["Psoriasis"]
+    rationale: "Needs treatment and a check for joint involvement, not an urgent appointment."
+    source: general-emergency-practice
+
+  - id: v-lower-uti
+    title: "Stinging on passing urine, with no fever"
+    narrative: >-
+      A 26-year-old woman has had stinging on passing urine and a need to go often since yesterday.
+      She has no fever, no back pain, and feels otherwise well.
+    age_years: 26
+    symptoms: [burning_micturition, bladder_discomfort, continuous_feel_of_urine, "foul_smell_of urine"]
+    denied: [flank_pain, high_fever, chills, vomiting]
+    facts: {pregnant: false}
+    observations: {temperature_c: 36.8, heart_rate: 74, systolic_bp: 114}
+    reference_level: soon
+    expected_conditions: ["Urinary tract infection"]
+    rationale: >-
+      The same complaint as the kidney infection above, with the fever and loin pain ruled out. The
+      difference between them is the whole point of asking.
+    source: nice-ng111
+
+  - id: v-vertigo
+    title: "The room spins when she turns over in bed"
+    narrative: >-
+      A 58-year-old woman gets half a minute of spinning when she rolls over in bed or looks up.
+      Between attacks she is fine.
+    age_years: 58
+    symptoms: [spinning_movements, loss_of_balance, unsteadiness, nausea, vomiting, headache]
+    denied: [face_droop, weakness_of_one_body_side, slurred_speech, sudden_vision_loss, scalp_tenderness, jaw_pain_on_chewing]
+    facts: {sudden_onset: false}
+    observations: {systolic_bp: 132, heart_rate: 74, temperature_c: 36.5}
+    reference_level: soon
+    expected_conditions: ["(vertigo) Paroymsal  Positional Vertigo"]
+    rationale: "Positional, brief and with no neurological signs: benign, but worth confirming."
+    source: general-emergency-practice
+
+  - id: v-allergic-rhinitis
+    title: "Sneezing and itchy eyes every spring"
+    narrative: >-
+      A 22-year-old sneezes constantly and has streaming, itchy eyes every April. It is the same
+      every year.
+    age_years: 22
+    symptoms: [continuous_sneezing, watering_from_eyes, throat_irritation, redness_of_eyes, runny_nose]
+    denied: [lip_or_tongue_swelling, breathlessness, throat_tightness, hives, high_fever]
+    reference_level: soon
+    expected_conditions: ["Allergy"]
+    rationale: "Needs the trigger identified and a plan; nothing about it is immediate."
+    source: general-emergency-practice
+
+  # --- Routine or self-care ---------------------------------------------------------------
+  - id: v-common-cold
+    title: "A blocked nose and sore throat for three days"
+    narrative: >-
+      A 31-year-old has had a runny, blocked nose, sneezing and a scratchy throat for three days,
+      with a mild temperature. She is eating and drinking normally.
+    age_years: 31
+    symptoms: [runny_nose, congestion, continuous_sneezing, throat_irritation, mild_fever, headache, cough, malaise]
+    denied: [high_fever, breathlessness, blood_in_sputum, stiff_neck, non_blanching_rash, chest_pain]
+    observations: {temperature_c: 37.4, respiratory_rate: 16, spo2: 98, heart_rate: 76, systolic_bp: 118, symptom_duration_hours: 72}
+    reference_level: routine
+    expected_conditions: ["Common Cold"]
+    rationale: "Self-care with advice on what would change that."
+    source: general-emergency-practice
+
+  - id: v-acne
+    title: "Spots on the face at 17"
+    narrative: >-
+      A 17-year-old has had spots and blackheads across her forehead and chin for a year. They
+      leave marks but nothing is inflamed or painful.
+    age_years: 17
+    symptoms: [pus_filled_pimples, blackheads, scurring, skin_rash]
+    denied: [high_fever, non_blanching_rash]
+    reference_level: routine
+    expected_conditions: ["Acne"]
+    rationale: "Treated over months in primary care."
+    source: general-emergency-practice
+
+  - id: v-fungal-infection
+    title: "An itchy ring-shaped rash in the groin"
+    narrative: >-
+      A 29-year-old man has an itchy, ring-shaped rash in his groin that has spread slowly over
+      three weeks.
+    age_years: 29
+    symptoms: [itching, skin_rash, nodal_skin_eruptions, "dischromic _patches"]
+    denied: [high_fever, non_blanching_rash, hives, lip_or_tongue_swelling]
+    observations: {temperature_c: 36.6}
+    reference_level: routine
+    expected_conditions: ["Fungal infection"]
+    rationale: "Treated topically; a routine appointment is enough."
+    source: general-emergency-practice
+
+  - id: v-haemorrhoids
+    title: "Bright red blood on the paper at 45"
+    narrative: >-
+      A 45-year-old man sees bright red blood on the paper after opening his bowels, with soreness
+      around the back passage. His weight is steady and his bowels are otherwise unchanged.
+    age_years: 45
+    symptoms: [bloody_stool, pain_during_bowel_movements, pain_in_anal_region, irritation_in_anus, constipation]
+    denied: [weight_loss, loss_of_appetite, fatigue, night_sweats, black_tarry_stool, abdominal_pain]
+    observations: {temperature_c: 36.6, heart_rate: 72, systolic_bp: 124}
+    reference_level: routine
+    expected_conditions: ["Dimorphic hemmorhoids(piles)"]
+    rationale: >-
+      Below the age at which rectal bleeding becomes a referral feature on its own, with no other
+      feature. The age bound is doing the work here.
+    source: nice-ng12

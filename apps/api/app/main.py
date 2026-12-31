@@ -16,6 +16,7 @@ from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
 from app.db.session import engine
 from app.schemas.health import RootResponse
+from app.services.condition_urgency import get_urgency_map
 from app.services.formulary import get_formulary
 from app.services.lab_catalogue import get_catalogue
 from app.services.notifications import queue_notifier
@@ -32,6 +33,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Fail fast: prescribing, result flagging and the red-flag rules must never run with
     # broken clinical data.
     formulary, catalogue, red_flags = get_formulary(), get_catalogue(), get_ruleset()
+    urgency = get_urgency_map()
     logger.info(
         "application_started",
         extra={
@@ -39,6 +41,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             "formulary": formulary.version,
             "lab_catalogue": catalogue.version,
             "red_flag_rules": red_flags.version,
+            "condition_urgency": urgency.version,
         },
     )
     yield

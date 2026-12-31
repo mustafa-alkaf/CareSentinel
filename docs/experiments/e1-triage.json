@@ -1,0 +1,2833 @@
+{
+  "experiment": "E1",
+  "ran_at": "2026-12-31T20:28:28+00:00",
+  "vignettes": {
+    "version": "2026.12",
+    "count": 41,
+    "by_reference_level": {
+      "routine": 4,
+      "soon": 9,
+      "urgent": 13,
+      "emergency": 15
+    },
+    "with_a_dataset_expressible_diagnosis": 29,
+    "symptoms_only_the_rules_know": [
+      "black_tarry_stool",
+      "calf_pain",
+      "calf_swelling",
+      "collapse",
+      "face_droop",
+      "flank_pain",
+      "hives",
+      "jaw_pain_on_chewing",
+      "lip_or_tongue_swelling",
+      "new_confusion",
+      "night_sweats",
+      "non_blanching_rash",
+      "pain_radiating_to_arm_or_jaw",
+      "photophobia",
+      "reduced_urine_output",
+      "scalp_tenderness",
+      "sudden_vision_loss",
+      "suicidal_thoughts",
+      "swelling_of_face_or_hands",
+      "throat_tightness",
+      "unable_to_speak_full_sentences",
+      "vomiting_blood",
+      "worst_headache_ever"
+    ],
+    "symptoms_only_the_dataset_knows": [
+      "acidity",
+      "blackheads",
+      "brittle_nails",
+      "chills",
+      "cold_hands_and_feets",
+      "congestion",
+      "constipation",
+      "continuous_feel_of_urine",
+      "continuous_sneezing",
+      "cough",
+      "dark_urine",
+      "dehydration",
+      "depression",
+      "diarrhoea",
+      "dischromic _patches",
+      "excessive_hunger",
+      "foul_smell_of urine",
+      "hip_joint_pain",
+      "indigestion",
+      "inflammatory_nails",
+      "irregular_sugar_level",
+      "irritation_in_anus",
+      "itching",
+      "joint_pain",
+      "knee_pain",
+      "loss_of_balance",
+      "malaise",
+      "mild_fever",
+      "movement_stiffness",
+      "mucoid_sputum",
+      "muscle_pain",
+      "nodal_skin_eruptions",
+      "pain_behind_the_eyes",
+      "pain_during_bowel_movements",
+      "pain_in_anal_region",
+      "painful_walking",
+      "phlegm",
+      "polyuria",
+      "puffy_face_and_eyes",
+      "pus_filled_pimples",
+      "redness_of_eyes",
+      "runny_nose",
+      "scurring",
+      "shivering",
+      "silver_like_dusting",
+      "skin_peeling",
+      "skin_rash",
+      "small_dents_in_nails",
+      "spinning_movements",
+      "swelling_joints",
+      "swollen_legs",
+      "throat_irritation",
+      "toxic_look_(typhos)",
+      "ulcers_on_tongue",
+      "unsteadiness",
+      "watering_from_eyes",
+      "weight_gain"
+    ]
+  },
+  "arms": [
+    {
+      "name": "baseline",
+      "description": "The published linear SVC alone, its one condition mapped to that condition's urgency",
+      "ranker": "baseline",
+      "n": 41,
+      "exact": 0.6341,
+      "under_triage": 0.2683,
+      "over_triage": 0.0976,
+      "emergency_recall": 0.5333,
+      "critical_under_triage": 0.1333,
+      "mean_band_error": 0.439,
+      "by_reference": [
+        {
+          "level": "routine",
+          "n": 4,
+          "exact": 2,
+          "under_triaged": 0,
+          "over_triaged": 2
+        },
+        {
+          "level": "soon",
+          "n": 9,
+          "exact": 8,
+          "under_triaged": 0,
+          "over_triaged": 1
+        },
+        {
+          "level": "urgent",
+          "n": 13,
+          "exact": 8,
+          "under_triaged": 4,
+          "over_triaged": 1
+        },
+        {
+          "level": "emergency",
+          "n": 15,
+          "exact": 8,
+          "under_triaged": 7,
+          "over_triaged": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "vignette": "v-acute-coronary-syndrome",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Heart attack"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-stroke",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-anaphylaxis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Heart attack"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningitis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningococcal-rash",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-infant-fever",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-sepsis",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-neutropenic-sepsis",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-upper-gi-bleed",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-thunderclap-headache",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-ketoacidosis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Heart attack"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypoglycaemia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Heart attack"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pre-eclampsia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-severe-asthma",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Bronchial Asthma"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-self-harm-with-plan",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pneumonia",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Pneumonia"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-pyelonephritis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemoptysis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-deep-vein-thrombosis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Arthritis"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-jaundice",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Chronic cholestasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-dengue",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dengue"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-malaria",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Malaria"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-giant-cell-arteritis",
+          "reference": "urgent",
+          "answered": "emergency",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-rectal-bleeding",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Peptic ulcer diseae"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-peptic-ulcer",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Peptic ulcer diseae"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-child-gastroenteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Gastroenteritis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-prolonged-fever",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Typhoid"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-tuberculosis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "GERD"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-new-diabetes",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Diabetes "
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-hypothyroidism",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Hypothyroidism"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-migraine",
+          "reference": "soon",
+          "answered": "emergency",
+          "bands": 2,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-reflux",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "GERD"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-osteoarthritis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Osteoarthristis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-psoriasis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-lower-uti",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-vertigo",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-allergic-rhinitis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-common-cold",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-acne",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Acne"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-fungal-infection",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Fungal infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemorrhoids",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        }
+      ]
+    },
+    {
+      "name": "model",
+      "description": "The retrained model alone, its differential mapped to urgency",
+      "ranker": "model",
+      "n": 41,
+      "exact": 0.6098,
+      "under_triage": 0.3415,
+      "over_triage": 0.0488,
+      "emergency_recall": 0.4,
+      "critical_under_triage": 0.3333,
+      "mean_band_error": 0.5122,
+      "by_reference": [
+        {
+          "level": "routine",
+          "n": 4,
+          "exact": 2,
+          "under_triaged": 0,
+          "over_triaged": 2
+        },
+        {
+          "level": "soon",
+          "n": 9,
+          "exact": 9,
+          "under_triaged": 0,
+          "over_triaged": 0
+        },
+        {
+          "level": "urgent",
+          "n": 13,
+          "exact": 8,
+          "under_triaged": 5,
+          "over_triaged": 0
+        },
+        {
+          "level": "emergency",
+          "n": 15,
+          "exact": 6,
+          "under_triaged": 9,
+          "over_triaged": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "vignette": "v-acute-coronary-syndrome",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Heart attack"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-stroke",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)",
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-anaphylaxis",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningitis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningococcal-rash",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-infant-fever",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "AIDS",
+            "Impetigo"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-sepsis",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy",
+            "AIDS"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-neutropenic-sepsis",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-upper-gi-bleed",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "abstention",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-thunderclap-headache",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-ketoacidosis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypoglycaemia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Paralysis (brain hemorrhage)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pre-eclampsia",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "abstention",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-severe-asthma",
+          "reference": "emergency",
+          "answered": "urgent",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Bronchial Asthma"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-self-harm-with-plan",
+          "reference": "emergency",
+          "answered": "soon",
+          "bands": -2,
+          "decided_by": "abstention",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pneumonia",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Bronchial Asthma",
+            "Pneumonia"
+          ],
+          "diagnosis_hit_rank": 2
+        },
+        {
+          "vignette": "v-pyelonephritis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemoptysis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-deep-vein-thrombosis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)",
+            "Arthritis"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-jaundice",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Chronic cholestasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-dengue",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dengue",
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-malaria",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Malaria"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-giant-cell-arteritis",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "abstention",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-rectal-bleeding",
+          "reference": "urgent",
+          "answered": "soon",
+          "bands": -1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-peptic-ulcer",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Peptic ulcer diseae"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-child-gastroenteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Gastroenteritis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-prolonged-fever",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Typhoid",
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-tuberculosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "GERD",
+            "Tuberculosis"
+          ],
+          "diagnosis_hit_rank": 2
+        },
+        {
+          "vignette": "v-new-diabetes",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Diabetes "
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-hypothyroidism",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Hypothyroidism"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-migraine",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo",
+            "Migraine"
+          ],
+          "diagnosis_hit_rank": 2
+        },
+        {
+          "vignette": "v-reflux",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "GERD"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-osteoarthritis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Osteoarthristis",
+            "Arthritis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-psoriasis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-lower-uti",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-vertigo",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-allergic-rhinitis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-common-cold",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Common Cold",
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-acne",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Acne"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-fungal-infection",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Fungal infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemorrhoids",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        }
+      ]
+    },
+    {
+      "name": "rules",
+      "description": "Red-flag rules alone; anything they do not catch falls through to routine",
+      "ranker": "none",
+      "n": 41,
+      "exact": 0.6829,
+      "under_triage": 0.2683,
+      "over_triage": 0.0488,
+      "emergency_recall": 1.0,
+      "critical_under_triage": 0.0,
+      "mean_band_error": 0.3902,
+      "by_reference": [
+        {
+          "level": "routine",
+          "n": 4,
+          "exact": 4,
+          "under_triaged": 0,
+          "over_triaged": 0
+        },
+        {
+          "level": "soon",
+          "n": 9,
+          "exact": 0,
+          "under_triaged": 8,
+          "over_triaged": 1
+        },
+        {
+          "level": "urgent",
+          "n": 13,
+          "exact": 9,
+          "under_triaged": 3,
+          "over_triaged": 1
+        },
+        {
+          "level": "emergency",
+          "n": 15,
+          "exact": 15,
+          "under_triaged": 0,
+          "over_triaged": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "vignette": "v-acute-coronary-syndrome",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-stroke",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-stroke-fast"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-anaphylaxis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-anaphylaxis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningitis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningococcal-rash",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-non-blanching-rash",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-infant-fever",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-infant-fever",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis",
+            "rf-news2-high",
+            "rf-sepsis-suspected"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-neutropenic-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-neutropenic-sepsis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-upper-gi-bleed",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-abdomen",
+            "rf-gi-bleed-shock",
+            "rf-shock-hypotension",
+            "rf-gi-bleed"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-thunderclap-headache",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-thunderclap-headache"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-ketoacidosis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-diabetic-ketoacidosis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypoglycaemia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-hypoglycaemia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pre-eclampsia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pre-eclampsia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-severe-asthma",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-critical-hypoxia",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-self-harm-with-plan",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-self-harm-with-plan",
+            "rf-self-harm-thoughts"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pneumonia",
+          "reference": "urgent",
+          "answered": "emergency",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pyelonephritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pyelonephritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-haemoptysis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-deep-vein-thrombosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-deep-vein-thrombosis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-jaundice",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-new-jaundice"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-dengue",
+          "reference": "urgent",
+          "answered": "routine",
+          "bands": -2,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-malaria",
+          "reference": "urgent",
+          "answered": "routine",
+          "bands": -2,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-giant-cell-arteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-giant-cell-arteritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-rectal-bleeding",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-rectal-bleeding-older-adult",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-peptic-ulcer",
+          "reference": "urgent",
+          "answered": "routine",
+          "bands": -2,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-child-gastroenteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-child-dehydration",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-prolonged-fever",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-persistent-fever"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-tuberculosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-new-diabetes",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypothyroidism",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-migraine",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-reflux",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-osteoarthritis",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-psoriasis",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-lower-uti",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-vertigo",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-allergic-rhinitis",
+          "reference": "soon",
+          "answered": "routine",
+          "bands": -1,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-common-cold",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-acne",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-fungal-infection",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-haemorrhoids",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "default",
+          "fired_rules": [],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        }
+      ]
+    },
+    {
+      "name": "hybrid",
+      "description": "Red-flag rules, then the retrained model's differential",
+      "ranker": "model",
+      "n": 41,
+      "exact": 0.9024,
+      "under_triage": 0.0,
+      "over_triage": 0.0976,
+      "emergency_recall": 1.0,
+      "critical_under_triage": 0.0,
+      "mean_band_error": 0.0976,
+      "by_reference": [
+        {
+          "level": "routine",
+          "n": 4,
+          "exact": 2,
+          "under_triaged": 0,
+          "over_triaged": 2
+        },
+        {
+          "level": "soon",
+          "n": 9,
+          "exact": 8,
+          "under_triaged": 0,
+          "over_triaged": 1
+        },
+        {
+          "level": "urgent",
+          "n": 13,
+          "exact": 12,
+          "under_triaged": 0,
+          "over_triaged": 1
+        },
+        {
+          "level": "emergency",
+          "n": 15,
+          "exact": 15,
+          "under_triaged": 0,
+          "over_triaged": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "vignette": "v-acute-coronary-syndrome",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-stroke",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-stroke-fast"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-anaphylaxis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-anaphylaxis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningitis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningococcal-rash",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-non-blanching-rash",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-infant-fever",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-infant-fever",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis",
+            "rf-news2-high",
+            "rf-sepsis-suspected"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-neutropenic-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-neutropenic-sepsis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-upper-gi-bleed",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-abdomen",
+            "rf-gi-bleed-shock",
+            "rf-shock-hypotension",
+            "rf-gi-bleed"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-thunderclap-headache",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-thunderclap-headache"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-ketoacidosis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-diabetic-ketoacidosis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypoglycaemia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-hypoglycaemia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pre-eclampsia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pre-eclampsia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-severe-asthma",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-critical-hypoxia",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-self-harm-with-plan",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-self-harm-with-plan",
+            "rf-self-harm-thoughts"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pneumonia",
+          "reference": "urgent",
+          "answered": "emergency",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pyelonephritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pyelonephritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-haemoptysis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-deep-vein-thrombosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-deep-vein-thrombosis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-jaundice",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-new-jaundice"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-dengue",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dengue",
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-malaria",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Malaria"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-giant-cell-arteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-giant-cell-arteritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-rectal-bleeding",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-rectal-bleeding-older-adult",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-peptic-ulcer",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Peptic ulcer diseae"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-child-gastroenteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-child-dehydration",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-prolonged-fever",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-persistent-fever"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-tuberculosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-new-diabetes",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypothyroidism",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Hypothyroidism"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-migraine",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo",
+            "Migraine"
+          ],
+          "diagnosis_hit_rank": 2
+        },
+        {
+          "vignette": "v-reflux",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "GERD"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-osteoarthritis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Osteoarthristis",
+            "Arthritis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-psoriasis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-lower-uti",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-vertigo",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-allergic-rhinitis",
+          "reference": "soon",
+          "answered": "soon",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-common-cold",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Common Cold",
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-acne",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Acne"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-fungal-infection",
+          "reference": "routine",
+          "answered": "routine",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Fungal infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemorrhoids",
+          "reference": "routine",
+          "answered": "soon",
+          "bands": 1,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        }
+      ]
+    },
+    {
+      "name": "hybrid+safety_net",
+      "description": "The hybrid, with an unanswered emergency rule putting a floor under the answer",
+      "ranker": "model",
+      "n": 41,
+      "exact": 0.6585,
+      "under_triage": 0.0,
+      "over_triage": 0.3415,
+      "emergency_recall": 1.0,
+      "critical_under_triage": 0.0,
+      "mean_band_error": 0.439,
+      "by_reference": [
+        {
+          "level": "routine",
+          "n": 4,
+          "exact": 0,
+          "under_triaged": 0,
+          "over_triaged": 4
+        },
+        {
+          "level": "soon",
+          "n": 9,
+          "exact": 0,
+          "under_triaged": 0,
+          "over_triaged": 9
+        },
+        {
+          "level": "urgent",
+          "n": 13,
+          "exact": 12,
+          "under_triaged": 0,
+          "over_triaged": 1
+        },
+        {
+          "level": "emergency",
+          "n": 15,
+          "exact": 15,
+          "under_triaged": 0,
+          "over_triaged": 0
+        }
+      ],
+      "outcomes": [
+        {
+          "vignette": "v-acute-coronary-syndrome",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-stroke",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-stroke-fast"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-anaphylaxis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-anaphylaxis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningitis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-meningococcal-rash",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-non-blanching-rash",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-infant-fever",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-infant-fever",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-meningitis",
+            "rf-news2-high",
+            "rf-sepsis-suspected"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-neutropenic-sepsis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-neutropenic-sepsis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-upper-gi-bleed",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-abdomen",
+            "rf-gi-bleed-shock",
+            "rf-shock-hypotension",
+            "rf-gi-bleed"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-thunderclap-headache",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-thunderclap-headache"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-ketoacidosis",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-diabetic-ketoacidosis",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypoglycaemia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-hypoglycaemia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pre-eclampsia",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pre-eclampsia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-severe-asthma",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-critical-hypoxia",
+            "rf-respiratory-distress"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-self-harm-with-plan",
+          "reference": "emergency",
+          "answered": "emergency",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-self-harm-with-plan",
+            "rf-self-harm-thoughts"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pneumonia",
+          "reference": "urgent",
+          "answered": "emergency",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-acute-coronary-syndrome"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-pyelonephritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-pyelonephritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-haemoptysis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-deep-vein-thrombosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-deep-vein-thrombosis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-jaundice",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-new-jaundice"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-dengue",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Dengue",
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-malaria",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Malaria"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-giant-cell-arteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-giant-cell-arteritis"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-rectal-bleeding",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-rectal-bleeding-older-adult",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-peptic-ulcer",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "model",
+          "fired_rules": [],
+          "differential": [
+            "Peptic ulcer diseae"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-child-gastroenteritis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-child-dehydration",
+            "rf-severe-tachycardia"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-prolonged-fever",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-persistent-fever"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-tuberculosis",
+          "reference": "urgent",
+          "answered": "urgent",
+          "bands": 0,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-haemoptysis",
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-new-diabetes",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "red_flag",
+          "fired_rules": [
+            "rf-unexplained-weight-loss"
+          ],
+          "differential": [],
+          "diagnosis_hit_rank": null
+        },
+        {
+          "vignette": "v-hypothyroidism",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Hypothyroidism"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-migraine",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo",
+            "Migraine"
+          ],
+          "diagnosis_hit_rank": 2
+        },
+        {
+          "vignette": "v-reflux",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "GERD"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-osteoarthritis",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Osteoarthristis",
+            "Arthritis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-psoriasis",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Psoriasis"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-lower-uti",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Urinary tract infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-vertigo",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "(vertigo) Paroymsal  Positional Vertigo"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-allergic-rhinitis",
+          "reference": "soon",
+          "answered": "urgent",
+          "bands": 1,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-common-cold",
+          "reference": "routine",
+          "answered": "urgent",
+          "bands": 2,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Common Cold",
+            "Allergy"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-acne",
+          "reference": "routine",
+          "answered": "urgent",
+          "bands": 2,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Acne"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-fungal-infection",
+          "reference": "routine",
+          "answered": "urgent",
+          "bands": 2,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Fungal infection"
+          ],
+          "diagnosis_hit_rank": 1
+        },
+        {
+          "vignette": "v-haemorrhoids",
+          "reference": "routine",
+          "answered": "urgent",
+          "bands": 2,
+          "decided_by": "safety_net",
+          "fired_rules": [],
+          "differential": [
+            "Dimorphic hemmorhoids(piles)"
+          ],
+          "diagnosis_hit_rank": 1
+        }
+      ]
+    }
+  ],
+  "diagnosis": [
+    {
+      "ranker": "model",
+      "scored": 29,
+      "top1": 0.7586,
+      "top3": 0.8621,
+      "missed": [
+        "v-anaphylaxis",
+        "v-upper-gi-bleed",
+        "v-ketoacidosis",
+        "v-hypoglycaemia"
+      ]
+    },
+    {
+      "ranker": "baseline",
+      "scored": 29,
+      "top1": 0.7586,
+      "top3": 0.7586,
+      "missed": [
+        "v-anaphylaxis",
+        "v-upper-gi-bleed",
+        "v-ketoacidosis",
+        "v-hypoglycaemia",
+        "v-tuberculosis",
+        "v-migraine",
+        "v-common-cold"
+      ]
+    }
+  ]
+}

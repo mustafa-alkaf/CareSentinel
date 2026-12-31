@@ -6,6 +6,7 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 | File | Produced by | Written up in |
 |---|---|---|
 | [symptom-model.json](symptom-model.json) | `make train` (`python -m scripts.train_symptom_model --report …`) | [../symptom-model.md](../symptom-model.md) |
+| [e1-triage.json](e1-triage.json) | `make evaluate` (`python -m scripts.evaluate_triage --report …`) | [../e1-triage.md](../e1-triage.md) |
 
 Every report records the SHA-256 of the dataset it used, the SHA-256 of the artifact it produced,
 the seed, and the full protocol, so a run can be repeated and compared.

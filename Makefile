@@ -56,3 +56,6 @@ baseline: ## Retrain the baseline symptom classifier and check its reference pre
 
 train: ## Retrain the symptom model, compare candidates, and record the result in docs/experiments
 	cd $(API) && .venv/bin/python -m scripts.train_symptom_model --report ../../docs/experiments/symptom-model.json
+
+evaluate: ## Run E1 (triage over the clinical vignettes) and record the result in docs/experiments
+	cd $(API) && .venv/bin/python -m scripts.evaluate_triage --report ../../docs/experiments/e1-triage.json

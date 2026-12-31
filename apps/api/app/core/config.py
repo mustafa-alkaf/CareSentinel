@@ -49,6 +49,12 @@ class Settings(BaseSettings):
     LAB_CATALOGUE_PATH: Path = REPOSITORY_ROOT / "data" / "labs" / "catalogue.json"
     # Deterministic red-flag triage rules, reviewed as YAML rather than as code.
     RED_FLAG_RULES_PATH: Path = REPOSITORY_ROOT / "data" / "triage" / "red-flags.yaml"
+    # How soon each of the dataset's 41 conditions warrants being seen, so a classifier that
+    # names a condition can be compared with a system that names an urgency.
+    CONDITION_URGENCY_PATH: Path = REPOSITORY_ROOT / "data" / "triage" / "condition-urgency.yaml"
+    # Clinical vignettes for the E1 triage experiment.
+    VIGNETTES_PATH: Path = REPOSITORY_ROOT / "data" / "vignettes" / "vignettes.yaml"
+    E1_REPORT_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "e1-triage.json"
 
     # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
     OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"

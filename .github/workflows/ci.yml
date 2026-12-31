@@ -51,6 +51,8 @@ jobs:
         # The recorded numbers in docs/experiments are not asserted here, because scikit-learn
         # does not promise bit-identical fits across platforms and BLAS builds.
         run: python -m scripts.train_symptom_model --repeats 1
+      - name: The triage experiment runs end to end
+        run: python -m scripts.evaluate_triage
       - name: Migrations apply, roll back and match the models
         run: |
           alembic upgrade head
