@@ -16,6 +16,8 @@ import { age, formatDateTime, formatTime, useClinicTimezone } from '../../clinic
 import { getEncounter } from '../api';
 import { AllergyBanner } from '../components/AllergyPanel';
 import { DiagnosesSection } from '../components/DiagnosesSection';
+import { LabOrderDialog } from '../components/LabOrderDialog';
+import { LabOrderList } from '../components/LabOrderList';
 import { MedicationList } from '../components/MedicationList';
 import { News2Badge } from '../components/News2Badge';
 import { NotesSection } from '../components/NotesSection';
@@ -31,6 +33,7 @@ export default function EncounterPage() {
   const queryClient = useQueryClient();
   const [vitalsOpen, setVitalsOpen] = useState(false);
   const [prescribing, setPrescribing] = useState(false);
+  const [requestingTests, setRequestingTests] = useState(false);
   const isDoctor = hasAnyRole(session.roles, ['doctor']);
 
   const encounter = useQuery({
@@ -166,6 +169,25 @@ export default function EncounterPage() {
               />
             )}
           </Card>
+          <Card title="Laboratory tests">
+            <LabOrderList
+              orders={visit.lab_orders}
+              timeZone={timeZone}
+              canReview={isDoctor}
+              canRecord={open}
+              emptyText="No tests requested in this visit."
+              onChange={refresh}
+            />
+            {open && isDoctor && (
+              <Button
+                label="Request tests"
+                icon="pi pi-plus"
+                size="small"
+                outlined
+                onClick={() => setRequestingTests(true)}
+              />
+            )}
+          </Card>
         </div>
       </div>
       {open && assigned && visit.appointment_id && (
@@ -180,6 +202,16 @@ export default function EncounterPage() {
           />
         </div>
       )}
+      <LabOrderDialog
+        encounterId={visit.id}
+        patientName={visit.patient.name}
+        visible={requestingTests}
+        onHide={() => setRequestingTests(false)}
+        onSaved={() => {
+          setRequestingTests(false);
+          refresh();
+        }}
+      />
       <PrescribeDialog
         encounterId={visit.id}
         patientName={visit.patient.name}

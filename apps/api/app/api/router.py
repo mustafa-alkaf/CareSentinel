@@ -12,6 +12,8 @@ from app.api.routes.directory import router as directory_router
 from app.api.routes.encounters import router as encounters_router
 from app.api.routes.health import router as health_router
 from app.api.routes.identity import router as identity_router
+from app.api.routes.labs import router as labs_router
+from app.api.routes.labs import terminology as lab_terminology_router
 from app.api.routes.patients import router as patients_router
 from app.api.routes.platform import router as platform_router
 from app.api.routes.queue import realtime_router
@@ -30,6 +32,8 @@ api_router.include_router(patients_router)
 api_router.include_router(clinical_record_router)
 api_router.include_router(encounters_router)
 api_router.include_router(terminology_router)
+api_router.include_router(lab_terminology_router)
+api_router.include_router(labs_router)
 api_router.include_router(directory_router)
 api_router.include_router(appointments_router)
 api_router.include_router(queue_router)

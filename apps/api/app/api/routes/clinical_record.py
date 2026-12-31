@@ -13,6 +13,7 @@ from app.api.clinical_support import clinical_errors, clinical_patient, load_pat
 from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, require_roles
 from app.core.security import Role
 from app.models.clinical import Allergy, Diagnosis, Encounter, VitalSigns
+from app.models.labs import LabOrder
 from app.models.medication import Prescription
 from app.schemas.clinical import (
     AccessRead,
@@ -30,6 +31,7 @@ from app.schemas.clinical import (
     VitalSignsCreate,
     VitalSignsRead,
 )
+from app.schemas.labs import LabOrderRead
 from app.schemas.medication import PrescriptionRead, PrescriptionUpdate
 from app.services import clinical, clinical_views, prescribing
 from app.services import patients as patient_service
@@ -55,12 +57,13 @@ def _own(db: DbSession, user_id: UUID):
 
 @router.get("/me/clinical-summary", response_model=ClinicalSummary, dependencies=[patient_only])
 def my_summary(db: DbSession, user_id: CurrentUserId) -> ClinicalSummary:
-    return clinical_views.summary(db, _own(db, user_id))
+    # Laboratory results reach the patient only once a doctor has reviewed them.
+    return clinical_views.summary(db, _own(db, user_id), reviewed_results_only=True)
 
 
 @router.get("/me/timeline", response_model=Timeline, dependencies=[patient_only])
 def my_timeline(db: DbSession, user_id: CurrentUserId, limit: int = Query(200, ge=1, le=500)) -> Timeline:
-    return clinical_views.timeline(db, _own(db, user_id), limit)
+    return clinical_views.timeline(db, _own(db, user_id), limit, reviewed_results_only=True)
 
 
 # --- Access ---------------------------------------------------------------------------
@@ -265,3 +268,13 @@ def stop_prescription(
         prescribing.stop(prescription, payload, user_id)
     db.commit()
     return clinical_views.prescription_reads(db, [prescription])[0]
+
+
+# --- Laboratory tests -----------------------------------------------------------------
+
+
+@router.get("/{patient_id}/lab-orders", response_model=list[LabOrderRead], dependencies=[clinicians])
+def list_lab_orders(patient_id: UUID, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId):
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    rows = db.scalars(select(LabOrder).where(LabOrder.patient_id == patient.id).order_by(LabOrder.ordered_at.desc()))
+    return clinical_views.lab_order_reads(db, list(rows))

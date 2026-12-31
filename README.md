@@ -17,7 +17,7 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 | Phase | Status |
 |---|---|
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
-| **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline) and prescribing with safety checks are done. Lab orders and results are next, then synthetic-population import and FHIR. |
+| **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline), prescribing with safety checks and laboratory tests are done. Synthetic-population import and FHIR are next. |
 | 2: ML rebuild and red-flag rules · 3: AI assistant · 4: Population health · 5: Evaluation | Planned |
 
 What works today:
@@ -29,6 +29,7 @@ What works today:
 - **Visits:** calling a patient in opens a visit. Nurses record triage vitals, and the **NEWS2** early-warning score (RCP 2017) is calculated and stored. Doctors write structured notes (subjective, objective, assessment, plan) that stay private drafts until signed; signed notes are corrected only by addenda.
 - **Diagnoses:** search across the full ICD-10-CM 2027 release (98,403 codes), ranked by code, by how often the clinic uses each code and by a curated primary-care list. Acute diagnoses resolve at the end of the visit; chronic ones build the problem list.
 - **Prescribing:** medicines come from a curated formulary. Every prescription is checked on the server for allergies (including cross-reacting classes), interactions, duplicate therapy and drug-specific cautions. A contraindication is refused, a major alert needs a written reason, and every alert is kept with the prescription so override rates can be measured ([ADR 0010](docs/adr/0010-prescribing-checks-run-on-the-server.md)).
+- **Laboratory tests:** doctors request panels from a curated catalogue; nurses record the results, which the server flags against the reference range for that patient's sex and age and stores with the range it used. Critical values stand out, unreviewed results sit on a worklist with the worst first, and patients see a result only after a doctor has reviewed it ([ADR 0011](docs/adr/0011-laboratory-results-are-flagged-on-the-server-and-reviewed-before-patients-see-them.md)).
 - **Allergies and timeline:** allergies with severity and an allergy banner on every clinical screen, a "no known allergies" review, and one timeline of visits, vitals, notes and diagnoses. Patients see their own signed record under **My health**.
 - **Care-team access:** clinicians open only the records of patients they treat. Anyone else must *break the glass* with a written reason; the grant lasts 4 hours and administrators review it ([ADR 0008](docs/adr/0008-clinical-access-needs-a-care-relationship.md)). Nothing clinical is ever deleted: mistakes are marked as entered in error ([ADR 0009](docs/adr/0009-clinical-record-is-append-only.md)).
 - **Security:** Keycloak single sign-on with 6 roles, role and ownership checks on every endpoint, and an audit trail recording which user opened which record.
@@ -54,14 +55,14 @@ The first start takes a few minutes: it builds the images, imports the Keycloak 
 
 ### Demo accounts (development only)
 
-All demo accounts use the password **`CareSentinel-demo-2026`**. The demo clinic (4 departments, 5 practitioners, 12 fictional patients with past visits, diagnoses and allergies, and a queue for today on weekdays) loads automatically.
+All demo accounts use the password **`CareSentinel-demo-2026`**. The demo clinic (4 departments, 5 practitioners, 12 fictional patients with past visits, diagnoses, allergies, medicines and test results, and a queue for today on weekdays) loads automatically.
 
 | Username | Role | What to try |
 |---|---|---|
 | `reception.demo` | Receptionist | **Patients**: register someone, then book them an appointment. **Today's queue**: check patients in. |
-| `doctor.demo` | Doctor (Dr Daniel Okafor) | **Today's queue**: Fatima Zahra has a high NEWS2 score. Call her in, write and sign a note, add a diagnosis and complete the visit. Open Tomás García's visit and try prescribing clarithromycin: he takes simvastatin, so it is refused. Then open Mei Watanabe under **Patients**: she is not your patient, so you must break the glass. |
-| `patient.demo` | Patient (Aisha Rahman) | **My health**: problem list, allergies, current medicines and timeline. **My appointments**: book and cancel. **My profile**. |
-| `nurse.demo` | Nurse (Priya Nair) | **Today's queue**: record vitals for a checked-in patient and watch the NEWS2 score appear. |
+| `doctor.demo` | Doctor (Dr Daniel Okafor) | **Today's queue**: Fatima Zahra has a high NEWS2 score. Call her in, write and sign a note, add a diagnosis and complete the visit. Open Tomás García's visit and try prescribing clarithromycin: he takes simvastatin, so it is refused. **Results to review** opens with Ibrahim Bello's critical potassium. Then open Mei Watanabe under **Patients**: she is not your patient, so you must break the glass. |
+| `patient.demo` | Patient (Aisha Rahman) | **My health**: problem list, allergies, current medicines, reviewed test results and timeline. **My appointments**: book and cancel. **My profile**. |
+| `nurse.demo` | Nurse (Priya Nair) | **Today's queue**: record vitals for a checked-in patient and watch the NEWS2 score appear. A patient's **Laboratory** tab takes samples and records results. |
 | `admin.demo` | Clinic admin | **Audit log**: who opened which patient record. **Emergency access**: every break-the-glass grant and its reason. |
 | `analyst.demo` | Public health analyst | Governance APIs (the population-health dashboards arrive in Phase 4) |
 
@@ -76,7 +77,7 @@ apps/api/      FastAPI core API: auth, RBAC, audit, clinical catalogue, assessme
 apps/web/      React + TypeScript + PrimeReact web app
 infra/         Keycloak realm, PostgreSQL init scripts
 docs/          Project plan, architecture decision records (docs/adr), workflow notes
-data/          Reference data: symptom-disease (seed catalogue, baseline training), ICD-10-CM codes, formulary
+data/          Reference data: symptom-disease (baseline training), ICD-10-CM codes, formulary, lab catalogue
 scripts/       Developer scripts (local browser-test runner)
 .github/       CI: lint, types, unit, PostgreSQL migration, browser and Docker checks
 ```

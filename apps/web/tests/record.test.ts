@@ -3,7 +3,10 @@ import { visibleNavigation } from '../src/app/navigation';
 import {
   alertSeverity,
   directions,
+  flagSeverity,
+  labOrderState,
   news2Severity,
+  resultValue,
   vitalsSummary,
 } from '../src/features/record/labels';
 import type { VitalSigns } from '../src/features/record/types';
@@ -62,6 +65,12 @@ describe('clinical record navigation', () => {
     expect(paths(['clinic_admin'])).toContain('/admin/emergency-access');
     expect(paths(['doctor'])).not.toContain('/admin/emergency-access');
   });
+
+  it('gives only doctors the results worklist', () => {
+    expect(paths(['doctor'])).toContain('/clinic/results');
+    expect(paths(['nurse'])).not.toContain('/clinic/results');
+    expect(paths(['clinic_admin'])).not.toContain('/clinic/results');
+  });
 });
 
 describe('prescribing display', () => {
@@ -81,5 +90,52 @@ describe('prescribing display', () => {
     expect(directions({ dose: '2 puffs', frequency: 'when required', duration_days: null })).toBe(
       '2 puffs when required',
     );
+  });
+});
+
+describe('laboratory results display', () => {
+  const result = {
+    id: 'r1',
+    analyte_code: 'potassium',
+    analyte_name: 'Potassium',
+    value: 6.8,
+    text_value: null,
+    unit: 'mmol/L',
+    decimals: 1,
+    flag: 'critical_high' as const,
+    reference_text: '3.5–5.3',
+    note: null,
+    recorded_at: '2030-01-08T09:00:00Z',
+    recorded_by: 'Priya Nair',
+  };
+
+  it('marks critical values as dangerous and normal ones as fine', () => {
+    expect(flagSeverity('critical_high')).toBe('danger');
+    expect(flagSeverity('critical_low')).toBe('danger');
+    expect(flagSeverity('high')).toBe('warning');
+    expect(flagSeverity('normal')).toBe('success');
+  });
+
+  it('shows a value with its own precision, or the laboratory comment instead', () => {
+    expect(resultValue(result)).toBe('6.8 mmol/L');
+    expect(resultValue({ ...result, decimals: 0, value: 140, unit: '' })).toBe('140');
+    expect(resultValue({ ...result, value: null, text_value: 'Sample haemolysed' })).toBe(
+      'Sample haemolysed',
+    );
+  });
+
+  it('says what still has to happen to a request', () => {
+    const order = {
+      status: 'resulted' as const,
+      reviewed_at: null as string | null,
+      reviewed_by: null as string | null,
+    };
+    expect(labOrderState({ ...order, status: 'ordered' })).toBe('Requested');
+    expect(labOrderState({ ...order, status: 'collected' })).toBe('Sample taken');
+    expect(labOrderState(order)).toBe('Awaiting review');
+    expect(
+      labOrderState({ ...order, reviewed_at: '2030-01-08T13:00:00Z', reviewed_by: 'Dr Okafor' }),
+    ).toBe('Reviewed by Dr Okafor');
+    expect(labOrderState({ ...order, status: 'cancelled' })).toBe('Cancelled');
   });
 });

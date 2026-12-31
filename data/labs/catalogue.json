@@ -1,0 +1,424 @@
+{
+  "version": "2026.12",
+  "notice": "Educational laboratory catalogue for CareSentinel. Reference ranges are typical adult values for teaching and must not be used to interpret real results: every laboratory publishes its own. Test codes are CareSentinel's own; mapping to LOINC is future work.",
+  "panels": [
+    {
+      "code": "fbc",
+      "name": "Full blood count",
+      "specimen": "Blood (EDTA)",
+      "analytes": [
+        {
+          "code": "haemoglobin",
+          "name": "Haemoglobin",
+          "unit": "g/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "sex": "male",
+              "low": 130,
+              "high": 170
+            },
+            {
+              "sex": "female",
+              "low": 120,
+              "high": 150
+            },
+            {
+              "low": 120,
+              "high": 170
+            }
+          ],
+          "critical_low": 70,
+          "critical_high": 200
+        },
+        {
+          "code": "white-cell-count",
+          "name": "White cell count",
+          "unit": "10⁹/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 4.0,
+              "high": 11.0
+            }
+          ],
+          "critical_low": 1.0,
+          "critical_high": 30.0
+        },
+        {
+          "code": "neutrophils",
+          "name": "Neutrophils",
+          "unit": "10⁹/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 2.0,
+              "high": 7.5
+            }
+          ],
+          "critical_low": 0.5
+        },
+        {
+          "code": "lymphocytes",
+          "name": "Lymphocytes",
+          "unit": "10⁹/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 1.0,
+              "high": 4.0
+            }
+          ]
+        },
+        {
+          "code": "platelets",
+          "name": "Platelets",
+          "unit": "10⁹/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 150,
+              "high": 400
+            }
+          ],
+          "critical_low": 50,
+          "critical_high": 1000
+        },
+        {
+          "code": "mean-cell-volume",
+          "name": "Mean cell volume",
+          "unit": "fL",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 80,
+              "high": 100
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "u-and-e",
+      "name": "Urea and electrolytes",
+      "specimen": "Blood (serum)",
+      "analytes": [
+        {
+          "code": "sodium",
+          "name": "Sodium",
+          "unit": "mmol/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 133,
+              "high": 146
+            }
+          ],
+          "critical_low": 120,
+          "critical_high": 155
+        },
+        {
+          "code": "potassium",
+          "name": "Potassium",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 3.5,
+              "high": 5.3
+            }
+          ],
+          "critical_low": 2.5,
+          "critical_high": 6.5
+        },
+        {
+          "code": "urea",
+          "name": "Urea",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 2.5,
+              "high": 7.8
+            }
+          ]
+        },
+        {
+          "code": "creatinine",
+          "name": "Creatinine",
+          "unit": "µmol/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "sex": "male",
+              "low": 60,
+              "high": 110
+            },
+            {
+              "sex": "female",
+              "low": 45,
+              "high": 90
+            },
+            {
+              "low": 45,
+              "high": 110
+            }
+          ],
+          "critical_high": 400
+        },
+        {
+          "code": "egfr",
+          "name": "Estimated GFR",
+          "unit": "mL/min/1.73m²",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 60
+            }
+          ],
+          "note": "Estimated from creatinine; interpret with the clinical picture."
+        }
+      ]
+    },
+    {
+      "code": "lft",
+      "name": "Liver function tests",
+      "specimen": "Blood (serum)",
+      "analytes": [
+        {
+          "code": "bilirubin",
+          "name": "Bilirubin",
+          "unit": "µmol/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 0,
+              "high": 21
+            }
+          ]
+        },
+        {
+          "code": "alt",
+          "name": "Alanine aminotransferase (ALT)",
+          "unit": "U/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "sex": "male",
+              "low": 10,
+              "high": 50
+            },
+            {
+              "sex": "female",
+              "low": 10,
+              "high": 35
+            },
+            {
+              "low": 10,
+              "high": 50
+            }
+          ]
+        },
+        {
+          "code": "alkaline-phosphatase",
+          "name": "Alkaline phosphatase",
+          "unit": "U/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 30,
+              "high": 130
+            }
+          ]
+        },
+        {
+          "code": "albumin",
+          "name": "Albumin",
+          "unit": "g/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 35,
+              "high": 50
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "hba1c",
+      "name": "HbA1c",
+      "specimen": "Blood (EDTA)",
+      "analytes": [
+        {
+          "code": "hba1c",
+          "name": "HbA1c",
+          "unit": "mmol/mol",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 20,
+              "high": 41
+            }
+          ],
+          "critical_high": 120,
+          "note": "42–47 suggests a raised risk of diabetes; 48 or more is diagnostic on a repeat test."
+        }
+      ]
+    },
+    {
+      "code": "lipids",
+      "name": "Lipid profile",
+      "specimen": "Blood (serum)",
+      "analytes": [
+        {
+          "code": "total-cholesterol",
+          "name": "Total cholesterol",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "high": 5.0
+            }
+          ]
+        },
+        {
+          "code": "hdl-cholesterol",
+          "name": "HDL cholesterol",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "sex": "male",
+              "low": 1.0
+            },
+            {
+              "sex": "female",
+              "low": 1.2
+            },
+            {
+              "low": 1.0
+            }
+          ]
+        },
+        {
+          "code": "ldl-cholesterol",
+          "name": "LDL cholesterol",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "high": 3.0
+            }
+          ]
+        },
+        {
+          "code": "triglycerides",
+          "name": "Triglycerides",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "high": 1.7
+            }
+          ],
+          "critical_high": 20.0,
+          "note": "A non-fasting sample above 4.5 mmol/L should be repeated fasting."
+        }
+      ]
+    },
+    {
+      "code": "crp",
+      "name": "C-reactive protein",
+      "specimen": "Blood (serum)",
+      "analytes": [
+        {
+          "code": "crp",
+          "name": "C-reactive protein",
+          "unit": "mg/L",
+          "decimals": 0,
+          "ranges": [
+            {
+              "low": 0,
+              "high": 5
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "tft",
+      "name": "Thyroid function tests",
+      "specimen": "Blood (serum)",
+      "analytes": [
+        {
+          "code": "tsh",
+          "name": "Thyroid-stimulating hormone",
+          "unit": "mU/L",
+          "decimals": 2,
+          "ranges": [
+            {
+              "low": 0.4,
+              "high": 4.0
+            }
+          ]
+        },
+        {
+          "code": "free-t4",
+          "name": "Free T4",
+          "unit": "pmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 9.0,
+              "high": 25.0
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "code": "glucose",
+      "name": "Blood glucose",
+      "specimen": "Blood (fluoride)",
+      "analytes": [
+        {
+          "code": "glucose",
+          "name": "Glucose",
+          "unit": "mmol/L",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 4.0,
+              "high": 7.8
+            }
+          ],
+          "critical_low": 2.5,
+          "critical_high": 25.0,
+          "note": "Reference range for a random sample. Fasting: 4.0–5.9 mmol/L."
+        }
+      ]
+    },
+    {
+      "code": "inr",
+      "name": "INR (clotting)",
+      "specimen": "Blood (citrate)",
+      "analytes": [
+        {
+          "code": "inr",
+          "name": "International normalised ratio",
+          "unit": "",
+          "decimals": 1,
+          "ranges": [
+            {
+              "low": 0.8,
+              "high": 1.2
+            }
+          ],
+          "critical_high": 5.0,
+          "note": "Reference range for a patient not taking an anticoagulant; a warfarin target is usually 2.0–3.0."
+        }
+      ]
+    }
+  ]
+}

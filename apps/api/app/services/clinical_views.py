@@ -21,6 +21,7 @@ from app.models.clinical import (
     VitalSigns,
 )
 from app.models.identity import PatientProfile, User
+from app.models.labs import LabOrder, LabOrderStatus, LabResult, ResultFlag
 from app.models.medication import Prescription, PrescriptionStatus
 from app.schemas.clinical import (
     AllergyList,
@@ -34,13 +35,22 @@ from app.schemas.clinical import (
     Timeline,
     TimelineEvent,
 )
+from app.schemas.labs import LabOrderRead, LabResultRead, LabWorklistEntry
 from app.schemas.medication import AlertRead, PrescriptionRead
-from app.services import clinical, prescribing
+from app.services import clinical, labs, prescribing
 from app.services.directory import display_name
+from app.services.lab_catalogue import get_catalogue
 from app.services.scheduling import local_date
 
 RECENT_ENCOUNTERS = 5
 RISK_LABELS = {"low": "low", "low_medium": "low-medium", "medium": "medium", "high": "high"}
+FLAG_LABELS = {
+    ResultFlag.LOW: "low",
+    ResultFlag.HIGH: "high",
+    ResultFlag.CRITICAL_LOW: "critically low",
+    ResultFlag.CRITICAL_HIGH: "critically high",
+    ResultFlag.NORMAL: "normal",
+}
 
 
 def _utc(value: datetime | None) -> datetime | None:
@@ -156,6 +166,12 @@ def encounter_detail(db: Session, encounter: Encounter, viewer_id: uuid.UUID) ->
             ),
         ),
         medications=current_medications(db, patient.id),
+        lab_orders=lab_order_reads(
+            db,
+            list(
+                db.scalars(select(LabOrder).where(LabOrder.encounter_id == encounter.id).order_by(LabOrder.ordered_at))
+            ),
+        ),
         allergies=allergy_list(db, patient),
     )
 
@@ -186,7 +202,7 @@ def encounter_summaries(db: Session, encounters: list[Encounter]) -> list[Encoun
     ]
 
 
-def summary(db: Session, patient: PatientProfile) -> ClinicalSummary:
+def summary(db: Session, patient: PatientProfile, *, reviewed_results_only: bool = False) -> ClinicalSummary:
     encounters = list(
         db.scalars(
             select(Encounter)
@@ -200,6 +216,7 @@ def summary(db: Session, patient: PatientProfile) -> ClinicalSummary:
         allergies=allergy_list(db, patient),
         problems=[_diagnosis(d) for d in clinical.problem_list(db, patient.id)],
         medications=current_medications(db, patient.id),
+        lab_orders=lab_order_reads(db, labs.orders_for_patient(db, patient.id, reviewed_only=reviewed_results_only)),
         latest_vitals=clinical.present_vitals(db, [latest])[0] if latest else None,
         recent_encounters=encounter_summaries(db, encounters),
     )
@@ -228,7 +245,9 @@ def _first_line(*texts: str | None) -> str | None:
     return None
 
 
-def timeline(db: Session, patient: PatientProfile, limit: int = 200) -> Timeline:
+def timeline(
+    db: Session, patient: PatientProfile, limit: int = 200, *, reviewed_results_only: bool = False
+) -> Timeline:
     """Everything that happened to the patient, newest first. Drafts and entered-in-error items are left out."""
     events: list[TimelineEvent] = []
     appointments = db.scalars(select(Appointment).where(Appointment.patient_id == patient.id)).all()
@@ -337,5 +356,123 @@ def timeline(db: Session, patient: PatientProfile, limit: int = 200) -> Timeline
                 encounter_id=rx.encounter_id,
             )
         )
+    for lab_order in labs.orders_for_patient(db, patient.id):
+        if lab_order.status == LabOrderStatus.CANCELLED:
+            continue
+        reviewed = lab_order.reviewed_at is not None
+        if lab_order.resulted_at is not None and (reviewed or not reviewed_results_only):
+            rows = labs.results_for(db, [lab_order.id])[lab_order.id]
+            abnormal = [r for r in rows if r.flag in labs.ABNORMAL_FLAGS]
+            events.append(
+                TimelineEvent(
+                    kind="lab",
+                    occurred_at=as_utc(lab_order.resulted_at),
+                    title=f"{lab_order.panel_name} results",
+                    detail=", ".join(f"{r.analyte_name} {FLAG_LABELS[r.flag]}" for r in abnormal[:4])
+                    if abnormal
+                    else "All results within the reference range",
+                    status="reviewed" if reviewed else "awaiting review",
+                    reference_id=lab_order.id,
+                    encounter_id=lab_order.encounter_id,
+                )
+            )
+        elif not reviewed_results_only:
+            events.append(
+                TimelineEvent(
+                    kind="lab",
+                    occurred_at=as_utc(lab_order.ordered_at),
+                    title=f"{lab_order.panel_name} requested",
+                    detail=lab_order.clinical_details,
+                    status=lab_order.status.value,
+                    reference_id=lab_order.id,
+                    encounter_id=lab_order.encounter_id,
+                )
+            )
     events.sort(key=lambda event: event.occurred_at, reverse=True)
     return Timeline(patient_id=patient.id, events=events[:limit])
+
+
+# --- Laboratory tests -----------------------------------------------------------------
+
+
+def _lab_result(result: LabResult, names: dict[uuid.UUID, str]) -> LabResultRead:
+    return LabResultRead(
+        id=result.id,
+        analyte_code=result.analyte_code,
+        analyte_name=result.analyte_name,
+        value=result.value,
+        text_value=result.text_value,
+        unit=result.unit,
+        decimals=result.decimals,
+        flag=result.flag,
+        reference_text=result.reference_text,
+        note=result.note,
+        recorded_at=as_utc(result.recorded_at),
+        recorded_by=names.get(result.recorded_by_user_id) if result.recorded_by_user_id else None,
+    )
+
+
+def lab_order_reads(db: Session, orders: list[LabOrder]) -> list[LabOrderRead]:
+    catalogue = get_catalogue()
+    results = labs.results_for(db, [o.id for o in orders])
+    user_ids = {o.ordered_by_user_id for o in orders} | {o.reviewed_by_user_id for o in orders}
+    user_ids |= {r.recorded_by_user_id for group in results.values() for r in group}
+    known = {u for u in user_ids if u is not None}
+    names = (
+        {u.id: clinical.user_display_name(u) for u in db.scalars(select(User).where(User.id.in_(known)))}
+        if known
+        else {}
+    )
+    reads = []
+    for order in orders:
+        panel = catalogue.panels.get(order.panel_code)
+        rows = results[order.id]
+        reads.append(
+            LabOrderRead(
+                id=order.id,
+                encounter_id=order.encounter_id,
+                patient_id=order.patient_id,
+                panel_code=order.panel_code,
+                panel_name=order.panel_name,
+                specimen=panel.specimen if panel else "",
+                priority=order.priority,
+                status=order.status,
+                clinical_details=order.clinical_details,
+                ordered_at=as_utc(order.ordered_at),
+                ordered_by=names.get(order.ordered_by_user_id, "Unknown user")
+                if order.ordered_by_user_id
+                else "Unknown user",
+                collected_at=_utc(order.collected_at),
+                resulted_at=_utc(order.resulted_at),
+                cancel_reason=order.cancel_reason,
+                reviewed_at=_utc(order.reviewed_at),
+                reviewed_by=names.get(order.reviewed_by_user_id) if order.reviewed_by_user_id else None,
+                review_comment=order.review_comment,
+                has_critical_result=any(r.flag in labs.CRITICAL_FLAGS for r in rows),
+                results=[_lab_result(r, names) for r in rows],
+            )
+        )
+    return reads
+
+
+def lab_worklist(db: Session) -> list[LabWorklistEntry]:
+    orders = labs.awaiting_review(db)
+    patients = (
+        {
+            p.id: p
+            for p in db.scalars(select(PatientProfile).where(PatientProfile.id.in_({o.patient_id for o in orders})))
+        }
+        if orders
+        else {}
+    )
+    entries = []
+    for order, read in zip(orders, lab_order_reads(db, orders), strict=True):
+        patient = patients[order.patient_id]
+        entries.append(
+            LabWorklistEntry(
+                order=read,
+                patient_name=f"{patient.given_name} {patient.family_name}",
+                medical_record_number=patient.medical_record_number,
+            )
+        )
+    return entries

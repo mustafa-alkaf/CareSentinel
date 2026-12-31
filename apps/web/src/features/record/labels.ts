@@ -1,9 +1,13 @@
 import type {
   AlertSeverity,
+  LabOrder,
+  LabOrderStatus,
+  LabResult,
   Consciousness,
   News2Risk,
   Prescription,
   PrescriptionStatus,
+  ResultFlag,
   TimelineKind,
   VitalSigns,
 } from './types';
@@ -53,6 +57,7 @@ export const TIMELINE_ICON: Record<TimelineKind, string> = {
   note: 'pi pi-file-edit',
   allergy: 'pi pi-exclamation-triangle',
   prescription: 'pi pi-box',
+  lab: 'pi pi-chart-bar',
 };
 
 export const NOTE_SECTIONS = [
@@ -87,4 +92,41 @@ export function directions(p: Pick<Prescription, 'dose' | 'frequency' | 'duratio
     ? ` for ${p.duration_days} day${p.duration_days === 1 ? '' : 's'}`
     : '';
   return `${p.dose} ${p.frequency}${course}`;
+}
+
+export const RESULT_FLAG_LABEL: Record<ResultFlag, string> = {
+  normal: 'Normal',
+  low: 'Low',
+  high: 'High',
+  critical_low: 'Critically low',
+  critical_high: 'Critically high',
+};
+
+/** Tag colour for a result: critical values need acting on at once. */
+export function flagSeverity(flag: ResultFlag): 'danger' | 'warning' | 'success' {
+  if (flag === 'critical_low' || flag === 'critical_high') return 'danger';
+  return flag === 'normal' ? 'success' : 'warning';
+}
+
+export const LAB_STATUS_LABEL: Record<LabOrderStatus, string> = {
+  ordered: 'Requested',
+  collected: 'Sample taken',
+  resulted: 'Results in',
+  cancelled: 'Cancelled',
+};
+
+/** "140 mmol/L" with the analyte's own precision, or the laboratory's comment. */
+export function resultValue(result: LabResult): string {
+  if (result.value === null) return result.text_value ?? '—';
+  const unit = result.unit ? ` ${result.unit}` : '';
+  return `${result.value.toFixed(result.decimals)}${unit}`;
+}
+
+/** What still has to happen to a request, for the clinician's eye. */
+export function labOrderState(
+  order: Pick<LabOrder, 'status' | 'reviewed_at' | 'reviewed_by'>,
+): string {
+  if (order.status === 'cancelled') return 'Cancelled';
+  if (order.status !== 'resulted') return LAB_STATUS_LABEL[order.status];
+  return order.reviewed_at ? `Reviewed by ${order.reviewed_by}` : 'Awaiting review';
 }

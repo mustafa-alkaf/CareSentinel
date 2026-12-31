@@ -48,6 +48,12 @@ export const NAVIGATION: NavSection[] = [
         path: '/clinic/patients',
         roles: ['doctor', 'nurse', 'receptionist', 'clinic_admin'],
       },
+      {
+        label: 'Results to review',
+        icon: 'pi pi-chart-bar',
+        path: '/clinic/results',
+        roles: ['doctor'],
+      },
     ],
   },
   {

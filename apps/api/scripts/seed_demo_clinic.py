@@ -1,5 +1,5 @@
 """Seed a demonstration clinic: departments, practitioners, schedules, patients, today's queue
-and a few weeks of clinical history, including current medicines.
+and a few weeks of clinical history, including current medicines and laboratory results.
 
 Idempotent: existing records (matched by code, email or MRN) are left alone, today's demo
 appointments are created only if the demo doctor has none today, and the history only if the
@@ -46,10 +46,12 @@ from app.models.clinical import (
     VitalSigns,
 )
 from app.models.identity import PatientProfile, User
+from app.models.labs import LabOrder, LabOrderStatus, LabPriority, LabResult
 from app.models.medication import Prescription, PrescriptionStatus
 from app.services import news2
 from app.services.clinical import age_on
 from app.services.formulary import get_formulary
+from app.services.lab_catalogue import get_catalogue
 from app.services.scheduling import local_date
 
 DEMO_DOMAIN = "caresentinel.local"
@@ -133,6 +135,9 @@ class DemoVisit:
     note: tuple[str, str, str, str]  # subjective, objective, assessment, plan
     # Long-term medicines started or continued: (formulary drug code, strength, form, dose, frequency)
     medications: tuple[tuple[str, str, str, str, str], ...] = ()
+    # Laboratory tests: (panel code, {analyte code: value}, reviewed). Unreviewed results wait
+    # on the doctor's worklist, which is what the demo should show.
+    labs: tuple[tuple[str, dict[str, float], bool], ...] = ()
 
 
 HISTORY = [
@@ -145,6 +150,8 @@ HISTORY = [
          "Mild intermittent asthma.",
          "Salbutamol inhaler as needed. Inhaler technique checked. Review in 6 weeks or sooner if worse."),
         (("salbutamol", "100 micrograms/dose", "pressurised inhaler", "2 puffs", "when required for wheeze"),),
+        (("fbc", {"haemoglobin": 134, "white-cell-count": 8.1, "neutrophils": 4.6, "lymphocytes": 2.4,
+                  "platelets": 268, "mean-cell-volume": 88}, True),),
     ),
     DemoVisit(
         "CS-DEMO-0001", 2, "Sore throat and cough",
@@ -165,6 +172,8 @@ HISTORY = [
          "Start amlodipine 5 mg once daily. HbA1c and renal function. Review in 4 weeks."),
         (("metformin", "500 mg", "tablet", "1 tablet", "twice a day with food"),
          ("amlodipine", "5 mg", "tablet", "1 tablet", "once a day")),
+        (("hba1c", {"hba1c": 54}, True),
+         ("u-and-e", {"sodium": 139, "potassium": 4.4, "urea": 6.1, "creatinine": 96, "egfr": 74}, True)),
     ),
     DemoVisit(
         "CS-DEMO-0009", 5, "Recurrent headaches",
@@ -187,6 +196,10 @@ HISTORY = [
          "Echocardiogram requested. Cardiology referral."),
         (("bisoprolol", "2.5 mg", "tablet", "1 tablet", "once a day"),
          ("apixaban", "5 mg", "tablet", "1 tablet", "twice a day")),
+        # Nobody has reviewed these: the potassium is critical, so it heads the worklist.
+        (("u-and-e", {"sodium": 137, "potassium": 6.8, "urea": 9.4, "creatinine": 142, "egfr": 42}, False),
+         ("fbc", {"haemoglobin": 128, "white-cell-count": 7.2, "neutrophils": 4.1, "lymphocytes": 2.0,
+                  "platelets": 240, "mean-cell-volume": 91}, True)),
     ),
     DemoVisit(
         "CS-DEMO-0002", 10, "Cholesterol result",
@@ -197,6 +210,8 @@ HISTORY = [
          "Hyperlipidaemia with a raised cardiovascular risk.",
          "Lifestyle advice. Start simvastatin 40 mg at night. Lipids and liver function in 3 months."),
         (("simvastatin", "40 mg", "tablet", "1 tablet", "once a day at night"),),
+        (("lipids", {"total-cholesterol": 7.1, "hdl-cholesterol": 1.1, "ldl-cholesterol": 5.0,
+                     "triglycerides": 2.2}, True),),
     ),
 ]  # fmt: skip
 
@@ -332,6 +347,62 @@ def _vitals(patient: PatientProfile, values: tuple, at: datetime, **links) -> Vi
     )
 
 
+def _order_labs(
+    session: Session,
+    encounter: Encounter,
+    patient: PatientProfile,
+    panel_code: str,
+    values: dict[str, float],
+    reviewed: bool,
+    visit_start: datetime,
+    doctor_user: User,
+    nurse_user: User,
+) -> None:
+    """A test requested during a visit, with results recorded the next morning."""
+    catalogue = get_catalogue()
+    panel = catalogue.panel(panel_code)
+    resulted_at = visit_start + timedelta(days=1)
+    lab_order = LabOrder(
+        patient_id=patient.id,
+        encounter_id=encounter.id,
+        ordered_by_user_id=doctor_user.id,
+        panel_code=panel.code,
+        panel_name=panel.name,
+        catalogue_version=catalogue.version,
+        priority=LabPriority.ROUTINE,
+        status=LabOrderStatus.RESULTED,
+        ordered_at=visit_start + timedelta(minutes=19),
+        collected_at=visit_start + timedelta(minutes=30),
+        resulted_at=resulted_at,
+    )
+    if reviewed:
+        lab_order.reviewed_at = resulted_at + timedelta(hours=4)
+        lab_order.reviewed_by_user_id = doctor_user.id
+    session.add(lab_order)
+    session.flush()
+    age_years = age_on(patient.date_of_birth, local_date(resulted_at))
+    for analyte_code, value in values.items():
+        analyte = panel.analyte(analyte_code)
+        flag, reference = analyte.flag(value, patient.sex_at_birth, age_years)
+        session.add(
+            LabResult(
+                order_id=lab_order.id,
+                analyte_code=analyte.code,
+                analyte_name=analyte.name,
+                value=value,
+                unit=analyte.unit,
+                decimals=analyte.decimals,
+                flag=flag,
+                reference_low=reference.low,
+                reference_high=reference.high,
+                reference_text=reference.describe(analyte.decimals),
+                note=analyte.note,
+                recorded_at=resulted_at,
+                recorded_by_user_id=nurse_user.id,
+            )
+        )
+
+
 def _prescription(
     encounter: Encounter, medication: tuple[str, str, str, str, str], at: datetime, user: User
 ) -> Prescription:
@@ -462,6 +533,8 @@ def _seed_history(
         session.add(_note(encounter, doctor_user, visit.note, start + timedelta(minutes=18)))
         for medication in visit.medications:
             session.add(_prescription(encounter, medication, start + timedelta(minutes=17), doctor_user))
+        for panel_code, values, reviewed in visit.labs:
+            _order_labs(session, encounter, patient, panel_code, values, reviewed, start, doctor_user, nurse_user)
     formulary = get_formulary()
     for mrn, substance, reaction, severity in ALLERGIES:
         drug_code, drug_class = formulary.resolve_substance(substance)

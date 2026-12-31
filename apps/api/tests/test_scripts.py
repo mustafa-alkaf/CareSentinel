@@ -125,6 +125,12 @@ def test_demo_clinic_seed_builds_a_clinical_history(db_session):
     result = prescribing.check(db_session, get_formulary(), tomas.id, cough)
     assert result.blocked and result.alerts[0].rule == "simvastatin-clarithromycin"
 
+    # Ibrahim's unreviewed potassium is critical, so his results head the doctor's worklist.
+    worklist = clinical_views.lab_worklist(db_session)
+    assert [entry.medical_record_number for entry in worklist] == ["CS-DEMO-0012"]
+    assert worklist[0].order.has_critical_result
+    assert [(r.analyte_name, r.flag.value) for r in worklist[0].order.results][0] == ("Potassium", "critical_high")
+
     # Today's board: the consultation in progress has an open visit, the urgent patient a high NEWS2.
     in_progress = db_session.scalars(select(Encounter).where(Encounter.status == EncounterStatus.IN_PROGRESS)).all()
     assert len(in_progress) == 1

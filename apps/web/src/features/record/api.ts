@@ -11,6 +11,11 @@ import type {
   EmergencyAccessGrant,
   Encounter,
   Icd10Code,
+  LabOrder,
+  LabOrderInput,
+  LabPanel,
+  LabResultEntry,
+  LabWorklistEntry,
   Note,
   NoteInput,
   Prescription,
@@ -91,3 +96,20 @@ export const stopPrescription = (
       reason,
     }),
   );
+
+// Laboratory tests
+export const searchLabPanels = (q: string) =>
+  data(api.get<LabPanel[]>('/terminology/lab-panels', { params: { q, limit: 20 } }));
+export const orderLabPanel = (encounterId: string, input: LabOrderInput) =>
+  data(api.post<LabOrder>(`/encounters/${encounterId}/lab-orders`, input));
+export const getPatientLabOrders = (patientId: string) =>
+  data(api.get<LabOrder[]>(`/patients/${patientId}/lab-orders`));
+export const getLabWorklist = () => data(api.get<LabWorklistEntry[]>('/lab-orders/worklist'));
+export const markSpecimenCollected = (orderId: string) =>
+  data(api.post<LabOrder>(`/lab-orders/${orderId}/collected`));
+export const recordLabResults = (orderId: string, results: LabResultEntry[]) =>
+  data(api.post<LabOrder>(`/lab-orders/${orderId}/results`, { results }));
+export const reviewLabResults = (orderId: string, comment: string | null) =>
+  data(api.post<LabOrder>(`/lab-orders/${orderId}/review`, { comment }));
+export const cancelLabOrder = (orderId: string, reason: string) =>
+  data(api.post<LabOrder>(`/lab-orders/${orderId}/cancel`, { reason }));

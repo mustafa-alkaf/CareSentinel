@@ -17,6 +17,7 @@ from app.core.telemetry import configure_tracing
 from app.db.session import engine
 from app.schemas.health import RootResponse
 from app.services.formulary import get_formulary
+from app.services.lab_catalogue import get_catalogue
 from app.services.notifications import queue_notifier
 
 settings = get_settings()
@@ -27,8 +28,16 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     queue_notifier.bind(asyncio.get_running_loop())
-    formulary = get_formulary()  # fails fast: prescribing must never run with a broken rule set
-    logger.info("application_started", extra={"environment": settings.APP_ENV, "formulary": formulary.version})
+    # Fail fast: prescribing and result flagging must never run with broken clinical data.
+    formulary, catalogue = get_formulary(), get_catalogue()
+    logger.info(
+        "application_started",
+        extra={
+            "environment": settings.APP_ENV,
+            "formulary": formulary.version,
+            "lab_catalogue": catalogue.version,
+        },
+    )
     yield
     logger.info("application_stopped")
 

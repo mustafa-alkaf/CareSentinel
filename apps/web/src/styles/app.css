@@ -491,3 +491,46 @@ label {
 .timeline-prescription > i {
   color: #2e7d32;
 }
+.lab-order + .lab-order {
+  border-top: 1px solid var(--surface-border, #dee2e6);
+  padding-top: 0.6rem;
+}
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+}
+.lab-results,
+.lab-entry {
+  border-collapse: collapse;
+  width: 100%;
+  margin: 0.4rem 0;
+}
+.lab-results th,
+.lab-results td,
+.lab-entry th,
+.lab-entry td {
+  text-align: left;
+  padding: 0.25rem 0.5rem 0.25rem 0;
+  vertical-align: top;
+  font-weight: 400;
+}
+.lab-results thead th {
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--text-color-secondary, #6c757d);
+}
+.lab-results tbody th {
+  font-weight: 600;
+}
+.lab-entry .p-inputnumber-input {
+  width: 7rem;
+}
+.timeline-lab > i {
+  color: #6a1b9a;
+}
+.card-heading {
+  font-size: 1.1rem;
+  margin: 0 0 0.5rem;
+}

@@ -9,7 +9,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     BASELINE_MODEL_PATH=/opt/caresentinel/models/baseline-svc.pkl \
     ICD10_DATA_PATH=/opt/caresentinel/data/icd10cm/icd10cm-2027.csv.gz \
     ICD10_COMMON_CODES_PATH=/opt/caresentinel/data/icd10cm/common-primary-care.txt \
-    FORMULARY_PATH=/opt/caresentinel/data/formulary/formulary.json
+    FORMULARY_PATH=/opt/caresentinel/data/formulary/formulary.json \
+    LAB_CATALOGUE_PATH=/opt/caresentinel/data/labs/catalogue.json
 
 RUN groupadd --system app && useradd --system --gid app --home-dir /app app
 WORKDIR /app
@@ -24,10 +25,11 @@ RUN python -m pip install .
 COPY data/symptom-disease /opt/caresentinel/data/symptom-disease
 COPY data/icd10cm /opt/caresentinel/data/icd10cm
 COPY data/formulary /opt/caresentinel/data/formulary
+COPY data/labs /opt/caresentinel/data/labs
 # The baseline model is trained from the dataset at build time, never copied in.
 RUN python -m scripts.train_baseline
-# Fail the build if the formulary is missing or invalid.
-RUN python -c "from app.services.formulary import get_formulary; print(get_formulary().version)"
+# Fail the build if the clinical data files are missing or invalid.
+RUN python -c "from app.services.formulary import get_formulary; from app.services.lab_catalogue import get_catalogue; print(get_formulary().version, get_catalogue().version)"
 COPY --chmod=755 apps/api/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 USER app

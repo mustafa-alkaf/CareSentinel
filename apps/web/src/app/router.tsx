@@ -32,6 +32,7 @@ const MyProfile = lazy(() => import('../features/clinic/pages/MyProfilePage'));
 const Encounter = lazy(() => import('../features/record/pages/EncounterPage'));
 const MyHealth = lazy(() => import('../features/record/pages/MyHealthPage'));
 const EmergencyAccess = lazy(() => import('../features/record/pages/EmergencyAccessPage'));
+const LabWorklist = lazy(() => import('../features/record/pages/LabWorklistPage'));
 const AuthCallback = lazy(() => import('../auth/AuthCallbackPage'));
 
 const STAFF = ['doctor', 'nurse', 'receptionist', 'clinic_admin'] as const;
@@ -73,6 +74,14 @@ export function AppRouter() {
             element={
               <RequireAuth roles={['clinic_admin']}>
                 <EmergencyAccess />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="clinic/results"
+            element={
+              <RequireAuth roles={['doctor']}>
+                <LabWorklist />
               </RequireAuth>
             }
           />

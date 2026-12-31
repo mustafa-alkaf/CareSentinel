@@ -9,6 +9,7 @@ import { errorMessage } from '../../../services/api';
 import { formatDateTime, useClinicTimezone } from '../../clinic/time';
 import { getMySummary, getMyTimeline } from '../api';
 import { AllergyBanner } from '../components/AllergyPanel';
+import { LabOrderList } from '../components/LabOrderList';
 import { MedicationList } from '../components/MedicationList';
 import { ProblemList } from '../components/ProblemList';
 import { TimelineList } from '../components/TimelineList';
@@ -59,6 +60,16 @@ export default function MyHealthPage() {
           )}
         </Card>
       </div>
+      <h2>Test results</h2>
+      <p className="muted">
+        Results appear here once a doctor has reviewed them. Ask your clinic if you are waiting for
+        a result.
+      </p>
+      <LabOrderList
+        orders={s.lab_orders}
+        timeZone={timeZone}
+        emptyText="No test results have been shared with you yet."
+      />
       <h2>Timeline</h2>
       {timeline.isError ? (
         <QueryError message={errorMessage(timeline.error)} retry={() => timeline.refetch()} />

@@ -144,6 +144,8 @@ export type Encounter = {
   prescriptions: Prescription[];
   /** The patient's current prescriptions, from any visit. */
   medications: Prescription[];
+  /** Requested in this visit. */
+  lab_orders: LabOrder[];
   allergies: AllergyList;
 };
 
@@ -151,12 +153,20 @@ export type ClinicalSummary = {
   allergies: AllergyList;
   problems: Diagnosis[];
   medications: Prescription[];
+  lab_orders: LabOrder[];
   latest_vitals: VitalSigns | null;
   recent_encounters: EncounterSummary[];
 };
 
 export type TimelineKind =
-  'appointment' | 'encounter' | 'vitals' | 'diagnosis' | 'note' | 'allergy' | 'prescription';
+  | 'appointment'
+  | 'encounter'
+  | 'vitals'
+  | 'diagnosis'
+  | 'note'
+  | 'allergy'
+  | 'prescription'
+  | 'lab';
 export type TimelineEvent = {
   kind: TimelineKind;
   occurred_at: string;
@@ -246,4 +256,67 @@ export type Prescription = {
   stop_reason: string | null;
   stopped_at: string | null;
   alerts: PrescriptionAlert[];
+};
+
+export type LabAnalyte = {
+  code: string;
+  name: string;
+  unit: string;
+  decimals: number;
+  reference: string;
+  note: string | null;
+};
+export type LabPanel = { code: string; name: string; specimen: string; analytes: LabAnalyte[] };
+
+export type ResultFlag = 'normal' | 'low' | 'high' | 'critical_low' | 'critical_high';
+export type LabResult = {
+  id: string;
+  analyte_code: string;
+  analyte_name: string;
+  value: number | null;
+  text_value: string | null;
+  unit: string;
+  decimals: number;
+  flag: ResultFlag;
+  reference_text: string | null;
+  note: string | null;
+  recorded_at: string;
+  recorded_by: string | null;
+};
+export type LabOrderStatus = 'ordered' | 'collected' | 'resulted' | 'cancelled';
+export type LabOrder = {
+  id: string;
+  encounter_id: string;
+  patient_id: string;
+  panel_code: string;
+  panel_name: string;
+  specimen: string;
+  priority: 'routine' | 'urgent';
+  status: LabOrderStatus;
+  clinical_details: string | null;
+  ordered_at: string;
+  ordered_by: string;
+  collected_at: string | null;
+  resulted_at: string | null;
+  cancel_reason: string | null;
+  reviewed_at: string | null;
+  reviewed_by: string | null;
+  review_comment: string | null;
+  has_critical_result: boolean;
+  results: LabResult[];
+};
+export type LabOrderInput = {
+  panel_code: string;
+  priority?: 'routine' | 'urgent';
+  clinical_details?: string | null;
+};
+export type LabResultEntry = {
+  analyte_code: string;
+  value?: number | null;
+  text_value?: string | null;
+};
+export type LabWorklistEntry = {
+  order: LabOrder;
+  patient_name: string;
+  medical_record_number: string;
 };

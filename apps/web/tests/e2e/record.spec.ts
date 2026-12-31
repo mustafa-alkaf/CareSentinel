@@ -32,7 +32,8 @@ test('nurse records triage vitals and the queue shows NEWS2', async ({ page }) =
   await expect(row).toContainText('NEWS2 4 · Low');
 });
 
-// Runs before the doctor's full-visit test below, which completes this consultation.
+// These three tests share Tomás García's open visit and run in this order: the doctor's
+// full-visit test below completes that consultation.
 test('prescribing refuses a contraindication, needs a reason for a major alert and stops medicines', async ({
   page,
 }) => {
@@ -105,6 +106,73 @@ test('prescribing refuses a contraindication, needs a reason for a major alert a
   await expect(stop).toBeHidden();
   await expect(medicines).not.toContainText('Simvastatin');
   await expect(medicines).toContainText('Atorvastatin 10 mg tablet');
+});
+
+test('laboratory tests run from request to review, and the patient sees them only then', async ({
+  page,
+  browser,
+}) => {
+  test.skip(!isWeekday(), 'The demo clinic has no appointments at weekends');
+  // The critical potassium seeded for Ibrahim Bello heads the doctor's worklist.
+  await signInAs(page, USERS.doctor);
+  await page.goto('/clinic/results');
+  const waiting = page.getByRole('heading', { name: /Ibrahim Bello/ });
+  await expect(waiting).toBeVisible();
+  const critical = page.getByRole('table', { name: 'Urea and electrolytes results' });
+  await expect(critical.getByRole('row', { name: /Potassium/ })).toContainText('Critically high');
+
+  // A new request for the patient in consultation, taken and resulted by the nurse.
+  await page.goto('/clinic/queue');
+  await page
+    .getByRole('row', { name: /Persistent cough/ })
+    .getByRole('button', { name: 'Open visit' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Tomás García' })).toBeVisible();
+  await page.getByRole('button', { name: 'Request tests' }).click();
+  const dialog = page.getByRole('dialog', { name: /Request tests for Tomás García/ });
+  const search = dialog.locator('#lab-search');
+  await search.pressSequentially('urea');
+  await expect(page.getByRole('option', { name: /^Urea and electrolytes/ })).toBeVisible();
+  await search.press('ArrowDown');
+  await search.press('Enter');
+  await dialog.locator('#lab-details').fill('Vomiting, taking simvastatin');
+  await dialog.getByRole('button', { name: 'Request' }).click();
+  await expect(dialog).toBeHidden();
+  const tests = page.getByRole('list', { name: 'Laboratory tests' });
+  await expect(tests).toContainText('Urea and electrolytes');
+  await expect(tests).toContainText('Requested');
+
+  const nurse = await browser.newPage();
+  await signInAs(nurse, USERS.nurse);
+  await nurse.goto('/clinic/patients');
+  await nurse.getByText('García, Tomás').click();
+  await nurse.getByRole('tab', { name: 'Laboratory' }).click();
+  await nurse.getByRole('button', { name: 'Sample taken for Urea and electrolytes' }).click();
+  await nurse.getByRole('button', { name: 'Enter Urea and electrolytes results' }).click();
+  const entry = nurse.getByRole('dialog', { name: 'Urea and electrolytes results' });
+  for (const [analyte, value] of [
+    ['sodium', '141'],
+    ['potassium', '3.1'],
+    ['urea', '5.5'],
+    ['creatinine', '88'],
+    ['egfr', '82'],
+  ] as const) {
+    await entry.locator(`#lab-${analyte}`).pressSequentially(value);
+  }
+  await entry.getByRole('button', { name: 'Save results' }).click();
+  await expect(entry).toBeHidden();
+  const results = nurse.getByRole('table', { name: 'Urea and electrolytes results' }).first();
+  await expect(results.getByRole('row', { name: /Potassium/ })).toContainText('Low');
+  await expect(results.getByRole('row', { name: /Sodium/ })).toContainText('141 mmol/L');
+  await nurse.close();
+
+  await page.reload();
+  await page.getByRole('button', { name: 'Review Urea and electrolytes results' }).click();
+  const review = page.getByRole('dialog', { name: 'Review Urea and electrolytes' });
+  await review.locator('#lab-review-comment').fill('Potassium slightly low: eat more fruit.');
+  await review.getByRole('button', { name: 'Mark as reviewed' }).click();
+  await expect(review).toBeHidden();
+  await expect(tests).toContainText('Reviewed by');
 });
 
 test('doctor sees the sickest patient, writes and signs a note, codes and completes the visit', async ({
@@ -188,4 +256,10 @@ test('patient reads their own health record and timeline', async ({ page }) => {
   const timeline = page.getByRole('list', { name: 'Health timeline' });
   await expect(timeline.getByText('Visit with Dr Daniel Okafor').first()).toBeVisible();
   await expect(timeline.getByText(/Visit note signed by Daniel Okafor/).first()).toBeVisible();
+
+  // Reviewed results are shared; the timeline says so.
+  await expect(page.getByRole('table', { name: 'Full blood count results' })).toContainText(
+    '134 g/L',
+  );
+  await expect(timeline.getByText('Full blood count results').first()).toBeVisible();
 });

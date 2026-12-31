@@ -10,6 +10,7 @@ import { formatDateTime } from '../../clinic/time';
 import { getSummary, getTimeline } from '../api';
 import { vitalsSummary } from '../labels';
 import { AllergyPanel } from './AllergyPanel';
+import { LabOrderList } from './LabOrderList';
 import { MedicationList } from './MedicationList';
 import { News2Badge } from './News2Badge';
 import { ProblemList } from './ProblemList';
@@ -105,6 +106,15 @@ export function ClinicalRecord({ patientId, timeZone, isDoctor }: Props) {
             )}
           </Card>
         </div>
+      </TabPanel>
+      <TabPanel header="Laboratory">
+        <LabOrderList
+          orders={s.lab_orders}
+          timeZone={timeZone}
+          canReview={isDoctor}
+          canRecord
+          onChange={refresh}
+        />
       </TabPanel>
       <TabPanel header="Timeline">
         {timeline.isError ? (

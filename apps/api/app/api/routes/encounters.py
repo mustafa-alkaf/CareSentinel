@@ -21,10 +21,18 @@ from app.schemas.clinical import (
     NoteRead,
     NoteWrite,
 )
-from app.schemas.medication import AlertRead, PrescriptionCheck, PrescriptionCreate, PrescriptionDraft, PrescriptionRead
-from app.services import clinical, prescribing
+from app.schemas.labs import LabOrderCreate, LabOrderRead
+from app.schemas.medication import (
+    AlertRead,
+    PrescriptionCheck,
+    PrescriptionCreate,
+    PrescriptionDraft,
+    PrescriptionRead,
+)
+from app.services import clinical, labs, prescribing
 from app.services.clinical_views import encounter_detail
 from app.services.formulary import get_formulary
+from app.services.lab_catalogue import get_catalogue
 
 router = APIRouter(
     prefix="/encounters", tags=["clinical record"], dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))]
@@ -183,3 +191,17 @@ def prescribe(
         prescription = prescribing.prescribe(db, get_formulary(), encounter, payload, user_id)
     db.commit()
     return next(p for p in encounter_detail(db, encounter, user_id).prescriptions if p.id == prescription.id)
+
+
+# --- Laboratory requests --------------------------------------------------------------
+
+
+@router.post("/{encounter_id}/lab-orders", response_model=LabOrderRead, status_code=201)
+def order_lab_panel(
+    encounter_id: UUID, payload: LabOrderCreate, db: DbSession, principal: CurrentPrincipal, user_id: CurrentUserId
+):
+    encounter = _encounter(db, encounter_id, principal, user_id, doctor_only=True)
+    with clinical_errors(db):
+        lab_order = labs.order(db, get_catalogue(), encounter, payload, user_id)
+    db.commit()
+    return next(o for o in encounter_detail(db, encounter, user_id).lab_orders if o.id == lab_order.id)

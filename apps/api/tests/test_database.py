@@ -65,6 +65,8 @@ def test_model_metadata_loads():
         "emergency_access_grants",
         "prescriptions",
         "prescription_alerts",
+        "lab_orders",
+        "lab_results",
     }
     assert required == set(Base.metadata.tables)
 
