@@ -18,7 +18,7 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 |---|---|
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
 | **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline), prescribing with safety checks and laboratory tests are done. Synthetic-population import and FHIR are next. |
-| **2: ML rebuild and red-flag rules** | **In progress.** The deterministic red-flag rule engine is done. The retrained, calibrated model and the vignette benchmark are next. |
+| **2: ML rebuild and red-flag rules** | **In progress.** The deterministic red-flag rule engine and the retraining pipeline are done. The vignette benchmark is next. |
 | 3: AI assistant · 4: Population health · 5: Evaluation | Planned |
 
 What works today:
@@ -34,6 +34,7 @@ What works today:
 - **Allergies and timeline:** allergies with severity and an allergy banner on every clinical screen, a "no known allergies" review, and one timeline of visits, vitals, notes and diagnoses. Patients see their own signed record under **My health**.
 - **Care-team access:** clinicians open only the records of patients they treat. Anyone else must *break the glass* with a written reason; the grant lasts 4 hours and administrators review it ([ADR 0008](docs/adr/0008-clinical-access-needs-a-care-relationship.md)). Nothing clinical is ever deleted: mistakes are marked as entered in error ([ADR 0009](docs/adr/0009-clinical-record-is-append-only.md)).
 - **Security:** Keycloak single sign-on with 6 roles, role and ownership checks on every endpoint, and an audit trail recording which user opened which record.
+- **A retrained symptom model:** `make train` deduplicates the dataset, compares five models under realistic symptom reporting, measures three calibration methods and saves a self-describing bundle with its own metrics and data checksum. The published 100% accuracy for this dataset turns out to be an artefact: see [docs/symptom-model.md](docs/symptom-model.md).
 - **Red-flag triage rules:** 47 reviewable rules ([data/triage](data/triage)) run before any model and can only raise urgency. Anything nobody has asked about counts as *unknown*, not absent, so a rule that cannot be decided is reported along with the questions that would decide it, instead of quietly not firing ([ADR 0012](docs/adr/0012-red-flag-rules-run-before-any-model.md)).
 - **Baseline symptom check** and the clinical knowledge catalogue from the original project.
 
@@ -115,6 +116,8 @@ The browser tests sign in as each role without Keycloak: a throwaway key pair is
 
 See [docs/adr](docs/adr) for the reasoning behind these choices.
 
-## Baseline model
+## Models
 
-The symptom assessment uses a linear SVC trained from [data/symptom-disease](data/symptom-disease) by `python -m scripts.train_baseline` (`make baseline`). The model is a build artifact: it is never committed, the Docker image trains it at build time, and the tests train their own copy. It is the baseline that the triage research is evaluated against; its limitations are documented in [docs/baseline-model.md](docs/baseline-model.md).
+[docs/symptom-model.md](docs/symptom-model.md) covers the retrained model: why a clean split of this dataset cannot measure anything, how the candidates are compared under degraded symptom reporting, and why calibration had to be measured rather than assumed. The recorded run is in [docs/experiments](docs/experiments).
+
+The symptom assessment still uses a linear SVC trained from [data/symptom-disease](data/symptom-disease) by `python -m scripts.train_baseline` (`make baseline`). The model is a build artifact: it is never committed, the Docker image trains it at build time, and the tests train their own copy. It is the baseline that the triage research is evaluated against; its limitations are documented in [docs/baseline-model.md](docs/baseline-model.md).

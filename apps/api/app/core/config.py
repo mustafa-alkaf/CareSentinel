@@ -37,6 +37,10 @@ class Settings(BaseSettings):
     # `python -m scripts.train_baseline` (a build artifact, never committed).
     SYMPTOM_DATA_DIR: Path = REPOSITORY_ROOT / "data" / "symptom-disease"
     BASELINE_MODEL_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "baseline-svc.pkl"
+    # The retrained, calibrated model from `python -m scripts.train_symptom_model`, with the
+    # report that justifies it. Both are build artifacts and are never committed.
+    SYMPTOM_MODEL_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "symptom-model.pkl"
+    SYMPTOM_MODEL_REPORT_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "symptom-model.json"
     # ICD-10-CM diagnosis codes (public domain), loaded by `python -m scripts.import_icd10`.
     ICD10_DATA_PATH: Path = REPOSITORY_ROOT / "data" / "icd10cm" / "icd10cm-2027.csv.gz"
     ICD10_RELEASE: str = "2027"

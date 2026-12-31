@@ -1,0 +1,1596 @@
+{
+  "trained_at": "2026-12-31T20:17:20+00:00",
+  "dataset": {
+    "name": "symptom-disease",
+    "sha256": "cc00c869b702c0c90eef3c1fb4d0b54f16965f8def2dec7e1bf91d0b76480ac3",
+    "rows": 4920,
+    "features": 132,
+    "classes": 41,
+    "profiles": 304,
+    "duplicate_rows_removed": 4616,
+    "conflicting_profiles": 0,
+    "dead_features": [
+      "fluid_overload"
+    ],
+    "examples_per_class": {
+      "min": 5,
+      "max": 10
+    }
+  },
+  "protocol": {
+    "split": "repeated stratified k-fold over distinct symptom profiles",
+    "folds": 5,
+    "repeats": 5,
+    "seed": 20,
+    "training_data": "unperturbed profiles; only the held-out side is degraded",
+    "selection": "top-1 under the 'realistic' scenario, because the clean task is saturated",
+    "calibration": "none, sigmoid and isotonic are measured on the selected model; the one with the best Brier score under the 'realistic' scenario is used",
+    "scenarios": {
+      "clean": "The profile exactly as the dataset records it",
+      "forgets_some": "Each reported symptom is forgotten with probability 0.3",
+      "forgets_half": "Each reported symptom is forgotten with probability 0.5",
+      "volunteers_extra": "Two symptoms that are not part of the picture are reported as well",
+      "realistic": "Forgets 30% of the picture and volunteers two unrelated symptoms",
+      "noisy": "Forgets half the picture and volunteers three unrelated symptoms"
+    },
+    "published_baseline_split": "70/30 over rows, seed 20"
+  },
+  "comparison": [
+    {
+      "name": "bernoulli_nb",
+      "description": "Bernoulli naive Bayes, the natural fit for binary symptom indicators",
+      "calibrated": true,
+      "scenarios": {
+        "clean": {
+          "scenario": "clean",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9783,
+            "std": 0.0152
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.9654,
+            "std": 0.025
+          },
+          "expected_calibration_error": {
+            "mean": 0.0332,
+            "std": 0.0106
+          },
+          "brier": {
+            "mean": 0.0353,
+            "std": 0.0135
+          }
+        },
+        "forgets_some": {
+          "scenario": "forgets_some",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.8726,
+            "std": 0.0223
+          },
+          "top3": {
+            "mean": 0.957,
+            "std": 0.0161
+          },
+          "top5": {
+            "mean": 0.9728,
+            "std": 0.0141
+          },
+          "macro_f1": {
+            "mean": 0.8518,
+            "std": 0.0276
+          },
+          "expected_calibration_error": {
+            "mean": 0.0469,
+            "std": 0.0121
+          },
+          "brier": {
+            "mean": 0.1781,
+            "std": 0.0268
+          }
+        },
+        "forgets_half": {
+          "scenario": "forgets_half",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.7043,
+            "std": 0.0403
+          },
+          "top3": {
+            "mean": 0.851,
+            "std": 0.025
+          },
+          "top5": {
+            "mean": 0.8967,
+            "std": 0.0307
+          },
+          "macro_f1": {
+            "mean": 0.69,
+            "std": 0.0391
+          },
+          "expected_calibration_error": {
+            "mean": 0.0656,
+            "std": 0.0173
+          },
+          "brier": {
+            "mean": 0.4027,
+            "std": 0.0406
+          }
+        },
+        "volunteers_extra": {
+          "scenario": "volunteers_extra",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9695,
+            "std": 0.0142
+          },
+          "top3": {
+            "mean": 0.9996,
+            "std": 0.0011
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.9552,
+            "std": 0.0222
+          },
+          "expected_calibration_error": {
+            "mean": 0.0272,
+            "std": 0.0063
+          },
+          "brier": {
+            "mean": 0.0405,
+            "std": 0.0129
+          }
+        },
+        "realistic": {
+          "scenario": "realistic",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.8541,
+            "std": 0.0221
+          },
+          "top3": {
+            "mean": 0.9604,
+            "std": 0.0146
+          },
+          "top5": {
+            "mean": 0.9826,
+            "std": 0.009
+          },
+          "macro_f1": {
+            "mean": 0.8221,
+            "std": 0.0255
+          },
+          "expected_calibration_error": {
+            "mean": 0.042,
+            "std": 0.0113
+          },
+          "brier": {
+            "mean": 0.196,
+            "std": 0.029
+          }
+        },
+        "noisy": {
+          "scenario": "noisy",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.6594,
+            "std": 0.0315
+          },
+          "top3": {
+            "mean": 0.853,
+            "std": 0.0224
+          },
+          "top5": {
+            "mean": 0.9145,
+            "std": 0.0182
+          },
+          "macro_f1": {
+            "mean": 0.6315,
+            "std": 0.038
+          },
+          "expected_calibration_error": {
+            "mean": 0.0932,
+            "std": 0.025
+          },
+          "brier": {
+            "mean": 0.4599,
+            "std": 0.0345
+          }
+        }
+      }
+    },
+    {
+      "name": "decision_tree",
+      "description": "A single decision tree: the interpretable floor",
+      "calibrated": true,
+      "scenarios": {
+        "clean": {
+          "scenario": "clean",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.6092,
+            "std": 0.0456
+          },
+          "top3": {
+            "mean": 0.6349,
+            "std": 0.0449
+          },
+          "top5": {
+            "mean": 0.6625,
+            "std": 0.0417
+          },
+          "macro_f1": {
+            "mean": 0.5144,
+            "std": 0.0527
+          },
+          "expected_calibration_error": {
+            "mean": 0.3908,
+            "std": 0.0456
+          },
+          "brier": {
+            "mean": 0.7816,
+            "std": 0.0912
+          }
+        },
+        "forgets_some": {
+          "scenario": "forgets_some",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.4444,
+            "std": 0.0455
+          },
+          "top3": {
+            "mean": 0.4722,
+            "std": 0.0448
+          },
+          "top5": {
+            "mean": 0.5036,
+            "std": 0.04
+          },
+          "macro_f1": {
+            "mean": 0.3978,
+            "std": 0.0463
+          },
+          "expected_calibration_error": {
+            "mean": 0.5556,
+            "std": 0.0455
+          },
+          "brier": {
+            "mean": 1.1112,
+            "std": 0.091
+          }
+        },
+        "forgets_half": {
+          "scenario": "forgets_half",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.3274,
+            "std": 0.0411
+          },
+          "top3": {
+            "mean": 0.3582,
+            "std": 0.0409
+          },
+          "top5": {
+            "mean": 0.3923,
+            "std": 0.0382
+          },
+          "macro_f1": {
+            "mean": 0.3097,
+            "std": 0.0412
+          },
+          "expected_calibration_error": {
+            "mean": 0.6726,
+            "std": 0.0411
+          },
+          "brier": {
+            "mean": 1.3452,
+            "std": 0.0822
+          }
+        },
+        "volunteers_extra": {
+          "scenario": "volunteers_extra",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.499,
+            "std": 0.0356
+          },
+          "top3": {
+            "mean": 0.5298,
+            "std": 0.0367
+          },
+          "top5": {
+            "mean": 0.5622,
+            "std": 0.0333
+          },
+          "macro_f1": {
+            "mean": 0.3997,
+            "std": 0.0376
+          },
+          "expected_calibration_error": {
+            "mean": 0.501,
+            "std": 0.0356
+          },
+          "brier": {
+            "mean": 1.002,
+            "std": 0.0711
+          }
+        },
+        "realistic": {
+          "scenario": "realistic",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.3608,
+            "std": 0.0335
+          },
+          "top3": {
+            "mean": 0.3932,
+            "std": 0.0339
+          },
+          "top5": {
+            "mean": 0.4276,
+            "std": 0.0319
+          },
+          "macro_f1": {
+            "mean": 0.2963,
+            "std": 0.0328
+          },
+          "expected_calibration_error": {
+            "mean": 0.6392,
+            "std": 0.0335
+          },
+          "brier": {
+            "mean": 1.2785,
+            "std": 0.0671
+          }
+        },
+        "noisy": {
+          "scenario": "noisy",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.2483,
+            "std": 0.0262
+          },
+          "top3": {
+            "mean": 0.2833,
+            "std": 0.0248
+          },
+          "top5": {
+            "mean": 0.3214,
+            "std": 0.0232
+          },
+          "macro_f1": {
+            "mean": 0.2051,
+            "std": 0.0254
+          },
+          "expected_calibration_error": {
+            "mean": 0.7517,
+            "std": 0.0262
+          },
+          "brier": {
+            "mean": 1.5035,
+            "std": 0.0524
+          }
+        }
+      }
+    },
+    {
+      "name": "logistic_regression",
+      "description": "Multinomial logistic regression with L2 regularisation",
+      "calibrated": true,
+      "scenarios": {
+        "clean": {
+          "scenario": "clean",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "expected_calibration_error": {
+            "mean": 0.2535,
+            "std": 0.0119
+          },
+          "brier": {
+            "mean": 0.0917,
+            "std": 0.0084
+          }
+        },
+        "forgets_some": {
+          "scenario": "forgets_some",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9592,
+            "std": 0.0117
+          },
+          "top3": {
+            "mean": 0.9962,
+            "std": 0.0038
+          },
+          "top5": {
+            "mean": 0.9982,
+            "std": 0.0026
+          },
+          "macro_f1": {
+            "mean": 0.9572,
+            "std": 0.0127
+          },
+          "expected_calibration_error": {
+            "mean": 0.5189,
+            "std": 0.0169
+          },
+          "brier": {
+            "mean": 0.3792,
+            "std": 0.0171
+          }
+        },
+        "forgets_half": {
+          "scenario": "forgets_half",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.828,
+            "std": 0.0191
+          },
+          "top3": {
+            "mean": 0.9505,
+            "std": 0.014
+          },
+          "top5": {
+            "mean": 0.9707,
+            "std": 0.0092
+          },
+          "macro_f1": {
+            "mean": 0.8266,
+            "std": 0.0196
+          },
+          "expected_calibration_error": {
+            "mean": 0.5687,
+            "std": 0.0174
+          },
+          "brier": {
+            "mean": 0.6191,
+            "std": 0.0169
+          }
+        },
+        "volunteers_extra": {
+          "scenario": "volunteers_extra",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9995,
+            "std": 0.0012
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.9994,
+            "std": 0.0014
+          },
+          "expected_calibration_error": {
+            "mean": 0.2727,
+            "std": 0.0125
+          },
+          "brier": {
+            "mean": 0.107,
+            "std": 0.0099
+          }
+        },
+        "realistic": {
+          "scenario": "realistic",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9344,
+            "std": 0.011
+          },
+          "top3": {
+            "mean": 0.9916,
+            "std": 0.0049
+          },
+          "top5": {
+            "mean": 0.9966,
+            "std": 0.0027
+          },
+          "macro_f1": {
+            "mean": 0.9265,
+            "std": 0.0118
+          },
+          "expected_calibration_error": {
+            "mean": 0.5094,
+            "std": 0.0134
+          },
+          "brier": {
+            "mean": 0.4007,
+            "std": 0.0132
+          }
+        },
+        "noisy": {
+          "scenario": "noisy",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.7367,
+            "std": 0.0267
+          },
+          "top3": {
+            "mean": 0.9117,
+            "std": 0.0135
+          },
+          "top5": {
+            "mean": 0.9583,
+            "std": 0.01
+          },
+          "macro_f1": {
+            "mean": 0.7223,
+            "std": 0.0272
+          },
+          "expected_calibration_error": {
+            "mean": 0.482,
+            "std": 0.0232
+          },
+          "brier": {
+            "mean": 0.6421,
+            "std": 0.0135
+          }
+        }
+      }
+    },
+    {
+      "name": "linear_svc",
+      "description": "Linear support vector classifier: the published baseline's family",
+      "calibrated": false,
+      "scenarios": {
+        "clean": {
+          "scenario": "clean",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        },
+        "forgets_some": {
+          "scenario": "forgets_some",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 0.9012,
+            "std": 0.0167
+          },
+          "top3": {
+            "mean": 0.9666,
+            "std": 0.0099
+          },
+          "top5": {
+            "mean": 0.9807,
+            "std": 0.0063
+          },
+          "macro_f1": {
+            "mean": 0.9007,
+            "std": 0.0161
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        },
+        "forgets_half": {
+          "scenario": "forgets_half",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 0.66,
+            "std": 0.0301
+          },
+          "top3": {
+            "mean": 0.7915,
+            "std": 0.0223
+          },
+          "top5": {
+            "mean": 0.8337,
+            "std": 0.0212
+          },
+          "macro_f1": {
+            "mean": 0.6792,
+            "std": 0.0292
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        },
+        "volunteers_extra": {
+          "scenario": "volunteers_extra",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 0.9974,
+            "std": 0.0031
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.9968,
+            "std": 0.0042
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        },
+        "realistic": {
+          "scenario": "realistic",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 0.877,
+            "std": 0.0196
+          },
+          "top3": {
+            "mean": 0.9629,
+            "std": 0.0107
+          },
+          "top5": {
+            "mean": 0.9803,
+            "std": 0.0092
+          },
+          "macro_f1": {
+            "mean": 0.8706,
+            "std": 0.0189
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        },
+        "noisy": {
+          "scenario": "noisy",
+          "folds": 25,
+          "calibrated": false,
+          "top1": {
+            "mean": 0.5918,
+            "std": 0.0279
+          },
+          "top3": {
+            "mean": 0.7728,
+            "std": 0.0181
+          },
+          "top5": {
+            "mean": 0.8339,
+            "std": 0.0167
+          },
+          "macro_f1": {
+            "mean": 0.5972,
+            "std": 0.0279
+          },
+          "expected_calibration_error": null,
+          "brier": null
+        }
+      }
+    },
+    {
+      "name": "random_forest",
+      "description": "Random forest of 500 trees",
+      "calibrated": true,
+      "scenarios": {
+        "clean": {
+          "scenario": "clean",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "expected_calibration_error": {
+            "mean": 0.2316,
+            "std": 0.0153
+          },
+          "brier": {
+            "mean": 0.0861,
+            "std": 0.0087
+          }
+        },
+        "forgets_some": {
+          "scenario": "forgets_some",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9476,
+            "std": 0.013
+          },
+          "top3": {
+            "mean": 0.9918,
+            "std": 0.0058
+          },
+          "top5": {
+            "mean": 0.9972,
+            "std": 0.003
+          },
+          "macro_f1": {
+            "mean": 0.9455,
+            "std": 0.0135
+          },
+          "expected_calibration_error": {
+            "mean": 0.4205,
+            "std": 0.0178
+          },
+          "brier": {
+            "mean": 0.299,
+            "std": 0.0153
+          }
+        },
+        "forgets_half": {
+          "scenario": "forgets_half",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.8238,
+            "std": 0.0211
+          },
+          "top3": {
+            "mean": 0.9496,
+            "std": 0.0143
+          },
+          "top5": {
+            "mean": 0.9712,
+            "std": 0.0123
+          },
+          "macro_f1": {
+            "mean": 0.8224,
+            "std": 0.0229
+          },
+          "expected_calibration_error": {
+            "mean": 0.4355,
+            "std": 0.0182
+          },
+          "brier": {
+            "mean": 0.4862,
+            "std": 0.0175
+          }
+        },
+        "volunteers_extra": {
+          "scenario": "volunteers_extra",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9949,
+            "std": 0.005
+          },
+          "top3": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "top5": {
+            "mean": 1.0,
+            "std": 0.0
+          },
+          "macro_f1": {
+            "mean": 0.9938,
+            "std": 0.0063
+          },
+          "expected_calibration_error": {
+            "mean": 0.3521,
+            "std": 0.0107
+          },
+          "brier": {
+            "mean": 0.1822,
+            "std": 0.0128
+          }
+        },
+        "realistic": {
+          "scenario": "realistic",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.9011,
+            "std": 0.0186
+          },
+          "top3": {
+            "mean": 0.9822,
+            "std": 0.0094
+          },
+          "top5": {
+            "mean": 0.9953,
+            "std": 0.004
+          },
+          "macro_f1": {
+            "mean": 0.888,
+            "std": 0.022
+          },
+          "expected_calibration_error": {
+            "mean": 0.4596,
+            "std": 0.015
+          },
+          "brier": {
+            "mean": 0.4026,
+            "std": 0.0148
+          }
+        },
+        "noisy": {
+          "scenario": "noisy",
+          "folds": 25,
+          "calibrated": true,
+          "top1": {
+            "mean": 0.7011,
+            "std": 0.0296
+          },
+          "top3": {
+            "mean": 0.884,
+            "std": 0.0165
+          },
+          "top5": {
+            "mean": 0.9451,
+            "std": 0.0132
+          },
+          "macro_f1": {
+            "mean": 0.6753,
+            "std": 0.0335
+          },
+          "expected_calibration_error": {
+            "mean": 0.3887,
+            "std": 0.0278
+          },
+          "brier": {
+            "mean": 0.6086,
+            "std": 0.0126
+          }
+        }
+      }
+    }
+  ],
+  "selected": "logistic_regression",
+  "calibration": "isotonic",
+  "calibration_comparison": {
+    "none": {
+      "clean": {
+        "scenario": "clean",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "expected_calibration_error": {
+          "mean": 0.2535,
+          "std": 0.0119
+        },
+        "brier": {
+          "mean": 0.0917,
+          "std": 0.0084
+        }
+      },
+      "forgets_some": {
+        "scenario": "forgets_some",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9592,
+          "std": 0.0117
+        },
+        "top3": {
+          "mean": 0.9962,
+          "std": 0.0038
+        },
+        "top5": {
+          "mean": 0.9982,
+          "std": 0.0026
+        },
+        "macro_f1": {
+          "mean": 0.9572,
+          "std": 0.0127
+        },
+        "expected_calibration_error": {
+          "mean": 0.5189,
+          "std": 0.0169
+        },
+        "brier": {
+          "mean": 0.3792,
+          "std": 0.0171
+        }
+      },
+      "forgets_half": {
+        "scenario": "forgets_half",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.828,
+          "std": 0.0191
+        },
+        "top3": {
+          "mean": 0.9505,
+          "std": 0.014
+        },
+        "top5": {
+          "mean": 0.9707,
+          "std": 0.0092
+        },
+        "macro_f1": {
+          "mean": 0.8266,
+          "std": 0.0196
+        },
+        "expected_calibration_error": {
+          "mean": 0.5687,
+          "std": 0.0174
+        },
+        "brier": {
+          "mean": 0.6191,
+          "std": 0.0169
+        }
+      },
+      "volunteers_extra": {
+        "scenario": "volunteers_extra",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9995,
+          "std": 0.0012
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 0.9994,
+          "std": 0.0014
+        },
+        "expected_calibration_error": {
+          "mean": 0.2727,
+          "std": 0.0125
+        },
+        "brier": {
+          "mean": 0.107,
+          "std": 0.0099
+        }
+      },
+      "realistic": {
+        "scenario": "realistic",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9344,
+          "std": 0.011
+        },
+        "top3": {
+          "mean": 0.9916,
+          "std": 0.0049
+        },
+        "top5": {
+          "mean": 0.9966,
+          "std": 0.0027
+        },
+        "macro_f1": {
+          "mean": 0.9265,
+          "std": 0.0118
+        },
+        "expected_calibration_error": {
+          "mean": 0.5094,
+          "std": 0.0134
+        },
+        "brier": {
+          "mean": 0.4007,
+          "std": 0.0132
+        }
+      },
+      "noisy": {
+        "scenario": "noisy",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.7367,
+          "std": 0.0267
+        },
+        "top3": {
+          "mean": 0.9117,
+          "std": 0.0135
+        },
+        "top5": {
+          "mean": 0.9583,
+          "std": 0.01
+        },
+        "macro_f1": {
+          "mean": 0.7223,
+          "std": 0.0272
+        },
+        "expected_calibration_error": {
+          "mean": 0.482,
+          "std": 0.0232
+        },
+        "brier": {
+          "mean": 0.6421,
+          "std": 0.0135
+        }
+      }
+    },
+    "sigmoid": {
+      "clean": {
+        "scenario": "clean",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "expected_calibration_error": {
+          "mean": 0.4756,
+          "std": 0.0057
+        },
+        "brier": {
+          "mean": 0.2434,
+          "std": 0.0061
+        }
+      },
+      "forgets_some": {
+        "scenario": "forgets_some",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9507,
+          "std": 0.0111
+        },
+        "top3": {
+          "mean": 0.9942,
+          "std": 0.0038
+        },
+        "top5": {
+          "mean": 0.9976,
+          "std": 0.0032
+        },
+        "macro_f1": {
+          "mean": 0.9482,
+          "std": 0.0106
+        },
+        "expected_calibration_error": {
+          "mean": 0.6056,
+          "std": 0.0135
+        },
+        "brier": {
+          "mean": 0.4727,
+          "std": 0.0137
+        }
+      },
+      "forgets_half": {
+        "scenario": "forgets_half",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.8161,
+          "std": 0.0247
+        },
+        "top3": {
+          "mean": 0.9465,
+          "std": 0.0158
+        },
+        "top5": {
+          "mean": 0.9713,
+          "std": 0.0095
+        },
+        "macro_f1": {
+          "mean": 0.8112,
+          "std": 0.0259
+        },
+        "expected_calibration_error": {
+          "mean": 0.59,
+          "std": 0.0226
+        },
+        "brier": {
+          "mean": 0.6579,
+          "std": 0.0138
+        }
+      },
+      "volunteers_extra": {
+        "scenario": "volunteers_extra",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9999,
+          "std": 0.0007
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 0.9999,
+          "std": 0.0005
+        },
+        "expected_calibration_error": {
+          "mean": 0.4922,
+          "std": 0.0065
+        },
+        "brier": {
+          "mean": 0.2623,
+          "std": 0.0071
+        }
+      },
+      "realistic": {
+        "scenario": "realistic",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9186,
+          "std": 0.01
+        },
+        "top3": {
+          "mean": 0.9886,
+          "std": 0.006
+        },
+        "top5": {
+          "mean": 0.9957,
+          "std": 0.003
+        },
+        "macro_f1": {
+          "mean": 0.91,
+          "std": 0.0122
+        },
+        "expected_calibration_error": {
+          "mean": 0.5862,
+          "std": 0.013
+        },
+        "brier": {
+          "mean": 0.4956,
+          "std": 0.0104
+        }
+      },
+      "noisy": {
+        "scenario": "noisy",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.7047,
+          "std": 0.0266
+        },
+        "top3": {
+          "mean": 0.9037,
+          "std": 0.0147
+        },
+        "top5": {
+          "mean": 0.9557,
+          "std": 0.0103
+        },
+        "macro_f1": {
+          "mean": 0.6912,
+          "std": 0.026
+        },
+        "expected_calibration_error": {
+          "mean": 0.4822,
+          "std": 0.0253
+        },
+        "brier": {
+          "mean": 0.6854,
+          "std": 0.0113
+        }
+      }
+    },
+    "isotonic": {
+      "clean": {
+        "scenario": "clean",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "expected_calibration_error": {
+          "mean": 0.0292,
+          "std": 0.0055
+        },
+        "brier": {
+          "mean": 0.0077,
+          "std": 0.0037
+        }
+      },
+      "forgets_some": {
+        "scenario": "forgets_some",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.8933,
+          "std": 0.0147
+        },
+        "top3": {
+          "mean": 0.9357,
+          "std": 0.012
+        },
+        "top5": {
+          "mean": 0.9371,
+          "std": 0.012
+        },
+        "macro_f1": {
+          "mean": 0.8859,
+          "std": 0.0167
+        },
+        "expected_calibration_error": {
+          "mean": 0.0363,
+          "std": 0.0085
+        },
+        "brier": {
+          "mean": 0.1614,
+          "std": 0.0182
+        }
+      },
+      "forgets_half": {
+        "scenario": "forgets_half",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.6906,
+          "std": 0.0289
+        },
+        "top3": {
+          "mean": 0.7782,
+          "std": 0.0241
+        },
+        "top5": {
+          "mean": 0.782,
+          "std": 0.0234
+        },
+        "macro_f1": {
+          "mean": 0.6971,
+          "std": 0.031
+        },
+        "expected_calibration_error": {
+          "mean": 0.0873,
+          "std": 0.0201
+        },
+        "brier": {
+          "mean": 0.4276,
+          "std": 0.0389
+        }
+      },
+      "volunteers_extra": {
+        "scenario": "volunteers_extra",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.9975,
+          "std": 0.004
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 0.9977,
+          "std": 0.0036
+        },
+        "expected_calibration_error": {
+          "mean": 0.0662,
+          "std": 0.0063
+        },
+        "brier": {
+          "mean": 0.0251,
+          "std": 0.0057
+        }
+      },
+      "realistic": {
+        "scenario": "realistic",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.8634,
+          "std": 0.0166
+        },
+        "top3": {
+          "mean": 0.9288,
+          "std": 0.016
+        },
+        "top5": {
+          "mean": 0.9311,
+          "std": 0.0155
+        },
+        "macro_f1": {
+          "mean": 0.8467,
+          "std": 0.0191
+        },
+        "expected_calibration_error": {
+          "mean": 0.0584,
+          "std": 0.0138
+        },
+        "brier": {
+          "mean": 0.2157,
+          "std": 0.0207
+        }
+      },
+      "noisy": {
+        "scenario": "noisy",
+        "folds": 25,
+        "calibrated": true,
+        "top1": {
+          "mean": 0.609,
+          "std": 0.0294
+        },
+        "top3": {
+          "mean": 0.7588,
+          "std": 0.0233
+        },
+        "top5": {
+          "mean": 0.7698,
+          "std": 0.024
+        },
+        "macro_f1": {
+          "mean": 0.592,
+          "std": 0.0282
+        },
+        "expected_calibration_error": {
+          "mean": 0.1171,
+          "std": 0.0243
+        },
+        "brier": {
+          "mean": 0.5597,
+          "std": 0.0394
+        }
+      }
+    }
+  },
+  "baseline": {
+    "published_row_split_accuracy": 1.0,
+    "note": "The published 70/30 split is taken over rows, and the 4,920 rows hold only 304 distinct symptom profiles, so the test set is almost entirely made of profiles the model has already seen. Measured over distinct profiles the score is unchanged, because the conditions are separable by construction; it falls only once the reported symptoms are degraded.",
+    "profile_scenarios": {
+      "clean": {
+        "scenario": "clean",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      },
+      "forgets_some": {
+        "scenario": "forgets_some",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 0.9012,
+          "std": 0.0167
+        },
+        "top3": {
+          "mean": 0.9666,
+          "std": 0.0099
+        },
+        "top5": {
+          "mean": 0.9807,
+          "std": 0.0063
+        },
+        "macro_f1": {
+          "mean": 0.9007,
+          "std": 0.0161
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      },
+      "forgets_half": {
+        "scenario": "forgets_half",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 0.66,
+          "std": 0.0301
+        },
+        "top3": {
+          "mean": 0.7915,
+          "std": 0.0223
+        },
+        "top5": {
+          "mean": 0.8337,
+          "std": 0.0212
+        },
+        "macro_f1": {
+          "mean": 0.6792,
+          "std": 0.0292
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      },
+      "volunteers_extra": {
+        "scenario": "volunteers_extra",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 0.9974,
+          "std": 0.0031
+        },
+        "top3": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "top5": {
+          "mean": 1.0,
+          "std": 0.0
+        },
+        "macro_f1": {
+          "mean": 0.9968,
+          "std": 0.0042
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      },
+      "realistic": {
+        "scenario": "realistic",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 0.877,
+          "std": 0.0196
+        },
+        "top3": {
+          "mean": 0.9629,
+          "std": 0.0107
+        },
+        "top5": {
+          "mean": 0.9803,
+          "std": 0.0092
+        },
+        "macro_f1": {
+          "mean": 0.8706,
+          "std": 0.0189
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      },
+      "noisy": {
+        "scenario": "noisy",
+        "folds": 25,
+        "calibrated": false,
+        "top1": {
+          "mean": 0.5918,
+          "std": 0.0279
+        },
+        "top3": {
+          "mean": 0.7728,
+          "std": 0.0181
+        },
+        "top5": {
+          "mean": 0.8339,
+          "std": 0.0167
+        },
+        "macro_f1": {
+          "mean": 0.5972,
+          "std": 0.0279
+        },
+        "expected_calibration_error": null,
+        "brier": null
+      }
+    }
+  },
+  "model": {
+    "model_name": "logistic_regression+isotonic",
+    "model_version": "logistic_regression-isotonic-cc00c869-s20",
+    "dataset_version": "profiles-304-cc00c869b702",
+    "dataset_sha256": "cc00c869b702c0c90eef3c1fb4d0b54f16965f8def2dec7e1bf91d0b76480ac3",
+    "sklearn_version": "1.5.1",
+    "calibration": "isotonic",
+    "classes": 41,
+    "features": 132
+  },
+  "artifact_sha256": "76d9e09ca285f12ebddb3dcce563fe01f00ff9ddaeea6f679e8384603cab9939"
+}

@@ -53,3 +53,6 @@ e2e: ## Browser tests against a real API (temporary SQLite database, no Docker n
 
 baseline: ## Retrain the baseline symptom classifier and check its reference predictions
 	cd $(API) && .venv/bin/python -m scripts.train_baseline && .venv/bin/python -m scripts.check_baseline_predictions
+
+train: ## Retrain the symptom model, compare candidates, and record the result in docs/experiments
+	cd $(API) && .venv/bin/python -m scripts.train_symptom_model --report ../../docs/experiments/symptom-model.json
