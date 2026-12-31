@@ -362,6 +362,33 @@ label {
   border-color: #ffe08a;
   color: #6b4e00;
 }
+.red-flags {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  margin: 0.5rem 0;
+}
+.red-flags--raised {
+  background: #fdecea;
+  border-color: #f5c2bd;
+  color: #8a1c12;
+}
+.red-flags--quiet {
+  background: #f6f7f9;
+  border-color: #dfe3e8;
+}
+.red-flags__head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0.7rem;
+  align-items: center;
+}
+.red-flags__head .card-heading {
+  margin: 0;
+}
 .encounter-grid {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(18rem, 1fr);

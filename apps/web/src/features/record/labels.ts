@@ -9,6 +9,7 @@ import type {
   PrescriptionStatus,
   ResultFlag,
   TimelineKind,
+  UrgencyLevel,
   VitalSigns,
 } from './types';
 
@@ -129,4 +130,17 @@ export function labOrderState(
   if (order.status === 'cancelled') return 'Cancelled';
   if (order.status !== 'resulted') return LAB_STATUS_LABEL[order.status];
   return order.reviewed_at ? `Reviewed by ${order.reviewed_by}` : 'Awaiting review';
+}
+
+export const URGENCY_LABEL: Record<UrgencyLevel, string> = {
+  routine: 'Routine',
+  soon: 'Needs to be seen in the next few days',
+  urgent: 'Needs to be seen within 24 hours',
+  emergency: 'Needs help now',
+};
+
+export function urgencySeverity(level: UrgencyLevel): 'danger' | 'warning' | 'info' | 'success' {
+  if (level === 'emergency') return 'danger';
+  if (level === 'urgent') return 'warning';
+  return level === 'soon' ? 'info' : 'success';
 }

@@ -121,6 +121,33 @@ export type EncounterSummary = {
   primary_diagnosis: string | null;
 };
 
+export type UrgencyLevel = 'routine' | 'soon' | 'urgent' | 'emergency';
+
+export type RedFlagRule = {
+  id: string;
+  title: string;
+  level: UrgencyLevel;
+  category: string;
+  advice: string;
+  rationale: string;
+  source: string;
+};
+
+export type RedFlagQuestion = { key: string; text: string; level: UrgencyLevel };
+
+export type RedFlags = {
+  ruleset_version: string;
+  level: UrgencyLevel | null;
+  summary: string;
+  /** Rules the recorded observations satisfy. */
+  fired: RedFlagRule[];
+  /** Rules already part-way matched that an answer could still raise the level above. */
+  unanswered: RedFlagRule[];
+  /** What to ask or measure next, most urgent first. */
+  questions: RedFlagQuestion[];
+  notice: string;
+};
+
 export type Encounter = {
   id: string;
   status: 'in_progress' | 'finished';
@@ -147,6 +174,8 @@ export type Encounter = {
   /** Requested in this visit. */
   lab_orders: LabOrder[];
   allergies: AllergyList;
+  /** Computed from the latest recorded observations; null until any are recorded. */
+  red_flags: RedFlags | null;
 };
 
 export type ClinicalSummary = {

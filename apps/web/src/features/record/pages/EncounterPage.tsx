@@ -22,6 +22,7 @@ import { MedicationList } from '../components/MedicationList';
 import { News2Badge } from '../components/News2Badge';
 import { NotesSection } from '../components/NotesSection';
 import { PrescribeDialog } from '../components/PrescribeDialog';
+import { RedFlagPanel } from '../components/RedFlagPanel';
 import { VitalsDialog } from '../components/VitalsDialog';
 import { vitalsSummary } from '../labels';
 
@@ -98,6 +99,7 @@ export default function EncounterPage() {
         {visit.finished_at && ` · finished ${formatTime(visit.finished_at, timeZone)}`}
       </p>
       <AllergyBanner list={visit.allergies} />
+      <RedFlagPanel flags={visit.red_flags} />
       {visit.chief_complaint && (
         <p>
           <strong>Presenting complaint:</strong> {visit.chief_complaint}

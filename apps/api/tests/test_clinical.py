@@ -396,3 +396,36 @@ def test_clinical_reads_are_audited_with_the_patient(client, visit, staff, audit
     client.get(f"{API}/patients/{visit['patient']['id']}/timeline", headers=staff["doctor"])
     event = next(e for e in reversed(audit_events) if e.action.endswith("/timeline"))
     assert event.details["path_params"]["patient_id"] == visit["patient"]["id"]
+
+
+def test_a_visit_shows_the_red_flags_its_observations_raise(client, visit, nurse, staff):
+    """The rule engine reads the recorded observations; everything symptom-based stays to be asked."""
+    patient_id = visit["patient"]["id"]
+    encounter_id = start(client, staff, visit)
+    before = client.get(f"{API}/encounters/{encounter_id}", headers=staff["doctor"]).json()
+    assert before["red_flags"] is None  # nothing recorded yet
+
+    critical = {**NORMAL_VITALS, "encounter_id": encounter_id, "spo2": 88, "respiratory_rate": 26, "systolic_bp": 86}
+    assert client.post(f"{API}/patients/{patient_id}/vitals", json=critical, headers=nurse).status_code == 201
+
+    flags = client.get(f"{API}/encounters/{encounter_id}", headers=staff["doctor"]).json()["red_flags"]
+    assert flags["level"] == "emergency"
+    fired = {rule["id"] for rule in flags["fired"]}
+    assert {"rf-critical-hypoxia", "rf-shock-hypotension", "rf-news2-high"} <= fired
+    assert all(rule["advice"] and rule["source"] for rule in flags["fired"])
+    assert flags["ruleset_version"] and "teaching" in flags["notice"]
+    # Nothing can raise the level above emergency, so nothing is left to ask.
+    assert flags["questions"] == [] and flags["unanswered"] == []
+
+
+def test_normal_observations_leave_the_symptom_questions_to_ask(client, visit, nurse, staff):
+    patient_id = visit["patient"]["id"]
+    encounter_id = start(client, staff, visit)
+    normal = {**NORMAL_VITALS, "encounter_id": encounter_id}
+    assert client.post(f"{API}/patients/{patient_id}/vitals", json=normal, headers=nurse).status_code == 201
+
+    flags = client.get(f"{API}/encounters/{encounter_id}", headers=staff["doctor"]).json()["red_flags"]
+    assert flags["level"] is None and not flags["fired"]
+    assert 0 < len(flags["questions"]) <= 6
+    assert all(question["text"] and question["level"] for question in flags["questions"])
+    assert flags["questions"][0]["level"] == "emergency"  # the most urgent unanswered rule leads

@@ -6,6 +6,7 @@ from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from app.models.assessment import UrgencyLevel
 from app.models.clinical import (
     AllergyCategory,
     AllergySeverity,
@@ -207,6 +208,41 @@ class EncounterPatient(BaseModel):
     sex_at_birth: str | None
 
 
+class RedFlagRuleRead(BaseModel):
+    id: str
+    title: str
+    level: UrgencyLevel
+    category: str
+    advice: str
+    rationale: str
+    source: str
+
+
+class RedFlagQuestionRead(BaseModel):
+    """Something still to ask or measure, and the most urgent rule waiting on the answer."""
+
+    key: str
+    text: str
+    level: UrgencyLevel
+
+
+class RedFlagsRead(BaseModel):
+    """What the red-flag rules make of the observations recorded in this visit.
+
+    `unanswered` holds only the rules already part-way matched: with little recorded, almost every
+    rule is undecided, and listing them all would say nothing. `questions` is capped for the same
+    reason, most urgent first.
+    """
+
+    ruleset_version: str
+    level: UrgencyLevel | None
+    summary: str
+    fired: list[RedFlagRuleRead]
+    unanswered: list[RedFlagRuleRead]
+    questions: list[RedFlagQuestionRead]
+    notice: str
+
+
 class EncounterRead(BaseModel):
     id: UUID
     status: EncounterStatus
@@ -224,6 +260,8 @@ class EncounterRead(BaseModel):
     medications: list[PrescriptionRead]  # the patient's current prescriptions, from any visit
     lab_orders: list[LabOrderRead]  # requested in this visit
     allergies: AllergyList
+    # Computed from the latest recorded observations; None until any are recorded.
+    red_flags: RedFlagsRead | None
 
 
 class EncounterSummary(BaseModel):

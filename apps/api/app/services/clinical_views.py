@@ -1,7 +1,7 @@
 """Read models for the clinical record: the visit workspace, patient summary and timeline."""
 
 import uuid
-from datetime import datetime
+from datetime import UTC, date, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -32,17 +32,24 @@ from app.schemas.clinical import (
     EncounterRead,
     EncounterSummary,
     NoteRead,
+    RedFlagQuestionRead,
+    RedFlagRuleRead,
+    RedFlagsRead,
     Timeline,
     TimelineEvent,
 )
 from app.schemas.labs import LabOrderRead, LabResultRead, LabWorklistEntry
 from app.schemas.medication import AlertRead, PrescriptionRead
-from app.services import clinical, labs, prescribing
+from app.services import clinical, labs, prescribing, triage
 from app.services.directory import display_name
 from app.services.lab_catalogue import get_catalogue
 from app.services.scheduling import local_date
+from app.services.triage_rules import Rule, get_ruleset
 
 RECENT_ENCOUNTERS = 5
+# With only a set of observations recorded, most rules are undecided. Showing the few questions
+# that would change the answer is useful; showing forty is not.
+RED_FLAG_QUESTIONS = 6
 RISK_LABELS = {"low": "low", "low_medium": "low-medium", "medium": "medium", "high": "high"}
 FLAG_LABELS = {
     ResultFlag.LOW: "low",
@@ -173,6 +180,45 @@ def encounter_detail(db: Session, encounter: Encounter, viewer_id: uuid.UUID) ->
             ),
         ),
         allergies=allergy_list(db, patient),
+        red_flags=red_flags(patient, vitals[-1] if vitals else None, local_date(datetime.now(UTC))),
+    )
+
+
+def _rule_read(rule: Rule) -> RedFlagRuleRead:
+    return RedFlagRuleRead(
+        id=rule.id,
+        title=rule.title,
+        level=rule.level,
+        category=rule.category,
+        advice=rule.advice,
+        rationale=rule.rationale,
+        source=rule.source,
+    )
+
+
+def red_flags(patient: PatientProfile, vitals: VitalSigns | None, today: date) -> RedFlagsRead | None:
+    """What the red-flag rules make of the observations recorded in this visit.
+
+    The symptom history is not structured yet, so the rules see the measurements and the ACVPU
+    level and nothing else. Everything that depends on a symptom therefore stays undecided, which
+    is why the questions are worth showing: they are what the clinician still has to ask.
+    """
+    if vitals is None:
+        return None
+    ruleset = get_ruleset()
+    age = clinical.age_on(patient.date_of_birth, today)
+    assessment = triage.assess(triage.presentation_from_record(vitals, age), ruleset)
+    return RedFlagsRead(
+        ruleset_version=assessment.ruleset_version,
+        level=assessment.level,
+        summary=assessment.summary(),
+        fired=[_rule_read(outcome.rule) for outcome in assessment.fired],
+        unanswered=[_rule_read(outcome.rule) for outcome in assessment.near_misses],
+        questions=[
+            RedFlagQuestionRead(key=question.key, text=question.text, level=question.level)
+            for question in assessment.questions[:RED_FLAG_QUESTIONS]
+        ],
+        notice=ruleset.notice,
     )
 
 
