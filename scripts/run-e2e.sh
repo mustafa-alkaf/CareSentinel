@@ -35,9 +35,13 @@ export DATABASE_URL="sqlite:///$WORK/e2e.db"
 export OIDC_ISSUER="http://e2e.caresentinel.invalid/realms/caresentinel"
 export OIDC_JWKS_URL="http://127.0.0.1:8099/jwks.json"
 export BASELINE_MODEL_PATH="$WORK/baseline-svc.pkl"
+export SYMPTOM_MODEL_PATH="$WORK/symptom-model.pkl"
+# The assistant's triage decision needs a trained classifier, and a fresh clone has none.
+export LLM_BACKEND="${LLM_BACKEND:-stub}"
 (
   cd "$API"
   .venv/bin/python -m scripts.train_baseline >/dev/null
+  .venv/bin/python -m scripts.train_symptom_model --repeats 1 >/dev/null
   .venv/bin/alembic upgrade head >/dev/null
   .venv/bin/python -m scripts.seed_database >/dev/null
   .venv/bin/python -m scripts.import_symptom_catalog >/dev/null

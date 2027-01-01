@@ -9,7 +9,7 @@ import logging
 from dataclasses import dataclass
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.llm.types import CallRecord
 from app.models.governance import LlmCall
@@ -23,35 +23,44 @@ TEXT_LIMIT = 4000
 
 @dataclass(frozen=True, slots=True)
 class DatabaseRecorder:
-    """Appends each call to `llm_calls`, in the caller's transaction.
+    """Appends each call to `llm_calls`, in a transaction of its own.
 
-    Flushed but not committed: the record belongs to whatever the request is doing, so it lands if
-    the request lands. A call made outside a request — by a script — commits its own session.
+    Its own, not the caller's, for two reasons learned the hard way. A record written into the
+    caller's transaction is thrown away whenever that transaction is rolled back — which is every
+    request that only reads, so four of the five assistant features were recording nothing at all.
+    And a record merely flushed leaves a write open for the rest of the request: on SQLite, which
+    has one writer, that blocked the audit event the request itself writes at the end, and the
+    two waited for each other until the busy timeout.
+
+    What a model was asked and answered is an audit record (ADR 0014). It belongs in the log
+    because the call happened, not because the work around it succeeded.
     """
 
-    db: Session
+    sessions: "sessionmaker[Session]"
     request_id: str | None = None
 
     def record(self, record: CallRecord) -> None:
-        self.db.add(
-            LlmCall(
-                task=record.task.value,
-                model=record.model,
-                backend=record.backend,
-                succeeded=record.succeeded,
-                duration_ms=record.duration_ms,
-                attempts=record.attempts,
-                prompt_tokens=record.prompt_tokens,
-                completion_tokens=record.completion_tokens,
-                prompt_redacted=_clipped(record.prompt_redacted),
-                output_redacted=_clipped(record.output_redacted),
-                error_code=record.error_code,
-                error_detail=_clipped(record.error_detail),
-                request_id=self.request_id,
-                metadata_json=dict(record.metadata),
-            )
+        with self.sessions() as session:
+            session.add(self._row(record))
+            session.commit()
+
+    def _row(self, record: CallRecord) -> LlmCall:
+        return LlmCall(
+            task=record.task.value,
+            model=record.model,
+            backend=record.backend,
+            succeeded=record.succeeded,
+            duration_ms=record.duration_ms,
+            attempts=record.attempts,
+            prompt_tokens=record.prompt_tokens,
+            completion_tokens=record.completion_tokens,
+            prompt_redacted=_clipped(record.prompt_redacted),
+            output_redacted=_clipped(record.output_redacted),
+            error_code=record.error_code,
+            error_detail=_clipped(record.error_detail),
+            request_id=self.request_id,
+            metadata_json=dict(record.metadata),
         )
-        self.db.flush()
 
 
 def _clipped(text: str | None) -> str | None:

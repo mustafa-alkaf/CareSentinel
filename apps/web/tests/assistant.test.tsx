@@ -196,6 +196,8 @@ describe('assistant labels', () => {
     expect(provenance({ backend: 'stub', model: 'stub', duration_ms: 1.2 })).toBe(
       'no model installed, 1 ms',
     );
+    // Nothing was asked: the API returns no backend at all when a check refused the text first.
+    expect(provenance({ backend: '', model: '', duration_ms: 0 })).toBe('no model was asked');
   });
 
   it('never shows a reason as a bare enum value', () => {

@@ -135,6 +135,7 @@ jobs:
         run: |
           python -m pip install -e .
           python -m scripts.train_baseline
+          python -m scripts.train_symptom_model --repeats 1
           alembic upgrade head
           python -m scripts.seed_database
           python -m scripts.import_symptom_catalog

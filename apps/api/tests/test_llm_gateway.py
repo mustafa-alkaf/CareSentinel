@@ -332,8 +332,8 @@ def test_a_recorder_that_breaks_does_not_cost_the_clinician_their_answer(caplog)
     assert "llm_call_not_recorded" in caplog.text
 
 
-def test_call_records_reach_the_database_and_read_back_as_figures(db_session):
-    recorder = DatabaseRecorder(db_session, request_id="req-1")
+def test_call_records_reach_the_database_and_read_back_as_figures(session_factory, db_session):
+    recorder = DatabaseRecorder(session_factory, request_id="req-1")
     payload = json.dumps({"symptoms": ["fever"], "confidence": 0.8, "urgency": "urgent"})
     gateway = ask(ScriptedBackend([payload]), recorder=recorder)
     gateway.ask(Task.SYMPTOM_EXTRACTION, [Message("user", "fever")], Extraction)
@@ -350,8 +350,8 @@ def test_call_records_reach_the_database_and_read_back_as_figures(db_session):
     assert stats.stubbed == 0
 
 
-def test_a_long_prompt_is_clipped_in_the_log_and_says_how_much_was_dropped(db_session):
-    recorder = DatabaseRecorder(db_session)
+def test_a_long_prompt_is_clipped_in_the_log_and_says_how_much_was_dropped(session_factory, db_session):
+    recorder = DatabaseRecorder(session_factory)
     long_prompt = "fever " * (TEXT_LIMIT // 2)
     payload = json.dumps({"symptoms": [], "confidence": 0.0, "urgency": "routine"})
     ask(ScriptedBackend([payload]), recorder=recorder).ask(
@@ -364,8 +364,8 @@ def test_a_long_prompt_is_clipped_in_the_log_and_says_how_much_was_dropped(db_se
     assert "more characters]" in stored.prompt_redacted
 
 
-def test_stub_answers_are_counted_separately_so_they_cannot_pass_as_results(db_session):
-    recorder = DatabaseRecorder(db_session)
+def test_stub_answers_are_counted_separately_so_they_cannot_pass_as_results(session_factory, db_session):
+    recorder = DatabaseRecorder(session_factory)
     ask(StubBackend(), recorder=recorder).ask(_unwritten_task(), [Message("user", "fever")], Extraction)
     [stats] = task_stats(db_session)
     assert stats.stubbed == 1 and stats.models == ("stub",)
@@ -618,8 +618,8 @@ def test_status_needs_a_signed_in_user(client):
     assert client.get("/api/v1/assistant/status").status_code == 401
 
 
-def test_only_clinic_administrators_see_how_the_assistant_has_been_behaving(client, make_token, db_session):
-    recorder = DatabaseRecorder(db_session)
+def test_only_clinic_administrators_see_how_the_assistant_has_been_behaving(client, make_token, session_factory):
+    recorder = DatabaseRecorder(session_factory)
     task = _unwritten_task()
     ask(StubBackend(), recorder=recorder).ask(task, [Message("user", "fever")], Extraction)
 

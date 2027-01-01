@@ -674,6 +674,38 @@ def test_the_decision_is_recorded_and_the_words_are_not(client, patient, ranked,
     assert body["explanation"]["text"] not in (stored.summary, *[str(rule) for rule in stored.matched_rules])
 
 
+def test_the_decision_survives_the_request_that_made_it(client, patient, ranked, db_session):
+    """Flushed is not stored.
+
+    The reply names an assessment id, so that row has to be there once the request's session has
+    gone. Rolling back here is exactly what closing an uncommitted session does, which is why a
+    test that only reads back inside the same transaction cannot tell the difference.
+    """
+    from app.models.assessment import TriageResult
+
+    body = _decide(client, patient, replies=[{"key": "symptom:chest_pain", "answer": "yes"}]).json()
+
+    db_session.rollback()
+
+    stored = db_session.query(TriageResult).one()
+    assert str(stored.assessment_id) == body["assessment_id"]
+
+
+def test_a_model_call_made_while_only_reading_is_still_logged(client, patient, db_session):
+    """The interview writes nothing of its own, and the log of what a model did is not its own.
+
+    A call record flushed into the request's transaction goes when that transaction goes, which
+    silently emptied the log for every assistant feature that only reads.
+    """
+    from app.llm.recording import call_count
+
+    client.post("/api/v1/assistant/interview", json={"complaint": ANGINA}, headers=patient)
+
+    db_session.rollback()
+
+    assert call_count(db_session) >= 1
+
+
 def test_a_triage_without_the_disclaimer_is_refused(client, patient, ranked):
     response = client.post(
         "/api/v1/assistant/interview/decide",

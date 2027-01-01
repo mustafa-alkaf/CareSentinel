@@ -9,7 +9,7 @@ from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 from app.core.security import (
@@ -85,10 +85,14 @@ def get_gateway(request: Request, db: Annotated[Session, Depends(get_db)]) -> Ga
 
     The backend is chosen once per process (see `app.llm.gateway.get_gateway`); what is built per
     request is the recorder, so that every call made while serving a request is traceable back to
-    it and lands in the same transaction.
+    it. The recorder gets a session factory bound to the same database as this request — the same
+    database, a transaction of its own. The log of what a model did has to survive a request that
+    only reads, and a write held open for the rest of the request deadlocks SQLite against the
+    audit event written at the end of it (see `app.llm.recording.DatabaseRecorder`).
     """
     request_id = getattr(request.state, "request_id", None)
-    return replace(process_gateway(), recorder=DatabaseRecorder(db, request_id=request_id))
+    sessions = sessionmaker(bind=db.get_bind(), class_=Session, expire_on_commit=False)
+    return replace(process_gateway(), recorder=DatabaseRecorder(sessions, request_id=request_id))
 
 
 @lru_cache

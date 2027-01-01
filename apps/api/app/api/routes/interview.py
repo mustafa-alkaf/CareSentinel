@@ -193,6 +193,10 @@ def decide(
         source=payload.source,
         disclaimer_acknowledged=payload.disclaimer_acknowledged,
     )
+    # Committed here, and nowhere deeper: `record_triage` flushes so that it can return the row it
+    # built, and a flush alone is thrown away when the request's session is closed — which would
+    # leave this reply naming an assessment id that is in no table.
+    db.commit()
     return _triage_read(triaged, extraction, assessment_id=assessment.id, ruleset=ruleset)
 
 

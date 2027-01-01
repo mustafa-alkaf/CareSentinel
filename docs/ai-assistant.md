@@ -101,6 +101,20 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 
 `LLM_LOG_TEXT=false` keeps the timings and drops the text entirely.
 
+The record is written in **a transaction of its own**, not the caller's. That is deliberate and was
+learned from a bug: a record flushed into the request's transaction is discarded whenever that
+transaction is rolled back, which is every request that only reads — so the pre-visit summary, the
+copilot, the scribe and the interview were logging nothing at all, and only the triage decision
+(which commits for its own reasons) appeared in the log. A call that happened is a fact about the
+model, not about whether the work around it succeeded.
+
+It also kept SQLite from deadlocking against itself. A flushed write holds SQLite's single writer
+for the rest of the request, and the request ends by writing an audit event from another
+connection: the two waited for each other until the busy timeout, and the reply never arrived. The
+development and end-to-end databases are SQLite files, so that was a real hang, not a theoretical
+one ([`app/db/session.py`](../apps/api/app/db/session.py) turns on write-ahead logging for the
+same reason).
+
 ## Configuration
 
 | Setting | Default | Meaning |

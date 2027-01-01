@@ -42,7 +42,7 @@ def upgrade() -> None:
         sa.Column("embedding_backend", sa.String(length=40), nullable=False),
         sa.Column("dimensions", sa.Integer(), nullable=False),
         sa.Column("embedding", EmbeddingVector(), nullable=False),
-        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.text("now()"), nullable=False),
+        sa.Column("created_at", sa.DateTime(timezone=True), server_default=sa.func.now(), nullable=False),
         sa.Column("id", sa.UUID(), nullable=False),
         sa.PrimaryKeyConstraint("id", name=op.f("pk_knowledge_chunks")),
         sa.UniqueConstraint(

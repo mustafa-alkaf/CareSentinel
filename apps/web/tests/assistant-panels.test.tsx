@@ -108,7 +108,9 @@ const drafted: DraftNote = {
   objective: 'Chest clear.',
   assessment: 'Probably viral.',
   plan: 'Fluids, review if worse.',
-  codes: [{ code: 'J069', description: 'Acute upper respiratory infection', billable: true, rank: 1 }],
+  codes: [
+    { code: 'J069', description: 'Acute upper respiratory infection', billable: true, rank: 1 },
+  ],
   rejected_codes: ['J06'],
   written_by_model: true,
   withheld: null,
@@ -195,10 +197,7 @@ describe('ScribeDialog', () => {
   it('hands the four sections over without saving anything', async () => {
     vi.mocked(draftNote).mockResolvedValue(drafted);
     const onUse = vi.fn();
-    render(
-      <ScribeDialog encounterId="e1" visible onHide={() => {}} onUse={onUse} />,
-      { wrapper },
-    );
+    render(<ScribeDialog encounterId="e1" visible onHide={() => {}} onUse={onUse} />, { wrapper });
 
     await userEvent.type(
       screen.getByLabelText(/Your notes, in your own shorthand/),

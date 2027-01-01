@@ -53,12 +53,19 @@ export function reasonText(labels: Record<string, string>, reason: string): stri
   return labels[reason] ?? reason.replaceAll('_', ' ');
 }
 
-/** "llama3.1:8b via ollama, 812 ms" — who wrote this and how long it took. */
+/**
+ * "llama3.1:8b via ollama, 812 ms" — who wrote this and how long it took.
+ *
+ * Two cases are not a model and must not read like one: `stub` means none is installed, and an
+ * empty backend means none was asked, which is what the API returns when a check refused the
+ * text before any model saw it.
+ */
 export function provenance(source: {
   backend: string;
   model: string;
   duration_ms: number;
 }): string {
+  if (!source.backend) return 'no model was asked';
   const who =
     source.backend === 'stub' ? 'no model installed' : `${source.model} via ${source.backend}`;
   return `${who}, ${Math.round(source.duration_ms)} ms`;

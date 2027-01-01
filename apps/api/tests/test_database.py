@@ -1,5 +1,7 @@
 """Session lifecycle and schema metadata tests."""
 
+import os
+
 from app.db import session as session_module
 from app.db.base import Base
 
@@ -125,3 +127,48 @@ def test_migrated_schema_accepts_the_demo_data(tmp_path):
         session.commit()
     engine.dispose()
     assert counts["visits"] == 6
+
+
+def test_migrations_build_a_schema_the_application_can_write_to(tmp_path):
+    """Run the migrations on SQLite and insert the rows the assistant writes on every call.
+
+    The tests above build their schema from the models, which is not the schema a deployment
+    runs: Alembic writes the DDL, and a server default spelled as raw SQL compiles on PostgreSQL
+    and fails on SQLite. That is how `llm_calls.created_at DEFAULT now()` reached the end-to-end
+    environment, where it turned every assistant call into a 500. Writing one row through the
+    migrated schema is the check that was missing.
+    """
+    import subprocess
+    import sys
+    from pathlib import Path
+
+    import sqlalchemy as sa
+
+    database = tmp_path / "migrated.db"
+    root = Path(__file__).resolve().parents[1]
+    environment = {
+        **os.environ,
+        "DATABASE_URL": f"sqlite:///{database}",
+        "SECRET_KEY": "a-test-secret-key-that-is-long-enough",
+    }
+    completed = subprocess.run(
+        [sys.executable, "-m", "alembic", "upgrade", "head"],
+        cwd=root,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert completed.returncode == 0, completed.stderr
+
+    engine = sa.create_engine(f"sqlite:///{database}")
+    with engine.begin() as connection:
+        connection.execute(
+            sa.text(
+                "INSERT INTO llm_calls (id, task, model, backend, succeeded, duration_ms, attempts, metadata_json) "
+                "VALUES ('row', 'triage_explanation', 'stub', 'stub', 1, 1.5, 1, '{}')"
+            )
+        )
+        written = connection.execute(sa.text("SELECT created_at FROM llm_calls")).scalar_one()
+    engine.dispose()
+    assert written is not None

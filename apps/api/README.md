@@ -75,7 +75,7 @@ All settings are environment variables (see `.env.example` and `app/core/config.
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection (SQLite is accepted for tests only) |
+| `DATABASE_URL` | PostgreSQL connection (SQLite is accepted for tests and the browser tests; it is given write-ahead logging and a busy timeout, because one writer at a time is not enough for a threaded API) |
 | `OIDC_ISSUER`, `OIDC_AUDIENCE` | Expected token issuer and audience |
 | `OIDC_JWKS_URL` | Internal URL for signing keys, when the issuer host is not reachable from the API (Docker) |
 | `CORS_ORIGINS` | Comma-separated browser origins |
