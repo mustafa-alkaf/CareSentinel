@@ -1,9 +1,10 @@
-import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { Button } from 'primereact/button';
 import { Sidebar } from 'primereact/sidebar';
 import { Tag } from 'primereact/tag';
 import { visibleNavigation } from '../../app/navigation';
+import { documentTitle, screenName } from '../../app/title';
 import { ROLE_LABELS } from '../../auth/roles';
 import { useSession } from '../../auth/useSession';
 
@@ -66,8 +67,25 @@ function UserMenu() {
   );
 }
 
+/**
+ * Name the screen, for the tab and for a screen reader.
+ *
+ * Changing the view without changing the document is what makes a single-page application fast
+ * and what makes it silent: nothing is announced, so a user who navigates by listening is given
+ * no sign that anything happened. Setting the title is what a browser announces on a real
+ * navigation, and the live region below says it again for the readers that do not.
+ */
+function useScreenAnnouncement(): string {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    document.title = documentTitle(pathname);
+  }, [pathname]);
+  return screenName(pathname) ?? '';
+}
+
 export function AppShell() {
   const [open, setOpen] = useState(false);
+  const announced = useScreenAnnouncement();
   return (
     <div className="app-shell">
       <a className="skip-link" href="#main-content">
@@ -98,6 +116,9 @@ export function AppShell() {
         <main id="main-content">
           <Outlet />
         </main>
+        <p aria-live="polite" className="sr-only">
+          {announced}
+        </p>
       </div>
     </div>
   );

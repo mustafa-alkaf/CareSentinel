@@ -83,6 +83,8 @@ export default function AssessmentPage() {
               onChange={(e) => field.onChange(e.value ?? [])}
               separator=","
               placeholder="Type a symptom and press Enter"
+              // The <label> above names the wrapper, which is not the field the user types in.
+              pt={{ input: { 'aria-label': 'Symptoms' } }}
             />
           )}
         />

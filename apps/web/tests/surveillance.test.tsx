@@ -181,7 +181,7 @@ describe('the series chart', () => {
     );
 
     expect(
-      screen.getByRole('img', { name: /2 weeks, 1 counts withheld, 0 with an alarm/ }),
+      screen.getByRole('group', { name: /2 weeks, 1 counts withheld, 0 with an alarm/ }),
     ).toBeInTheDocument();
   });
 });

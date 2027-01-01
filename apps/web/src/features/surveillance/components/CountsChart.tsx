@@ -74,11 +74,18 @@ export function CountsChart({
 
   return (
     <div className="viz">
+      {/*
+        A group rather than an image, because each column can be focused for its own value.
+        Children of `role="img"` are presentational, so a focusable column inside one is invalid
+        markup that a screen reader may simply not reach — the accessibility audit reports it as
+        `nested-interactive`. A labelled group is announced on entry the same way, and what it
+        contains stays navigable.
+      */}
       <svg
         viewBox={`0 0 ${width} ${HEIGHT}`}
         className="viz-plot"
-        role="img"
-        aria-label={`${syndrome}: ${points.length} ${interval === 'week' ? 'weeks' : 'days'}, ${withheld} counts withheld, ${alarms} with an alarm. The table below has every number.`}
+        role="group"
+        aria-label={`${syndrome}: ${points.length} ${interval === 'week' ? 'weeks' : 'days'}, ${withheld} counts withheld, ${alarms} with an alarm. Each column can be focused for its value, and the table below has every number.`}
       >
         <defs>
           <pattern

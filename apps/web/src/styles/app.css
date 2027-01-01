@@ -1,5 +1,11 @@
 :root {
-  --primary: #087f8c;
+  /* PrimeReact's secondary text is #6b7280, which is 4.49:1 on the ground below — a WCAG AA
+     failure by one hundredth. The theme uses it as a literal, so it is overridden here for
+     the components that read it from the variable. */
+  --text-color-secondary: #5b6472;
+  /* teal-800. #087f8c, one step lighter, is 4.15:1 on the active navigation tint below:
+     a WCAG AA failure for the one link that says where the user is. */
+  --primary: #046670;
   --surface: #fff;
   --ground: #f4f7f8;
   --text: #18333a;
@@ -9,7 +15,7 @@
   --info: #126a8a;
   --radius: 0.75rem;
   --shadow: 0 2px 10px rgba(21, 46, 54, 0.09);
-  --focus: 0 0 0 3px rgba(8, 127, 140, 0.3);
+  --focus: 0 0 0 3px rgba(4, 102, 112, 0.4);
   --content: 1440px;
   --header: 64px;
   --sidebar: 270px;
@@ -156,6 +162,13 @@ label {
 .skip-link:focus {
   left: 0.5rem;
 }
+.skip-link:focus-visible {
+  /* The global focus ring is a box shadow, which this element — pulled off-screen until it is
+     focused — does not render where it can be seen. The first thing a keyboard user reaches has
+     to be the most obviously focused thing on the page, so it gets a real outline. */
+  outline: 3px solid var(--primary);
+  outline-offset: 2px;
+}
 .muted {
   color: #536b72;
 }
@@ -255,7 +268,15 @@ label {
   margin: 0 0 0.6rem;
 }
 .row-muted {
-  opacity: 0.6;
+  /* Not `opacity`, which dims the text along with the row: 0.6 took the muted text in these rows
+     to 2.5:1 and the tag inside one to 2.48:1. A cancelled row is said in words anyway (its
+     status column), so it only has to *look* secondary, not be unreadable. */
+  color: #566a70;
+  background: #fbfcfc;
+}
+.row-muted .p-tag {
+  /* The tag keeps its own severity colour, which the theme substitution has already darkened. */
+  opacity: 1;
 }
 .small {
   font-size: 0.85rem;

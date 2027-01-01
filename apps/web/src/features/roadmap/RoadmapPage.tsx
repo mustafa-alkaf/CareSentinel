@@ -59,7 +59,7 @@ const PHASES: Phase[] = [
     name: '5 · Hardening and evaluation',
     status: 'in progress',
     items: ['Load and security testing', 'Usability study', 'Accessibility audit'],
-    note: 'Who may call what is now read off the API itself rather than kept in a table beside it, so a route cannot be added without either a guard or a written reason for having none.',
+    note: 'Who may call what is now read off the API itself rather than kept in a table beside it, so a route cannot be added without either a guard or a written reason for having none. Every screen is audited for accessibility in a browser; the first run failed on all of them, mostly on colours the component library ships.',
   },
 ];
 

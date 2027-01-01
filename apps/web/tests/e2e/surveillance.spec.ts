@@ -17,7 +17,7 @@ test('an analyst reads the series, its withheld counts and the alarms', async ({
   await expect(page.getByText(/Nothing here identifies anybody/)).toBeVisible();
 
   // The chart describes itself for a screen reader, including how much it is not saying.
-  const chart = page.getByRole('img', { name: /counts withheld/ });
+  const chart = page.getByRole('group', { name: /counts withheld/ });
   await expect(chart).toBeVisible();
 
   // Every number is reachable without the chart.
@@ -59,5 +59,5 @@ test('a doctor is not offered surveillance at all', async ({ page }) => {
 
   await page.goto('/surveillance');
   await expect(page.getByText('Access denied')).toBeVisible();
-  await expect(page.getByRole('img', { name: /counts withheld/ })).toHaveCount(0);
+  await expect(page.getByRole('group', { name: /counts withheld/ })).toHaveCount(0);
 });
