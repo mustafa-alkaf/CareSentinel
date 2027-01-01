@@ -29,6 +29,7 @@ from app.services.interview import (
     next_turn,
     vocabulary,
 )
+from app.services.symptom_vocabulary import get_vocabulary
 from app.services.triage import Question, assess
 from app.services.triage_rules import get_ruleset
 from tests.conftest import bearer
@@ -81,6 +82,13 @@ def gateway(backend):
 @pytest.fixture(scope="module")
 def rules():
     return get_ruleset()
+
+
+@pytest.fixture(scope="module")
+def terms():
+    """Both symptom vocabularies at once: what the rules can reason about, and what the classifier
+    can read. A complaint is written without regard for which of the two it lands in."""
+    return get_vocabulary()
 
 
 def _run(transcript, *, answers, gateway=None, audience=Audience.PATIENT, rules=None, limit=MAX_QUESTIONS):
@@ -384,71 +392,76 @@ def test_the_limit_is_what_stops_it_not_the_rules(gateway, rules):
 # --- Reading the opening complaint ---------------------------------------------------------------
 
 
-def test_a_name_outside_the_vocabulary_is_dropped_and_reported(gateway, backend, rules):
+def test_a_name_outside_the_vocabulary_is_dropped_and_reported(gateway, backend, rules, terms):
     """A model inventing "crushing_chest_pressure" must not invent a rule input."""
     backend.payload = {"present": ["chest_pain", "crushing_chest_pressure"], "denied": []}
 
-    extraction = extract_complaint(gateway, ANGINA, ruleset=rules)
+    extraction = extract_complaint(gateway, ANGINA, vocabulary=terms)
 
     assert extraction.present == ("chest_pain",)
     assert extraction.unrecognised == ("crushing_chest_pressure",)
 
 
-def test_a_name_in_both_lists_is_dropped_from_both(gateway, backend, rules):
+def test_a_name_in_both_lists_is_dropped_from_both(gateway, backend, rules, terms):
     """A contradiction is not information. The question for it is then asked, which is right."""
     backend.payload = {"present": ["chest_pain"], "denied": ["chest_pain"]}
 
-    extraction = extract_complaint(gateway, ANGINA, ruleset=rules)
+    extraction = extract_complaint(gateway, ANGINA, vocabulary=terms)
 
     assert extraction.present == ()
     assert extraction.denied == ()
     assert extraction.contradictory == ("chest_pain",)
 
 
-def test_names_are_tidied_before_they_are_checked(gateway, backend, rules):
+def test_names_are_tidied_before_they_are_checked(gateway, backend, rules, terms):
     backend.payload = {"present": ["Chest Pain", "chest-pain"], "denied": []}
 
-    assert extract_complaint(gateway, ANGINA, ruleset=rules).present == ("chest_pain",)
+    assert extract_complaint(gateway, ANGINA, vocabulary=terms).present == ("chest_pain",)
 
 
-def test_a_complaint_that_cannot_be_read_starts_an_interview_anyway(gateway, backend, rules):
+def test_a_complaint_that_cannot_be_read_starts_an_interview_anyway(gateway, backend, rules, terms):
     """Worse, and still working. The interview begins from its first question instead."""
     backend.error = LlmUnavailable("nothing is listening")
 
-    extraction = extract_complaint(gateway, ANGINA, ruleset=rules)
+    extraction = extract_complaint(gateway, ANGINA, vocabulary=terms)
 
     assert extraction == Extraction()
     assert next_turn(Transcript(complaint=ANGINA, extraction=extraction), ruleset=rules).question is not None
 
 
-def test_an_empty_complaint_never_reaches_a_model(gateway, backend, rules):
-    assert extract_complaint(gateway, "   ", ruleset=rules) == Extraction()
+def test_an_empty_complaint_never_reaches_a_model(gateway, backend, rules, terms):
+    assert extract_complaint(gateway, "   ", vocabulary=terms) == Extraction()
     assert backend.calls == []
 
 
-def test_a_pasted_document_cannot_become_the_prompt(gateway, backend, rules):
+def test_a_pasted_document_cannot_become_the_prompt(gateway, backend, rules, terms):
     backend.payload = {"present": [], "denied": []}
 
-    extract_complaint(gateway, "chest pain " * 5000, ruleset=rules)
+    extract_complaint(gateway, "chest pain " * 5000, vocabulary=terms)
 
     said = backend.asked(Task.SYMPTOM_EXTRACTION)[0].messages[-1].content
     assert len(said.split("WHAT THE PERSON SAID: ")[1]) <= 2000
 
 
-def test_the_vocabulary_is_given_to_the_model(gateway, backend, rules):
+def test_the_vocabulary_is_given_to_the_model(gateway, backend, rules, terms):
     """It cannot stay inside the list if it is never shown the list."""
     backend.payload = {"present": [], "denied": []}
 
-    extract_complaint(gateway, ANGINA, ruleset=rules)
+    extract_complaint(gateway, ANGINA, vocabulary=terms)
 
     prompt = backend.asked(Task.SYMPTOM_EXTRACTION)[0].messages[-1].content
     assert "TERM chest_pain — " in prompt
-    assert set(vocabulary(rules)) == set(rules.symptoms)
+    # Both halves are shown: a red-flag symptom the classifier has no column for, and a dataset
+    # column no rule asks about. Reading a complaint into one of them throws the other away.
+    assert "TERM non_blanching_rash — " in prompt
+    assert "TERM itching — " in prompt
+    assert set(vocabulary()) == set(terms.terms)
+    assert set(rules.symptoms) < set(terms.terms)
 
 
-def test_an_extraction_handed_back_is_checked_again(rules):
+def test_an_extraction_handed_back_is_checked_again(terms):
     """The vocabulary is a boundary, and what crosses it is checked whoever sent it."""
-    given = given_extraction(["chest_pain", "made_up"], ["nausea"], ruleset=rules)
+    given = given_extraction(["chest_pain", "made_up"], ["nausea"], vocabulary=terms)
 
     assert given.present == ("chest_pain",)
     assert given.denied == ("nausea",)
@@ -456,16 +469,16 @@ def test_an_extraction_handed_back_is_checked_again(rules):
     assert given.backend == ""  # nobody can claim a model read it
 
 
-def test_the_offline_reader_names_only_what_was_actually_said(rules):
+def test_the_offline_reader_names_only_what_was_actually_said(terms):
     """No model installed. A word-matcher must be strict or it seeds the interview with guesses."""
     offline = build_gateway()
 
-    assert extract_complaint(offline, ANGINA, ruleset=rules).present == ("chest_pain",)
-    assert extract_complaint(offline, "I feel awful and I cannot cope", ruleset=rules).present == ()
+    assert extract_complaint(offline, ANGINA, vocabulary=terms).present == ("chest_pain",)
+    assert extract_complaint(offline, "I feel awful and I cannot cope", vocabulary=terms).present == ()
 
 
-def test_an_offline_reading_is_not_reported_as_a_real_one(rules):
-    assert not extract_complaint(build_gateway(), ANGINA, ruleset=rules).is_real
+def test_an_offline_reading_is_not_reported_as_a_real_one(terms):
+    assert not extract_complaint(build_gateway(), ANGINA, vocabulary=terms).is_real
 
 
 # --- Over the API ---------------------------------------------------------------------------------

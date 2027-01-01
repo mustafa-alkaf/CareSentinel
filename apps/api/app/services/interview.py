@@ -47,7 +47,9 @@ from pydantic import BaseModel, Field
 from app.llm.gateway import Gateway
 from app.llm.stub import STUB_NOTICE, responder
 from app.llm.types import Generation, LlmError, Message, Task
+from app.ml.artifacts import symptom_columns
 from app.models.assessment import UrgencyLevel
+from app.services.symptom_vocabulary import Vocabulary, get_vocabulary, vocabulary_of
 from app.services.triage import Question, RedFlagAssessment, assess
 from app.services.triage_rules import Presentation, Ruleset, get_ruleset
 
@@ -369,15 +371,23 @@ pain has not denied chest pain.
 
 
 def extract_complaint(
-    gateway: Gateway, complaint: str, *, ruleset: Ruleset | None = None, age_years: int | None = None
+    gateway: Gateway,
+    complaint: str,
+    *,
+    vocabulary: Vocabulary | None = None,
+    age_years: int | None = None,
 ) -> Extraction:
-    """Read a free-text complaint into the rule set's vocabulary, dropping anything invented.
+    """Read a free-text complaint into the symptom vocabulary, dropping anything invented.
+
+    The vocabulary is both halves at once — what the rules can reason about and what the
+    classifier can read — because a complaint is written without regard for which of the two it
+    lands in, and reading it into one of them throws the other away.
 
     Never raises: a complaint that cannot be read becomes an empty extraction, and the interview
     then starts from its first question instead of from what the person already told it. Worse,
     and still working, is the right failure here.
     """
-    rules = ruleset or get_ruleset()
+    terms = vocabulary or get_vocabulary()
     text = complaint.strip()[:MAX_COMPLAINT_CHARACTERS]
     if not text:
         return Extraction()
@@ -387,7 +397,7 @@ def extract_complaint(
             Task.SYMPTOM_EXTRACTION,
             (
                 Message("system", EXTRACTION_SYSTEM),
-                Message("user", _extraction_prompt(text, rules, age_years)),
+                Message("user", _extraction_prompt(text, terms, age_years)),
             ),
             ComplaintSymptoms,
         )
@@ -400,14 +410,19 @@ def extract_complaint(
     return given_extraction(
         reply.value.present,
         reply.value.denied,
-        ruleset=rules,
+        vocabulary=terms,
         backend=reply.completion.backend,
         model=reply.completion.model,
     )
 
 
 def given_extraction(
-    present: Sequence[str], denied: Sequence[str], *, ruleset: Ruleset | None = None, backend: str = "", model: str = ""
+    present: Sequence[str],
+    denied: Sequence[str],
+    *,
+    vocabulary: Vocabulary | None = None,
+    backend: str = "",
+    model: str = "",
 ) -> Extraction:
     """Check symptom names that did not come from a model here and now.
 
@@ -417,10 +432,9 @@ def given_extraction(
     `backend` and `model` are recorded only when the caller can vouch for them, which a client
     cannot — the API leaves them empty, and a replayed transcript in a test may set them.
     """
-    rules = ruleset or get_ruleset()
-    vocabulary = set(rules.symptoms)
-    known, unrecognised = _known(present, vocabulary)
-    ruled_out, more = _known(denied, vocabulary)
+    terms = vocabulary or get_vocabulary()
+    known, unrecognised = terms.known(present)
+    ruled_out, more = terms.known(denied)
     contradictory = known & ruled_out
     return Extraction(
         present=tuple(sorted(known - contradictory)),
@@ -432,18 +446,9 @@ def given_extraction(
     )
 
 
-def _known(names: Sequence[str], vocabulary: set[str]) -> tuple[set[str], set[str]]:
-    known: set[str] = set()
-    unknown: set[str] = set()
-    for name in names:
-        cleaned = name.strip().lower().replace(" ", "_").replace("-", "_")
-        (known if cleaned in vocabulary else unknown).add(cleaned or name.strip())
-    return known, unknown - {""}
-
-
-def _extraction_prompt(complaint: str, ruleset: Ruleset, age_years: int | None) -> str:
+def _extraction_prompt(complaint: str, vocabulary: Vocabulary, age_years: int | None) -> str:
     """The vocabulary, then what the person said. The marker format is the offline reader's too."""
-    lines = [f"TERM {name} — {spec.label}" for name, spec in sorted(ruleset.symptoms.items())]
+    lines = [f"TERM {name} — {term.label}" for name, term in vocabulary.terms.items()]
     age = f"\nAGE: {age_years}" if age_years is not None else ""
     return "VOCABULARY\n" + "\n".join(lines) + f"\nEND VOCABULARY{age}\n\nWHAT THE PERSON SAID: {complaint}"
 
@@ -554,5 +559,5 @@ def offline_notice() -> str:
 
 def vocabulary(ruleset: Ruleset | None = None) -> Mapping[str, str]:
     """The symptom names the interview can record, with their labels. For the API and the tests."""
-    rules = ruleset or get_ruleset()
-    return {name: spec.label for name, spec in sorted(rules.symptoms.items())}
+    terms = get_vocabulary() if ruleset is None else vocabulary_of(ruleset, symptom_columns())
+    return terms.labels()

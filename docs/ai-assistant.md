@@ -125,6 +125,7 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/llm/recording.py`](../apps/api/app/llm/recording.py) | The `llm_calls` log and the figures read back from it. |
 | [`app/services/interview.py`](../apps/api/app/services/interview.py) | The adaptive symptom interview: reading a complaint, and what to ask next. |
 | [`app/services/triage_explanation.py`](../apps/api/app/services/triage_explanation.py) | Putting a decided triage level into plain words, and the gates on doing so. |
+| [`app/services/symptom_vocabulary.py`](../apps/api/app/services/symptom_vocabulary.py) | The rules' symptoms and the classifier's columns, merged without being flattened. |
 | [`app/services/triage_session.py`](../apps/api/app/services/triage_session.py) | One triage end to end: transcript, rules, classifier, explanation, record. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
@@ -216,6 +217,22 @@ ask" is true of every emergency and says nothing whatever about the history.
 
 With no model installed the complaint is matched word by word rather than read — strictly, so that
 "I feel awful" names nothing — and the reply says so. The questions are unaffected.
+
+### Two vocabularies, read at once
+
+The complaint is read into **both** symptom vocabularies: the forty-odd names the red-flag rules
+can reason about, and the 132 columns the classifier was trained on. The difference between them is
+kept rather than flattened — a name the rules know can be *asked about*, because there is a
+reviewed question for it, while a name only the dataset knows is *recorded and never asked*, since
+no rule is waiting on it.
+
+Reading into one half only is what a first version did, and it failed plainly: somebody describing
+"itching and a skin rash with nodal skin eruptions" had nothing extracted at all, because none of
+those words are red-flag vocabulary, and the classifier was then handed an empty feature vector for
+a complaint made almost entirely of *its* vocabulary. It does not abstain when given one — it
+names whichever class wins on zeros and calls it certain — so that now counts as an abstention and
+the classifier is not called at all. See
+[`app/services/symptom_vocabulary.py`](../apps/api/app/services/symptom_vocabulary.py).
 
 ## From an interview to a decision
 

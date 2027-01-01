@@ -125,7 +125,10 @@ the chart cannot rewrite a past triage.
 ## Vocabulary shared with the baseline dataset
 
 Where a symptom also appears in the public symptom-disease dataset, `dataset_column` names the
-column. A test asserts every such column really exists in `Training.csv`, so the rules and the
+column. It is the only tie between the two vocabularies, and the symptom interview reads a
+complaint into both of them at once: a name declared here can be *asked about*, because the
+question above it was reviewed, while a dataset column no rule mentions is *recorded and never
+asked*, since no rule is waiting on the answer. A test asserts every such column really exists in `Training.csv`, so the rules and the
 baseline model cannot drift into two different vocabularies. Symptoms with no
 `dataset_column` are red-flag questions the dataset never asks, such as a non-blanching rash.
 

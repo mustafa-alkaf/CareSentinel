@@ -25,3 +25,16 @@ def load_model() -> Any:
 def disease_labels() -> list[str]:
     with (get_settings().SYMPTOM_DATA_DIR / "Training.csv").open(encoding="utf-8-sig") as handle:
         return sorted({row["prognosis"] for row in csv.DictReader(handle)})
+
+
+@lru_cache
+def symptom_columns() -> tuple[str, ...]:
+    """The dataset's symptom column names, read from the header alone.
+
+    The whole training file is a few hundred kilobytes and `load_dataset` validates every cell of
+    it; anything that only needs to know *which* symptoms exist — the symptom interview reading a
+    complaint, for one — should not pay for that.
+    """
+    with (get_settings().SYMPTOM_DATA_DIR / "Training.csv").open(encoding="utf-8-sig") as handle:
+        header = next(csv.reader(handle), [])
+    return tuple(column.strip() for column in header if column.strip() and column.strip() != "prognosis")

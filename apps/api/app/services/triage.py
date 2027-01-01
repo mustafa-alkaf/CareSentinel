@@ -236,31 +236,3 @@ def presentation_from_record(
         facts=dict(facts or {}),
         history_is_complete=False,
     )
-
-
-@dataclass(frozen=True, slots=True)
-class ModelSymptoms:
-    """What the classifier can be told, and what had to be left out.
-
-    The rules and the classifier speak different vocabularies on purpose: the rules were written
-    for this clinic, the classifier was trained on a public dataset, and `dataset_column` in the
-    rule file is the only place the two are tied together. A symptom with no column is dropped
-    here rather than guessed at — and reported, because a red flag the classifier never heard
-    about is exactly the kind of gap that should be visible rather than silently absorbed.
-    """
-
-    columns: tuple[str, ...] = ()
-    #: Symptoms the rules know and the dataset has no column for.
-    unmapped: tuple[str, ...] = ()
-
-
-def model_symptoms(symptoms: Iterable[str], ruleset: Ruleset | None = None) -> ModelSymptoms:
-    """Translate rule-set symptom names into the classifier's column names."""
-    rules = ruleset or get_ruleset()
-    columns: list[str] = []
-    unmapped: list[str] = []
-    for name in sorted(set(symptoms)):
-        spec = rules.symptoms.get(name)
-        column = spec.dataset_column if spec is not None else None
-        (columns if column else unmapped).append(column or name)
-    return ModelSymptoms(columns=tuple(dict.fromkeys(columns)), unmapped=tuple(unmapped))

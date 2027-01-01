@@ -76,7 +76,7 @@ def turn(
         raise HTTPException(status_code=http_status.HTTP_403_FORBIDDEN, detail=PATIENT_CANNOT_MEASURE)
 
     ruleset = get_ruleset()
-    extraction = _extraction(payload, gateway, ruleset)
+    extraction = _extraction(payload, gateway)
     transcript = Transcript(
         complaint=payload.complaint.strip(),
         age_years=payload.age_years,
@@ -89,7 +89,7 @@ def turn(
     )
 
 
-def _extraction(payload: InterviewRequest, gateway: Gateway, ruleset: Ruleset) -> Extraction:
+def _extraction(payload: InterviewRequest, gateway: Gateway) -> Extraction:
     """Read the complaint, or re-check an earlier turn's reading of it.
 
     Re-reading the same complaint on every turn would put the interview at the mercy of a model
@@ -98,10 +98,10 @@ def _extraction(payload: InterviewRequest, gateway: Gateway, ruleset: Ruleset) -
     back, and what comes back is checked against the vocabulary again rather than trusted.
     """
     if payload.extraction is not None:
-        return given_extraction(payload.extraction.present, payload.extraction.denied, ruleset=ruleset)
+        return given_extraction(payload.extraction.present, payload.extraction.denied)
     if not payload.complaint.strip():
         return Extraction()
-    return extract_complaint(gateway, payload.complaint, ruleset=ruleset, age_years=payload.age_years)
+    return extract_complaint(gateway, payload.complaint, age_years=payload.age_years)
 
 
 def _turn_read(turn: InterviewTurn, *, ruleset: Ruleset) -> InterviewTurnRead:
@@ -171,7 +171,7 @@ def decide(
         raise HTTPException(status_code=http_status.HTTP_403_FORBIDDEN, detail=PATIENT_CANNOT_MEASURE)
 
     ruleset = get_ruleset()
-    extraction = _extraction(payload, gateway, ruleset)
+    extraction = _extraction(payload, gateway)
     transcript = Transcript(
         complaint=payload.complaint.strip(),
         age_years=payload.age_years,

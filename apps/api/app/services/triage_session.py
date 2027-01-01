@@ -24,7 +24,8 @@ from sqlalchemy.orm import Session
 from app.llm.gateway import Gateway
 from app.models.assessment import Assessment, AssessmentStatus, TriageResult, UrgencyLevel
 from app.services.interview import Audience, Transcript, next_turn
-from app.services.triage import ModelSymptoms, RedFlagAssessment, model_symptoms
+from app.services.symptom_vocabulary import MappedSymptoms, get_vocabulary
+from app.services.triage import RedFlagAssessment
 from app.services.triage_explanation import Explained, explain_triage
 from app.services.triage_pipeline import ConditionRanker, PipelineConfig, PipelineResult
 from app.services.triage_pipeline import run as run_pipeline
@@ -50,8 +51,8 @@ class Triaged:
     explanation: Explained
     #: What the rules made of the answers. None only when the pipeline ran without them.
     red_flags: RedFlagAssessment | None
-    #: The classifier's vocabulary for this presentation, and what it had no column for.
-    symptoms: ModelSymptoms
+    #: The classifier's column names for this presentation, and what it had no column for.
+    symptoms: MappedSymptoms
     #: Questions that could still change the answer and were not asked — because the interview
     #: stopped, or because this audience cannot answer them.
     unanswered: tuple[str, ...]
@@ -88,7 +89,7 @@ def run_triage(
     complete = turn.history_is_complete if history_is_complete is None else history_is_complete
 
     presentation = transcript.presentation(history_is_complete=complete)
-    symptoms = model_symptoms(presentation.symptoms, rules)
+    symptoms = get_vocabulary().columns_for(presentation.symptoms)
     result = run_pipeline(
         presentation,
         config,

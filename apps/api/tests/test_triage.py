@@ -513,15 +513,3 @@ def test_an_unresponsive_patient_is_an_emergency_from_the_vitals_alone():
     )
     assert assessment.level is UrgencyLevel.EMERGENCY
     assert "rf-unresponsive" in {outcome.rule.id for outcome in assessment.fired}
-
-
-def test_the_classifier_is_told_its_own_column_names_and_nothing_else():
-    """The rules and the classifier speak different vocabularies; `dataset_column` is the only tie
-    between them, and a symptom with no column is dropped rather than passed through as a name the
-    model has never seen — which would silently become a column of zeros."""
-    mapped = triage.model_symptoms(["chest_pain", "non_blanching_rash", "not_a_symptom"])
-
-    assert "chest_pain" in mapped.columns
-    assert "non_blanching_rash" in mapped.unmapped, "a red flag the dataset never asks about"
-    assert "not_a_symptom" in mapped.unmapped
-    assert set(mapped.columns).isdisjoint(mapped.unmapped)
