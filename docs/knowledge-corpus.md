@@ -11,7 +11,7 @@ holds, how it was decided, and how a passage is found.
 
 ## What is in it
 
-286 passages, version `2026.12+8f263931`:
+286 passages, version `2026.12+85580b96`:
 
 | Kind | Passages | From | Example question it answers |
 |---|---:|---|---|
@@ -133,10 +133,21 @@ passage's title now counts three times. It also put the glucose panel above the 
 reports potassium, on the strength of "reference" and "range" alone, so a passage matching more of
 the query's distinct words is now preferred over one matching fewer of them more often.
 
-A third failure was in the corpus rather than the search. Interaction rules are written between
-drug *classes* — one rule covers every anticoagulant against every NSAID — so the rule that answers
-"warfarin and ibuprofen together" named neither drug and could not be found by either. Class sides
-are now expanded into the medicines they cover, so the rule is findable by the names people use.
+Two further failures were in the corpus rather than the search. Interaction rules are written
+between drug *classes* — one rule covers every anticoagulant against every NSAID — so the rule that
+answers "warfarin and ibuprofen together" named neither drug and could not be found by either;
+class sides are now expanded into the medicines they cover. And a rule written between two named
+drugs was *titled* with their internal codes: 22 of the 33 interaction passages read "Interaction:
+drug:simvastatin with drug:clarithromycin", because a drug was looked up by the whole `drug:<code>`
+string and the lookup fell back to printing it. A test now asserts that no passage shows an
+internal code anywhere in its text.
+
+What [E2](e2-grounding.md) measures, and what it does not, is written up separately. One of its
+findings belongs here: a laboratory panel passage records what the panel *measures* and never what
+it is *for*, because [the catalogue](../data/labs/catalogue.json) has no field for it, so "which
+test shows inflammation?" cannot match the CRP entry by any word in it. That is deliberately not
+patched — adding those words because two evaluation questions need them would fit the corpus to its
+own benchmark — and an `indication` field is recorded as future work instead.
 
 ## Rebuilding it
 

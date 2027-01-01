@@ -7,7 +7,14 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 |---|---|---|
 | [symptom-model.json](symptom-model.json) | `make train` (`python -m scripts.train_symptom_model --report …`) | [../symptom-model.md](../symptom-model.md) |
 | [e1-triage.json](e1-triage.json) | `make evaluate` (`python -m scripts.evaluate_triage --report …`) | [../e1-triage.md](../e1-triage.md) |
+| [e2-grounding.json](e2-grounding.json) | `make ground` (`python -m scripts.evaluate_grounding --report …`) | [../e2-grounding.md](../e2-grounding.md) |
 | [dataset-advice-audit.json](dataset-advice-audit.json) | `python -m scripts.audit_dataset_advice --report …` | [../knowledge-corpus.md](../knowledge-corpus.md) |
+
+The recorded E2 run has **no language model behind its grounding half**: none is installed on
+this machine, so those figures describe the offline template, and the file says so in
+`grounding_is_not_a_model`. Its retrieval half is a real result — retrieval works without a
+model — and is reported with the embedding that produced it. Re-run it with a model installed
+to get a grounding result worth reporting.
 
 The dataset audit is not a model run: it is a check on the source data, and it reports where each
 marker therapy was found rather than a metric. It is committed here because the knowledge corpus

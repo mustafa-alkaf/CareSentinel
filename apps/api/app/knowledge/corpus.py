@@ -357,8 +357,7 @@ def _side_members(side: Sequence[str], formulary: Any) -> list[str]:
         kind, _, code = item.partition(":")
         if kind == "class":
             names.update(_class_members(formulary, code))
-        elif (drug := formulary.drugs.get(item)) is not None:
-            # A drug side is a bare code, with no prefix to strip — as `_side` also assumes.
+        elif (drug := formulary.drugs.get(code)) is not None:
             names.add(drug.name)
     return sorted(names)
 
@@ -368,8 +367,12 @@ def _side(side: Sequence[str], formulary: Any) -> str:
     classes = {code: entry.name for code, entry in formulary.classes.items()}
     drugs = {code: drug.name for code, drug in formulary.drugs.items()}
     for item in sorted(side):
+        # Both sides are written `class:<code>` or `drug:<code>`. Looking a drug up by the whole
+        # string found nothing and fell back to printing it, so 22 of the 33 interaction passages
+        # were titled "Interaction: drug:simvastatin with drug:clarithromycin" -- a citation naming
+        # an internal code to a clinician, in the part of the passage retrieval weights most.
         kind, _, code = item.partition(":")
-        names.append(classes.get(code, code) if kind == "class" else drugs.get(item, item))
+        names.append(classes.get(code, code) if kind == "class" else drugs.get(code, code))
     return " or ".join(names)
 
 

@@ -2,6 +2,7 @@
 
 import csv
 import json
+import re
 
 import pytest
 
@@ -297,3 +298,46 @@ def test_the_audit_reads_the_shipped_files_in_file_order(data_dir):
     audit = audit_medications(data_dir)
     assert min(finding.expected_row for finding in audit.findings) >= 0
     assert first == "Fungal infection"
+
+
+def test_no_passage_shows_an_internal_code_where_a_name_belongs(corpus):
+    """A citation naming `drug:simvastatin` to a clinician is a defect, not a detail.
+
+    Interaction sides are written `drug:<code>` or `class:<code>`. Looking a drug up by the whole
+    string found nothing and printed it instead, so 22 of the 33 interaction passages were titled
+    "Interaction: drug:simvastatin with drug:clarithromycin" — in the part of a passage retrieval
+    weights most heavily and a clinician reads first.
+    """
+    showing = [
+        (passage.reference, match.group(0))
+        for passage in corpus.passages
+        if (match := re.search(r"\b(?:drug|class):[a-z0-9-]+", passage.text))
+    ]
+
+    assert showing == []
+
+
+def test_an_interaction_names_both_medicines_it_is_between(corpus):
+    passage = corpus.get("interaction:simvastatin-clarithromycin")
+
+    assert passage is not None
+    assert passage.title == "Interaction: Simvastatin with Clarithromycin"
+
+
+def test_a_class_level_interaction_lists_the_medicines_it_covers(corpus):
+    """The rule is written between classes; a clinician asks by name, and has to find it by name."""
+    passage = corpus.get("interaction:anticoagulant-nsaid")
+
+    assert passage is not None
+    assert "Applies to any of:" in passage.body
+    for name in ("Warfarin", "Ibuprofen"):
+        assert name in passage.body
+
+
+def test_a_mixed_interaction_lists_the_named_drug_and_the_class_members(corpus):
+    """One side a drug, the other a class — the case that silently produced no list at all."""
+    passage = corpus.get("interaction:lithium-nsaid")
+
+    assert passage is not None
+    assert "Applies to any of: Lithium carbonate" in passage.body
+    assert "Ibuprofen" in passage.body

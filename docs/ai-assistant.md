@@ -172,3 +172,6 @@ Two things are measured on every answer and enforced on none:
 With no model installed the feature degrades instead of disappearing: retrieval still works, so
 the closest reference entry is returned, quoted, cited, and labelled in its own text as a
 quotation that was matched to the question rather than read against it.
+
+How well any of this works is measured by [E2](e2-grounding.md), which asks 38 questions of the
+corpus and reports retrieval and grounding separately, because they fail separately.

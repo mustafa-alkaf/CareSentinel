@@ -65,6 +65,11 @@ jobs:
         run: |
           python -m scripts.build_knowledge_index
           python -m scripts.build_knowledge_index --check
+      - name: E2 runs end to end over the question set
+        # Retrieval only: the grounding half needs a model, and refuses to record without one.
+        env:
+          LLM_BACKEND: stub
+        run: python -m scripts.evaluate_grounding --retrieval-only
       - run: pytest
 
   web:

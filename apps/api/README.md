@@ -35,7 +35,7 @@ app/ml/           Framework-independent inference for the baseline SVC model
 app/llm/          The model gateway: one way in for every language-model call
 app/knowledge/    The reference corpus, embedded, and hybrid search over it
 alembic/          Migrations (the only way the schema changes)
-scripts/          Seed, import, audit and comparison commands
+scripts/          Seed, import, audit, training and experiment commands
 ```
 
 ## Endpoints

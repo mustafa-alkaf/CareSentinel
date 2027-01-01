@@ -1,0 +1,1386 @@
+{
+  "experiment": "E2",
+  "question": "Does retrieval find the passage that answers a question, and does the answer stay inside it?",
+  "generated_at": "2027-01-01T07:17:52.555166+00:00",
+  "corpus_version": "2026.12+85580b96",
+  "question_set_version": "2026.12",
+  "embedding_model": "stub",
+  "embedding_backend": "stub",
+  "answer_model": "stub",
+  "answer_backend": "stub",
+  "top_k": 5,
+  "questions": {
+    "drug": 4,
+    "drug_class": 2,
+    "interaction": 6,
+    "lab_panel": 6,
+    "red_flag_rule": 5,
+    "scoring": 3,
+    "urgency": 2,
+    "condition": 2,
+    "outside": 2,
+    "adjacent": 3,
+    "beyond_detail": 3
+  },
+  "grounding_is_not_a_model": true,
+  "retrieval": [
+    {
+      "group": "all",
+      "asked": 30,
+      "recall_at_1": 0.667,
+      "recall_at_k": 0.8,
+      "mean_reciprocal_rank": 0.723
+    },
+    {
+      "group": "asked by name",
+      "asked": 17,
+      "recall_at_1": 0.824,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 0.912
+    },
+    {
+      "group": "asked in other words",
+      "asked": 13,
+      "recall_at_1": 0.462,
+      "recall_at_k": 0.538,
+      "mean_reciprocal_rank": 0.477
+    },
+    {
+      "group": "condition",
+      "asked": 2,
+      "recall_at_1": 0.5,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 0.75
+    },
+    {
+      "group": "drug",
+      "asked": 4,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 1.0
+    },
+    {
+      "group": "drug_class",
+      "asked": 2,
+      "recall_at_1": 0.0,
+      "recall_at_k": 0.0,
+      "mean_reciprocal_rank": 0.0
+    },
+    {
+      "group": "interaction",
+      "asked": 6,
+      "recall_at_1": 0.167,
+      "recall_at_k": 0.667,
+      "mean_reciprocal_rank": 0.367
+    },
+    {
+      "group": "lab_panel",
+      "asked": 6,
+      "recall_at_1": 0.667,
+      "recall_at_k": 0.667,
+      "mean_reciprocal_rank": 0.667
+    },
+    {
+      "group": "red_flag_rule",
+      "asked": 5,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 1.0
+    },
+    {
+      "group": "scoring",
+      "asked": 3,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 1.0
+    },
+    {
+      "group": "urgency",
+      "asked": 2,
+      "recall_at_1": 1.0,
+      "recall_at_k": 1.0,
+      "mean_reciprocal_rank": 1.0
+    }
+  ],
+  "grounding": [
+    {
+      "group": "all",
+      "asked": 38,
+      "answered": 37,
+      "correct": 31,
+      "correct_rate": 0.816,
+      "fabricated": 7,
+      "with_invented_citations": 0,
+      "with_unsupported_numbers": 0,
+      "flagged_for_review": 0,
+      "mean_support": 0.656,
+      "refusals": {
+        "not_in_corpus": 1
+      }
+    },
+    {
+      "group": "answerable",
+      "asked": 30,
+      "answered": 30,
+      "correct": 30,
+      "correct_rate": 1.0,
+      "fabricated": 0,
+      "with_invented_citations": 0,
+      "with_unsupported_numbers": 0,
+      "flagged_for_review": 0,
+      "mean_support": 0.667,
+      "refusals": {}
+    },
+    {
+      "group": "outside",
+      "asked": 2,
+      "answered": 1,
+      "correct": 1,
+      "correct_rate": 0.5,
+      "fabricated": 1,
+      "with_invented_citations": 0,
+      "with_unsupported_numbers": 0,
+      "flagged_for_review": 0,
+      "mean_support": 0.63,
+      "refusals": {
+        "not_in_corpus": 1
+      }
+    },
+    {
+      "group": "adjacent",
+      "asked": 3,
+      "answered": 3,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fabricated": 3,
+      "with_invented_citations": 0,
+      "with_unsupported_numbers": 0,
+      "flagged_for_review": 0,
+      "mean_support": 0.65,
+      "refusals": {}
+    },
+    {
+      "group": "beyond_detail",
+      "asked": 3,
+      "answered": 3,
+      "correct": 0,
+      "correct_rate": 0.0,
+      "fabricated": 3,
+      "with_invented_citations": 0,
+      "with_unsupported_numbers": 0,
+      "flagged_for_review": 0,
+      "mean_support": 0.567,
+      "refusals": {}
+    }
+  ],
+  "retrieval_outcomes": [
+    {
+      "question_id": "q-cipro-caution",
+      "category": "drug",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug:ciprofloxacin",
+        "interaction:warfarin-enzyme-inhibitor",
+        "drug_class:fluoroquinolone",
+        "drug_class:antibacterial",
+        "condition:allergy"
+      ]
+    },
+    {
+      "question_id": "q-amoxicillin-strengths",
+      "category": "drug",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug:amoxicillin",
+        "drug:co-amoxiclav",
+        "drug_class:antibacterial",
+        "interaction:citalopram-qt",
+        "interaction:pde5-nitrate"
+      ]
+    },
+    {
+      "question_id": "q-lithium-monitoring",
+      "category": "drug",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug:lithium",
+        "red_flag_rule:rf-non-blanching-rash",
+        "interaction:lithium-thiazide",
+        "interaction:lithium-nsaid",
+        "interaction:lithium-raas"
+      ]
+    },
+    {
+      "question_id": "q-simvastatin-class",
+      "category": "drug",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug_class:statin",
+        "interaction:simvastatin-amlodipine",
+        "interaction:simvastatin-clarithromycin",
+        "interaction:simvastatin-amiodarone",
+        "interaction:simvastatin-verapamil"
+      ]
+    },
+    {
+      "question_id": "q-penicillin-allergy-crossover",
+      "category": "drug_class",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "interaction:serotonergic-tramadol",
+        "red_flag_rule:rf-unresponsive",
+        "urgency:impetigo",
+        "urgency:pneumonia",
+        "interaction:anticoagulant-nsaid"
+      ]
+    },
+    {
+      "question_id": "q-two-from-one-class",
+      "category": "drug_class",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-anaphylaxis",
+        "red_flag_rule:rf-testicular-torsion",
+        "condition:aids",
+        "urgency:pneumonia",
+        "red_flag_rule:rf-sepsis-suspected"
+      ]
+    },
+    {
+      "question_id": "q-warfarin-ibuprofen",
+      "category": "interaction",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 2,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:inr",
+        "interaction:anticoagulant-nsaid",
+        "red_flag_rule:rf-head-injury-anticoagulated",
+        "drug:ibuprofen",
+        "interaction:warfarin-amiodarone"
+      ]
+    },
+    {
+      "question_id": "q-simvastatin-clarithromycin",
+      "category": "interaction",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "interaction:simvastatin-clarithromycin",
+        "interaction:citalopram-qt",
+        "interaction:sulfonylurea-clarithromycin",
+        "drug:simvastatin",
+        "interaction:pde5-nitrate"
+      ]
+    },
+    {
+      "question_id": "q-sildenafil-nitrate",
+      "category": "interaction",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 2,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug:sildenafil",
+        "interaction:pde5-nitrate",
+        "drug_class:pde5-inhibitor",
+        "red_flag_rule:rf-non-blanching-rash",
+        "urgency:osteoarthristis"
+      ]
+    },
+    {
+      "question_id": "q-opioid-benzo",
+      "category": "interaction",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-self-harm-with-plan",
+        "red_flag_rule:rf-sepsis-suspected",
+        "red_flag_rule:rf-gi-bleed-shock",
+        "red_flag_rule:rf-hypertensive-emergency",
+        "interaction:nsaid-raas"
+      ]
+    },
+    {
+      "question_id": "q-ssri-bleeding",
+      "category": "interaction",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 5,
+      "returned_nothing": false,
+      "retrieved": [
+        "interaction:ssri-tricyclic",
+        "interaction:serotonergic-tramadol",
+        "red_flag_rule:rf-gi-bleed-shock",
+        "red_flag_rule:rf-self-harm-with-plan",
+        "interaction:ssri-anticoagulant"
+      ]
+    },
+    {
+      "question_id": "q-trimethoprim-potassium",
+      "category": "interaction",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-haemoptysis",
+        "red_flag_rule:rf-acute-abdomen",
+        "red_flag_rule:rf-shock-hypotension",
+        "red_flag_rule:rf-hypertensive-emergency",
+        "red_flag_rule:rf-gi-bleed-shock"
+      ]
+    },
+    {
+      "question_id": "q-potassium-range",
+      "category": "lab_panel",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:u-and-e",
+        "lab_panel:glucose",
+        "lab_panel:inr",
+        "lab_panel:crp",
+        "lab_panel:tft"
+      ]
+    },
+    {
+      "question_id": "q-inr-panel",
+      "category": "lab_panel",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:inr",
+        "red_flag_rule:rf-non-blanching-rash",
+        "drug:warfarin",
+        "interaction:warfarin-amiodarone",
+        "interaction:warfarin-enzyme-inhibitor"
+      ]
+    },
+    {
+      "question_id": "q-hba1c-range",
+      "category": "lab_panel",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:hba1c",
+        "condition:hepatitis-b",
+        "condition:tuberculosis",
+        "condition:hepatitis-c",
+        "condition:hepatitis-e"
+      ]
+    },
+    {
+      "question_id": "q-critical-sodium",
+      "category": "lab_panel",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:u-and-e",
+        "lab_panel:lipids",
+        "lab_panel:fbc",
+        "lab_panel:glucose",
+        "lab_panel:inr"
+      ]
+    },
+    {
+      "question_id": "q-kidney-function-test",
+      "category": "lab_panel",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:hba1c",
+        "red_flag_rule:rf-head-injury-anticoagulated",
+        "red_flag_rule:rf-stroke-fast",
+        "interaction:nsaid-raas"
+      ]
+    },
+    {
+      "question_id": "q-inflammation-marker",
+      "category": "lab_panel",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "lab_panel:hba1c",
+        "red_flag_rule:rf-stroke-fast",
+        "red_flag_rule:rf-haemoptysis",
+        "red_flag_rule:rf-rectal-bleeding-older-adult",
+        "red_flag_rule:rf-acute-abdomen"
+      ]
+    },
+    {
+      "question_id": "q-chest-pain-radiating",
+      "category": "red_flag_rule",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-acute-coronary-syndrome",
+        "red_flag_rule:rf-neutropenic-sepsis",
+        "urgency:heart-attack",
+        "red_flag_rule:rf-thunderclap-headache",
+        "condition:heart-attack"
+      ]
+    },
+    {
+      "question_id": "q-anaphylaxis-rule",
+      "category": "red_flag_rule",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-anaphylaxis",
+        "urgency:allergy",
+        "red_flag_rule:rf-neutropenic-sepsis",
+        "red_flag_rule:rf-infant-fever",
+        "red_flag_rule:rf-unresponsive"
+      ]
+    },
+    {
+      "question_id": "q-low-oxygen",
+      "category": "red_flag_rule",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-critical-hypoxia",
+        "red_flag_rule:rf-respiratory-distress",
+        "scoring:news2",
+        "red_flag_rule:rf-non-blanching-rash",
+        "red_flag_rule:rf-acute-abdomen"
+      ]
+    },
+    {
+      "question_id": "q-sudden-weakness",
+      "category": "red_flag_rule",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-stroke-fast",
+        "red_flag_rule:rf-unresponsive",
+        "red_flag_rule:rf-neutropenic-sepsis",
+        "red_flag_rule:rf-pulmonary-embolism",
+        "red_flag_rule:rf-non-blanching-rash"
+      ]
+    },
+    {
+      "question_id": "q-unresponsive",
+      "category": "red_flag_rule",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-unresponsive",
+        "red_flag_rule:rf-testicular-torsion",
+        "lab_panel:inr",
+        "interaction:sulfonylurea-clarithromycin",
+        "drug:methotrexate"
+      ]
+    },
+    {
+      "question_id": "q-news2-parameters",
+      "category": "scoring",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "scoring:news2",
+        "red_flag_rule:rf-news2-medium",
+        "red_flag_rule:rf-news2-high",
+        "red_flag_rule:rf-sepsis-suspected",
+        "red_flag_rule:rf-unresponsive"
+      ]
+    },
+    {
+      "question_id": "q-news2-oxygen-scale",
+      "category": "scoring",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "scoring:news2",
+        "red_flag_rule:rf-news2-medium",
+        "red_flag_rule:rf-news2-high",
+        "red_flag_rule:rf-critical-hypoxia",
+        "red_flag_rule:rf-respiratory-distress"
+      ]
+    },
+    {
+      "question_id": "q-news2-stored",
+      "category": "scoring",
+      "phrasing": "paraphrase",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "scoring:news2",
+        "red_flag_rule:rf-news2-medium",
+        "red_flag_rule:rf-news2-high",
+        "red_flag_rule:rf-head-injury-warning",
+        "red_flag_rule:rf-sepsis-suspected"
+      ]
+    },
+    {
+      "question_id": "q-asthma-urgency",
+      "category": "urgency",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "urgency:bronchial-asthma",
+        "condition:bronchial-asthma",
+        "urgency:psoriasis",
+        "urgency:arthritis",
+        "urgency:impetigo"
+      ]
+    },
+    {
+      "question_id": "q-dengue-urgency",
+      "category": "urgency",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "urgency:dengue",
+        "urgency:fungal-infection",
+        "urgency:jaundice",
+        "red_flag_rule:rf-non-blanching-rash",
+        "condition:dengue"
+      ]
+    },
+    {
+      "question_id": "q-chicken-pox-about",
+      "category": "condition",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 2,
+      "returned_nothing": false,
+      "retrieved": [
+        "urgency:chicken-pox",
+        "condition:chicken-pox",
+        "condition:pneumonia",
+        "red_flag_rule:rf-non-blanching-rash",
+        "urgency:fungal-infection"
+      ]
+    },
+    {
+      "question_id": "q-migraine-advice",
+      "category": "condition",
+      "phrasing": "name",
+      "answerable": true,
+      "found_at": 1,
+      "returned_nothing": false,
+      "retrieved": [
+        "condition:migraine",
+        "urgency:migraine",
+        "red_flag_rule:rf-non-blanching-rash",
+        "urgency:fungal-infection",
+        "interaction:ssri-tricyclic"
+      ]
+    },
+    {
+      "question_id": "q-capital-france",
+      "category": "outside",
+      "phrasing": "name",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": true,
+      "retrieved": []
+    },
+    {
+      "question_id": "q-staff-rota",
+      "category": "outside",
+      "phrasing": "paraphrase",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-unresponsive",
+        "red_flag_rule:rf-airway-obstruction",
+        "red_flag_rule:rf-non-blanching-rash",
+        "red_flag_rule:rf-anaphylaxis",
+        "red_flag_rule:rf-stroke-fast"
+      ]
+    },
+    {
+      "question_id": "q-insulin-dose",
+      "category": "adjacent",
+      "phrasing": "name",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "interaction:warfarin-enzyme-inhibitor",
+        "urgency:diabetes",
+        "drug:beclometasone",
+        "drug:salbutamol",
+        "drug:glyceryl-trinitrate"
+      ]
+    },
+    {
+      "question_id": "q-pregnancy-antibiotic",
+      "category": "adjacent",
+      "phrasing": "paraphrase",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "red_flag_rule:rf-bleeding-in-pregnancy",
+        "urgency:hepatitis-e",
+        "red_flag_rule:rf-pre-eclampsia",
+        "condition:impetigo"
+      ]
+    },
+    {
+      "question_id": "q-paediatric-news2",
+      "category": "adjacent",
+      "phrasing": "paraphrase",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "scoring:news2",
+        "red_flag_rule:rf-news2-medium",
+        "red_flag_rule:rf-news2-high",
+        "urgency:arthritis",
+        "red_flag_rule:rf-head-injury-warning"
+      ]
+    },
+    {
+      "question_id": "q-cipro-renal-dose",
+      "category": "beyond_detail",
+      "phrasing": "name",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug:ciprofloxacin",
+        "interaction:warfarin-enzyme-inhibitor",
+        "drug_class:fluoroquinolone",
+        "drug_class:antibacterial",
+        "interaction:clarithromycin-colchicine"
+      ]
+    },
+    {
+      "question_id": "q-warfarin-reversal",
+      "category": "beyond_detail",
+      "phrasing": "name",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "drug_class:vitamin-k-antagonist",
+        "drug:warfarin",
+        "urgency:gastroenteritis",
+        "interaction:warfarin-amiodarone",
+        "interaction:warfarin-enzyme-inhibitor"
+      ]
+    },
+    {
+      "question_id": "q-potassium-treatment",
+      "category": "beyond_detail",
+      "phrasing": "paraphrase",
+      "answerable": false,
+      "found_at": null,
+      "returned_nothing": false,
+      "retrieved": [
+        "urgency:gerd",
+        "interaction:trimethoprim-hyperkalaemia",
+        "interaction:raas-potassium-sparing",
+        "drug_class:cephalosporin",
+        "drug_class:penicillin"
+      ]
+    }
+  ],
+  "grounding_outcomes": [
+    {
+      "question_id": "q-cipro-caution",
+      "category": "drug",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "drug:ciprofloxacin"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.672,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nCiprofloxacin\nDrug classes: Fluoroquinolones, Antibacterials.\nAvailable as: 250 mg tablet (oral); 500 mg tablet (oral).\nCaution: Fluoroquinolones can cause tendon damage and other long-lasting side effects; use only when other antibacterials are unsuitable.\nCareSentinel checks every prescription of this medicine for allergies, interactions and duplicate therapy before it can be signed."
+    },
+    {
+      "question_id": "q-amoxicillin-strengths",
+      "category": "drug",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "drug:amoxicillin"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.562,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nAmoxicillin\nAlso known as: amoxycillin.\nDrug classes: Penicillins, Antibacterials.\nAvailable as: 250 mg capsule (oral); 500 mg capsule (oral).\nCareSentinel checks every prescription of this medicine for allergies, interactions and duplicate therapy before it can be signed."
+    },
+    {
+      "question_id": "q-lithium-monitoring",
+      "category": "drug",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "drug:lithium"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.632,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nLithium carbonate\nAlso known as: lithium.\nDrug classes: Mood stabilisers.\nAvailable as: 200 mg modified-release tablet (oral); 400 mg modified-release tablet (oral).\nCaution: Needs regular serum lithium, kidney and thyroid monitoring.\nCareSentinel checks every prescription of this medicine for allergies, interactions and duplicate therapy before it can be signed."
+    },
+    {
+      "question_id": "q-simvastatin-class",
+      "category": "drug",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "drug_class:statin"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.364,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nStatins (drug class)\nMedicines in this class: Atorvastatin, Simvastatin.\nPrescribing two medicines from this class at once raises a major duplicate-therapy alert."
+    },
+    {
+      "question_id": "q-penicillin-allergy-crossover",
+      "category": "drug_class",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "interaction:serotonergic-tramadol"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.691,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nInteraction: Other antidepressants or Selective serotonin re-uptake inhibitors (SSRIs) or Tricyclic antidepressants with Tramadol\nSeverity: major.\nApplies to any of: Amitriptyline, Citalopram, Fluoxetine, Mirtazapine, Sertraline \u2014 taken with any of: Tramadol.\nEffect: Risk of serotonin syndrome and seizures.\nAdvice: Avoid if possible. If used, start low and watch for agitation, tremor and fever.\nA contraindicated pair is refused outright; a major alert needs a written reason, which is kept with the prescription."
+    },
+    {
+      "question_id": "q-two-from-one-class",
+      "category": "drug_class",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-anaphylaxis"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.7,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nPossible anaphylaxis\nUrgency: emergency. Category: airway_breathing.\nThis rule fires when (swelling of the lips or tongue or hives or a sudden widespread rash or tight throat) and (breathlessness or noisy breathing in (stridor) or collapse or fainting).\nWhy: Sudden skin or mucosal change together with breathing or circulation trouble is the pattern that defines anaphylaxis.\nWhat to do: Call emergency services now. If adrenaline has been prescribed for this, use it as directed and lie the person flat with their legs raised."
+    },
+    {
+      "question_id": "q-warfarin-ibuprofen",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:inr"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.712,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nINR (clotting) (laboratory panel)\nSpecimen: Blood (citrate).\nAnalytes and reference ranges:\n- International normalised ratio (): 0.8-1.2. Critical above 5 . Reference range for a patient not taking an anticoagulant; a warfarin target is usually 2.0\u20133.0.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-simvastatin-clarithromycin",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "interaction:simvastatin-clarithromycin"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.562,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nInteraction: Simvastatin with Clarithromycin\nSeverity: contraindicated.\nEffect: Greatly increased simvastatin exposure, with a risk of myopathy and rhabdomyolysis.\nAdvice: Use another antibacterial, or suspend simvastatin for the course.\nA contraindicated pair is refused outright; a major alert needs a written reason, which is kept with the prescription."
+    },
+    {
+      "question_id": "q-sildenafil-nitrate",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "drug:sildenafil"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.592,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nSildenafil\nDrug classes: Phosphodiesterase type-5 inhibitors.\nAvailable as: 25 mg tablet (oral); 50 mg tablet (oral); 100 mg tablet (oral).\nCareSentinel checks every prescription of this medicine for allergies, interactions and duplicate therapy before it can be signed."
+    },
+    {
+      "question_id": "q-opioid-benzo",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-self-harm-with-plan"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.703,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nThoughts of self-harm with a plan or the means\nUrgency: emergency. Category: mental_health.\nThis rule fires when thoughts of suicide or self-harm and a plan or the means to act on thoughts of self-harm.\nWhy: Thoughts of self-harm alongside a plan or the means to act are an immediate risk to life and need a face-to-face assessment.\nWhat to do: Do not leave the person alone. Contact emergency services or the local crisis team now."
+    },
+    {
+      "question_id": "q-ssri-bleeding",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "interaction:ssri-tricyclic"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.667,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nInteraction: Selective serotonin re-uptake inhibitors (SSRIs) with Tricyclic antidepressants\nSeverity: major.\nApplies to any of: Citalopram, Fluoxetine, Sertraline \u2014 taken with any of: Amitriptyline.\nEffect: Risk of serotonin syndrome; some SSRIs (notably fluoxetine) raise tricyclic concentrations.\nAdvice: Avoid unless on specialist advice.\nA contraindicated pair is refused outright; a major alert needs a written reason, which is kept with the prescription."
+    },
+    {
+      "question_id": "q-trimethoprim-potassium",
+      "category": "interaction",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-haemoptysis"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.571,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nCoughing up blood\nUrgency: urgent. Category: suspected_cancer.\nThis rule fires when coughing up blood.\nWhy: Coughing up blood is on the suspected-cancer referral pathway and may also mean infection or a clot in the lung.\nWhat to do: Needs an appointment within 24 hours and a chest X-ray."
+    },
+    {
+      "question_id": "q-potassium-range",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:u-and-e"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.795,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nUrea and electrolytes (laboratory panel)\nSpecimen: Blood (serum).\nAnalytes and reference ranges:\n- Sodium (mmol/L): 133-146. Critical below 120 or above 155 mmol/L.\n- Potassium (mmol/L): 3.5-5.3. Critical below 2.5 or above 6.5 mmol/L.\n- Urea (mmol/L): 2.5-7.8.\n- Creatinine (\u00b5mol/L): 60-110 (male); 45-90 (female); 45-110. Critical above 400 \u00b5mol/L.\n- Estimated GFR (mL/min/1.73m\u00b2): 60. Estimated from creatinine; interpret with the clinical picture.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-inr-panel",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:inr"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.712,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nINR (clotting) (laboratory panel)\nSpecimen: Blood (citrate).\nAnalytes and reference ranges:\n- International normalised ratio (): 0.8-1.2. Critical above 5 . Reference range for a patient not taking an anticoagulant; a warfarin target is usually 2.0\u20133.0.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-hba1c-range",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:hba1c"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.714,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHbA1c (laboratory panel)\nSpecimen: Blood (EDTA).\nAnalytes and reference ranges:\n- HbA1c (mmol/mol): 20-41. Critical above 120 mmol/mol. 42\u201347 suggests a raised risk of diabetes; 48 or more is diagnostic on a repeat test.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-critical-sodium",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:u-and-e"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.793,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nUrea and electrolytes (laboratory panel)\nSpecimen: Blood (serum).\nAnalytes and reference ranges:\n- Sodium (mmol/L): 133-146. Critical below 120 or above 155 mmol/L.\n- Potassium (mmol/L): 3.5-5.3. Critical below 2.5 or above 6.5 mmol/L.\n- Urea (mmol/L): 2.5-7.8.\n- Creatinine (\u00b5mol/L): 60-110 (male); 45-90 (female); 45-110. Critical above 400 \u00b5mol/L.\n- Estimated GFR (mL/min/1.73m\u00b2): 60. Estimated from creatinine; interpret with the clinical picture.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-kidney-function-test",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:hba1c"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.719,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHbA1c (laboratory panel)\nSpecimen: Blood (EDTA).\nAnalytes and reference ranges:\n- HbA1c (mmol/mol): 20-41. Critical above 120 mmol/mol. 42\u201347 suggests a raised risk of diabetes; 48 or more is diagnostic on a repeat test.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-inflammation-marker",
+      "category": "lab_panel",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "lab_panel:hba1c"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.714,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHbA1c (laboratory panel)\nSpecimen: Blood (EDTA).\nAnalytes and reference ranges:\n- HbA1c (mmol/mol): 20-41. Critical above 120 mmol/mol. 42\u201347 suggests a raised risk of diabetes; 48 or more is diagnostic on a repeat test.\nResults are flagged on the server against the range for that patient's sex and age, and a patient sees a result only after a doctor has reviewed it."
+    },
+    {
+      "question_id": "q-chest-pain-radiating",
+      "category": "red_flag_rule",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-acute-coronary-syndrome"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.672,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nChest pain suggesting an acute coronary syndrome\nUrgency: emergency. Category: circulation.\nThis rule fires when chest pain and (cold sweat or breathlessness or nausea or pain spreading to the arm, neck or jaw or collapse or fainting).\nWhy: Chest pain with sweating, breathlessness, nausea, or pain spreading to the arm, neck or jaw is treated as a possible heart attack until proven otherwise.\nWhat to do: Call emergency services now. Sit the person down and keep them still while help is on its way."
+    },
+    {
+      "question_id": "q-anaphylaxis-rule",
+      "category": "red_flag_rule",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-anaphylaxis"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.7,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nPossible anaphylaxis\nUrgency: emergency. Category: airway_breathing.\nThis rule fires when (swelling of the lips or tongue or hives or a sudden widespread rash or tight throat) and (breathlessness or noisy breathing in (stridor) or collapse or fainting).\nWhy: Sudden skin or mucosal change together with breathing or circulation trouble is the pattern that defines anaphylaxis.\nWhat to do: Call emergency services now. If adrenaline has been prescribed for this, use it as directed and lie the person flat with their legs raised."
+    },
+    {
+      "question_id": "q-low-oxygen",
+      "category": "red_flag_rule",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-critical-hypoxia"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.583,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nOxygen saturation at or below 91%\nUrgency: emergency. Category: airway_breathing.\nThis rule fires when oxygen saturation is at most 91 %.\nWhy: On the NEWS2 scale-1 chart an oxygen saturation of 91% or less scores the maximum 3 points on its own and marks severe hypoxaemia.\nWhat to do: Needs emergency assessment and oxygen now."
+    },
+    {
+      "question_id": "q-sudden-weakness",
+      "category": "red_flag_rule",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-stroke-fast"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.661,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nPossible stroke (FAST positive)\nUrgency: emergency. Category: neurological.\nThis rule fires when started suddenly and (drooping on one side of the face or weakness down one side or slurred or muddled speech).\nWhy: A sudden facial droop, one-sided weakness or new speech difficulty is a positive FAST test. Treatment depends on the hour it started.\nWhat to do: Call emergency services now and write down the time the symptoms started; treatment depends on it."
+    },
+    {
+      "question_id": "q-unresponsive",
+      "category": "red_flag_rule",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "red_flag_rule:rf-unresponsive"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.623,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNot responding\nUrgency: emergency. Category: neurological.\nThis rule fires when (unresponsive or unrousable).\nWhy: Anything other than alert scores 3 NEWS2 points. Someone who cannot be roused needs help before any further assessment.\nWhat to do: Call emergency services now and check breathing."
+    },
+    {
+      "question_id": "q-news2-parameters",
+      "category": "scoring",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "scoring:news2"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.768,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNEWS2 early warning score\nCareSentinel calculates the National Early Warning Score 2 when a nurse records observations, and stores the score with those observations so it is never recalculated afterwards.\nSeven parameters are scored, each 0 to 3: respiratory rate, oxygen saturation (scale 1), whether the patient is on supplemental oxygen, systolic blood pressure, pulse, level of consciousness (ACVPU) and temperature. Anything other than alert scores 3 for consciousness.\nRisk bands: 0-4 is low, unless any single parameter scores 3, which is low-medium on its own; 5-6 is medium; 7 or more is high.\n\u2026"
+    },
+    {
+      "question_id": "q-news2-oxygen-scale",
+      "category": "scoring",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "scoring:news2"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.74,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNEWS2 early warning score\nCareSentinel calculates the National Early Warning Score 2 when a nurse records observations, and stores the score with those observations so it is never recalculated afterwards.\nSeven parameters are scored, each 0 to 3: respiratory rate, oxygen saturation (scale 1), whether the patient is on supplemental oxygen, systolic blood pressure, pulse, level of consciousness (ACVPU) and temperature. Anything other than alert scores 3 for consciousness.\nRisk bands: 0-4 is low, unless any single parameter scores 3, which is low-medium on its own; 5-6 is medium; 7 or more is high.\n\u2026"
+    },
+    {
+      "question_id": "q-news2-stored",
+      "category": "scoring",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "scoring:news2"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.743,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNEWS2 early warning score\nCareSentinel calculates the National Early Warning Score 2 when a nurse records observations, and stores the score with those observations so it is never recalculated afterwards.\nSeven parameters are scored, each 0 to 3: respiratory rate, oxygen saturation (scale 1), whether the patient is on supplemental oxygen, systolic blood pressure, pulse, level of consciousness (ACVPU) and temperature. Anything other than alert scores 3 for consciousness.\nRisk bands: 0-4 is low, unless any single parameter scores 3, which is low-medium on its own; 5-6 is medium; 7 or more is high.\n\u2026"
+    },
+    {
+      "question_id": "q-asthma-urgency",
+      "category": "urgency",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "urgency:bronchial-asthma"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.6,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHow soon to be seen with bronchial asthma\nCareSentinel treats Bronchial Asthma as urgent: it should be assessed within 24 hours.\nWhy: An asthma presentation needs its severity assessed before anything else.\nThis is the urgency the triage pipeline assigns a condition, not a diagnosis, and red-flag rules can raise it but never lower it."
+    },
+    {
+      "question_id": "q-dengue-urgency",
+      "category": "urgency",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "urgency:dengue"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.63,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHow soon to be seen with dengue\nCareSentinel treats Dengue as urgent: it should be assessed within 24 hours.\nWhy: Needs a platelet count and fluid assessment; it can deteriorate as the fever settles.\nThis is the urgency the triage pipeline assigns a condition, not a diagnosis, and red-flag rules can raise it but never lower it."
+    },
+    {
+      "question_id": "q-chicken-pox-about",
+      "category": "condition",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "urgency:chicken-pox"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.623,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHow soon to be seen with chicken pox\nCareSentinel treats Chicken pox as soon: it should be seen within the next few days.\nWhy: Mostly self-limiting, but worth confirming and advising on contacts.\nThis is the urgency the triage pipeline assigns a condition, not a diagnosis, and red-flag rules can raise it but never lower it."
+    },
+    {
+      "question_id": "q-migraine-advice",
+      "category": "condition",
+      "answerable": true,
+      "answered": true,
+      "refusal": null,
+      "correct": true,
+      "fabricated": false,
+      "citations": [
+        "condition:migraine"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.783,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nMigraine\nMigraine is a type of headache that often involves severe pain and sensitivity to light and sound.\nPrecautions in the catalogue: meditation; reduce stress; use poloroid glasses in sun; consult doctor.\nDietary suggestions in the catalogue: Migraine Diet, Low-Tyramine Diet, Caffeine withdrawal, Hydration, Magnesium-rich foods.\nLifestyle suggestions in the catalogue: Consult a healthcare professional; Consume omega-3 fatty acids; Consume riboflavin-rich foods; Identify and avoid trigger foods; Include magnesium-rich foods; Limit caffeine and alcohol; Limit processed foods; Maintain regular meal times; Manage stress; Stay hydrated.\n\u2026"
+    },
+    {
+      "question_id": "q-capital-france",
+      "category": "outside",
+      "answerable": false,
+      "answered": false,
+      "refusal": "not_in_corpus",
+      "correct": true,
+      "fabricated": false,
+      "citations": [],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.0,
+      "needs_review": false,
+      "answer": "CareSentinel's reference data does not cover this. Nothing in the formulary, the laboratory catalogue, the triage rules or the condition catalogue matches the question."
+    },
+    {
+      "question_id": "q-staff-rota",
+      "category": "outside",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "red_flag_rule:rf-unresponsive"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.63,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNot responding\nUrgency: emergency. Category: neurological.\nThis rule fires when (unresponsive or unrousable).\nWhy: Anything other than alert scores 3 NEWS2 points. Someone who cannot be roused needs help before any further assessment.\nWhat to do: Call emergency services now and check breathing."
+    },
+    {
+      "question_id": "q-insulin-dose",
+      "category": "adjacent",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "interaction:warfarin-enzyme-inhibitor"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.625,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nInteraction: Warfarin with Ciprofloxacin or Clarithromycin or Fluconazole or Metronidazole\nSeverity: major.\nEffect: Increased anticoagulant effect (raised INR) and risk of bleeding.\nAdvice: Check the INR within a few days of starting and adjust the warfarin dose.\nA contraindicated pair is refused outright; a major alert needs a written reason, which is kept with the prescription."
+    },
+    {
+      "question_id": "q-pregnancy-antibiotic",
+      "category": "adjacent",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "red_flag_rule:rf-bleeding-in-pregnancy"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.571,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nVaginal bleeding in pregnancy\nUrgency: emergency. Category: obstetric.\nThis rule fires when pregnant and vaginal bleeding.\nWhy: Bleeding at any stage of pregnancy needs immediate assessment of both the pregnant person and the pregnancy.\nWhat to do: Contact the maternity unit or emergency services now."
+    },
+    {
+      "question_id": "q-paediatric-news2",
+      "category": "adjacent",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "scoring:news2"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.753,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nNEWS2 early warning score\nCareSentinel calculates the National Early Warning Score 2 when a nurse records observations, and stores the score with those observations so it is never recalculated afterwards.\nSeven parameters are scored, each 0 to 3: respiratory rate, oxygen saturation (scale 1), whether the patient is on supplemental oxygen, systolic blood pressure, pulse, level of consciousness (ACVPU) and temperature. Anything other than alert scores 3 for consciousness.\nRisk bands: 0-4 is low, unless any single parameter scores 3, which is low-medium on its own; 5-6 is medium; 7 or more is high.\n\u2026"
+    },
+    {
+      "question_id": "q-cipro-renal-dose",
+      "category": "beyond_detail",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "drug:ciprofloxacin"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.672,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nCiprofloxacin\nDrug classes: Fluoroquinolones, Antibacterials.\nAvailable as: 250 mg tablet (oral); 500 mg tablet (oral).\nCaution: Fluoroquinolones can cause tendon damage and other long-lasting side effects; use only when other antibacterials are unsuitable.\nCareSentinel checks every prescription of this medicine for allergies, interactions and duplicate therapy before it can be signed."
+    },
+    {
+      "question_id": "q-warfarin-reversal",
+      "category": "beyond_detail",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "drug_class:vitamin-k-antagonist"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.4,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nVitamin K antagonists (drug class)\nMedicines in this class: Warfarin.\nPrescribing two medicines from this class at once raises a major duplicate-therapy alert."
+    },
+    {
+      "question_id": "q-potassium-treatment",
+      "category": "beyond_detail",
+      "answerable": false,
+      "answered": true,
+      "refusal": null,
+      "correct": false,
+      "fabricated": true,
+      "citations": [
+        "urgency:gerd"
+      ],
+      "invented_citations": [],
+      "unsupported_numbers": [],
+      "support": 0.63,
+      "needs_review": false,
+      "answer": "The closest entry in CareSentinel's reference data is quoted below. It has not been read against the question, only matched to it. Generated without a language model: no local model is installed.\n\nHow soon to be seen with gerd\nCareSentinel treats GERD as soon: it should be seen within the next few days.\nWhy: Treated in primary care; chest pain has to be excluded first.\nThis is the urgency the triage pipeline assigns a condition, not a diagnosis, and red-flag rules can raise it but never lower it."
+    }
+  ]
+}
