@@ -49,6 +49,7 @@ def test_model_metadata_loads():
         "dataset_versions",
         "model_versions",
         "inference_logs",
+        "llm_calls",
         "consents",
         "audit_events",
         "condition_aliases",

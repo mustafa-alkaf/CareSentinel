@@ -119,6 +119,8 @@ jobs:
         env:
           OIDC_ISSUER: http://e2e.caresentinel.invalid/realms/caresentinel
           OIDC_JWKS_URL: http://127.0.0.1:8099/jwks.json
+          # No Ollama on a runner: say so rather than waiting for it to not answer.
+          LLM_BACKEND: stub
         run: |
           python -m pip install -e .
           python -m scripts.train_baseline

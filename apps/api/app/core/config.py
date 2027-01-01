@@ -67,6 +67,23 @@ class Settings(BaseSettings):
     CLINIC_TIMEZONE: str = "UTC"
     BOOKING_HORIZON_DAYS: int = 60
 
+    # Language models. Everything runs locally through Ollama; nothing clinical leaves the machine.
+    # `auto` uses Ollama when it is running with the configured models installed, and otherwise
+    # falls back to deterministic offline answers, so the system runs with nothing installed.
+    # `ollama` insists on a model — what the experiments set, so a missing model fails loudly
+    # instead of quietly becoming a template answer in a results table. `stub` never uses one.
+    LLM_BACKEND: str = "auto"
+    OLLAMA_URL: str = "http://localhost:11434"
+    LLM_MODEL: str = "llama3.1:8b"
+    LLM_EMBEDDING_MODEL: str = "nomic-embed-text"
+    # Per-task overrides, as JSON: {"symptom_extraction": "qwen2.5:3b"}. Pulling a symptom out of
+    # a sentence does not need the model that explains a triage decision.
+    LLM_TASK_MODELS: Annotated[dict[str, str], NoDecode] = {}
+    LLM_TIMEOUT_SECONDS: float = 120.0
+    # Keep the prompt and the answer, redacted, in the call log. Needed to evaluate and debug the
+    # assistant; a deployment that would rather keep neither sets this to false.
+    LLM_LOG_TEXT: bool = True
+
     # OpenTelemetry tracing is enabled only when an OTLP endpoint is configured.
     OTEL_EXPORTER_OTLP_ENDPOINT: str | None = None
     OTEL_SERVICE_NAME: str = "caresentinel-api"
@@ -105,6 +122,36 @@ class Settings(BaseSettings):
         url = make_url(value)
         if url.get_backend_name() not in {"postgresql", "sqlite"}:
             raise ValueError("DATABASE_URL must use PostgreSQL (SQLite is permitted for tests)")
+        return value
+
+    @field_validator("LLM_BACKEND")
+    @classmethod
+    def validate_llm_backend(cls, value: str) -> str:
+        if value.lower() not in {"auto", "ollama", "stub"}:
+            raise ValueError("LLM_BACKEND must be one of: auto, ollama, stub")
+        return value.lower()
+
+    @field_validator("LLM_TASK_MODELS", mode="before")
+    @classmethod
+    def parse_task_models(cls, value: object) -> object:
+        if isinstance(value, str):
+            if not value.strip():
+                return {}
+            parsed = json.loads(value)
+            if not isinstance(parsed, dict):
+                raise ValueError("LLM_TASK_MODELS must be a JSON object of task -> model name")
+            return {str(task): str(model) for task, model in parsed.items()}
+        return value
+
+    @field_validator("LLM_TASK_MODELS")
+    @classmethod
+    def validate_task_models(cls, value: dict[str, str]) -> dict[str, str]:
+        from app.llm.types import Task
+
+        known = {task.value for task in Task}
+        unknown = sorted(set(value) - known)
+        if unknown:
+            raise ValueError(f"LLM_TASK_MODELS names unknown tasks: {', '.join(unknown)}")
         return value
 
     @field_validator("CORS_ORIGINS", mode="before")

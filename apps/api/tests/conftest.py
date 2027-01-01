@@ -6,6 +6,9 @@ import tempfile
 
 os.environ["DATABASE_URL"] = "sqlite+pysqlite:///:memory:"
 os.environ["CORS_ORIGINS"] = "[]"
+# No language model is installed in CI, and a test must never depend on one being installed here:
+# the stub answers every call deterministically.
+os.environ["LLM_BACKEND"] = "stub"
 # Tests train their own baseline model instead of relying on a local build artifact.
 os.environ["BASELINE_MODEL_PATH"] = os.path.join(tempfile.mkdtemp(prefix="caresentinel-model-"), "baseline-svc.pkl")
 

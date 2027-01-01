@@ -73,8 +73,17 @@ services:
       OIDC_JWKS_URL: http://keycloak:8080/realms/caresentinel/protocol/openid-connect/certs
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
       LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Ollama runs on the host, not in a container: a model in a container cannot use the Mac's
+      # GPU. With nothing installed the assistant falls back to deterministic answers.
+      LLM_BACKEND: ${LLM_BACKEND:-auto}
+      OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
+      LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
+      LLM_EMBEDDING_MODEL: ${LLM_EMBEDDING_MODEL:-nomic-embed-text}
     ports:
       - "8000:8000"
+    extra_hosts:
+      # Docker Desktop provides this; on Linux it has to be stated.
+      - "host.docker.internal:host-gateway"
     depends_on:
       db:
         condition: service_healthy

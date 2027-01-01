@@ -5,6 +5,7 @@ from fastapi import APIRouter, Depends
 from app.api.deps import get_optional_principal
 from app.api.routes.appointments import router as appointments_router
 from app.api.routes.assessments import router as assessments_router
+from app.api.routes.assistant import router as assistant_router
 from app.api.routes.audit import router as audit_router
 from app.api.routes.catalog import router as catalog_router
 from app.api.routes.clinical_record import router as clinical_record_router
@@ -37,5 +38,6 @@ api_router.include_router(labs_router)
 api_router.include_router(directory_router)
 api_router.include_router(appointments_router)
 api_router.include_router(queue_router)
+api_router.include_router(assistant_router)
 
 __all__ = ["api_router", "realtime_router"]

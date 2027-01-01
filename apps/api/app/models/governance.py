@@ -4,7 +4,20 @@ import uuid
 from datetime import datetime
 from enum import StrEnum
 
-from sqlalchemy import JSON, Boolean, DateTime, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint, func
+from sqlalchemy import (
+    JSON,
+    Boolean,
+    DateTime,
+    Enum,
+    Float,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
+    func,
+)
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -71,6 +84,39 @@ class InferenceLog(UUIDPrimaryKeyMixin, Base):
     canonical_condition_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("conditions.id", ondelete="SET NULL"), nullable=True
     )
+
+
+class LlmCall(UUIDPrimaryKeyMixin, Base):
+    """One language-model call: what was asked, what came back, how long it took.
+
+    Separate from `inference_logs`, which belongs to the symptom classifier and is shaped for
+    feature counts and a predicted condition. A generation has none of those and has tokens,
+    attempts and a task instead, and conflating the two would make both tables half-empty.
+
+    `prompt_redacted` and `output_redacted` are named for what they are: identifiers are removed
+    before anything is written here (see `app.llm.redaction`). `backend` records whether a model
+    answered at all, so an offline fallback can never be counted as a model's work.
+    """
+
+    __tablename__ = "llm_calls"
+    # The two questions asked of this table: how is each task behaving lately, and what failed.
+    __table_args__ = (Index("ix_llm_calls_task_created", "task", "created_at"),)
+
+    task: Mapped[str] = mapped_column(String(80), index=True, nullable=False)
+    model: Mapped[str] = mapped_column(String(160), index=True, nullable=False)
+    backend: Mapped[str] = mapped_column(String(40), nullable=False)
+    succeeded: Mapped[bool] = mapped_column(Boolean, nullable=False)
+    duration_ms: Mapped[float] = mapped_column(Float, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    prompt_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    completion_tokens: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    prompt_redacted: Mapped[str | None] = mapped_column(Text, nullable=True)
+    output_redacted: Mapped[str | None] = mapped_column(Text, nullable=True)
+    error_code: Mapped[str | None] = mapped_column(String(80), index=True, nullable=True)
+    error_detail: Mapped[str | None] = mapped_column(Text, nullable=True)
+    request_id: Mapped[str | None] = mapped_column(String(160), index=True, nullable=True)
+    metadata_json: Mapped[dict[str, object]] = mapped_column(JSON, nullable=False, default=dict)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
 
 
 class Consent(UUIDPrimaryKeyMixin, TimestampMixin, Base):

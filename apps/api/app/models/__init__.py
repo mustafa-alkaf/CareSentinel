@@ -56,7 +56,7 @@ from app.models.clinical_knowledge import (
     Symptom,
     WorkoutRecommendation,
 )
-from app.models.governance import Consent, ConsentType, DatasetVersion, InferenceLog, ModelVersion
+from app.models.governance import Consent, ConsentType, DatasetVersion, InferenceLog, LlmCall, ModelVersion
 from app.models.identity import PatientProfile, Role, User, UserRole
 from app.models.labs import LabOrder, LabOrderStatus, LabPriority, LabResult, ResultFlag
 from app.models.medication import AlertKind, AlertSeverity, Prescription, PrescriptionAlert, PrescriptionStatus

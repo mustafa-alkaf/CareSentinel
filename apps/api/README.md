@@ -32,6 +32,7 @@ app/core/         Settings, security (token validation), logging, middleware, te
 app/services/     Business logic: assessments, catalogue, identity provisioning, audit
 app/models/       SQLAlchemy models    app/schemas/   Pydantic request/response models
 app/ml/           Framework-independent inference for the baseline SVC model
+app/llm/          The model gateway: one way in for every language-model call
 alembic/          Migrations (the only way the schema changes)
 scripts/          Seed, import, audit and comparison commands
 ```
@@ -55,6 +56,7 @@ scripts/          Seed, import, audit and comparison commands
 | `GET /api/v1/queue?date=&practitioner_id=` | Staff |
 | `WS /api/v1/queue/events` | Staff (token sent as the first message) |
 | `GET /api/v1/model-versions`, `/dataset-versions` | Clinic admin, public health analyst |
+| `GET /api/v1/assistant/status` | Any signed-in user (per-task figures: clinic admin) |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.
@@ -72,6 +74,7 @@ All settings are environment variables (see `.env.example` and `app/core/config.
 | `OTEL_EXPORTER_OTLP_ENDPOINT` | Enables OpenTelemetry tracing when set |
 | `CLINIC_TIMEZONE` | IANA time zone of the clinic's schedules (timestamps are stored in UTC) |
 | `SYMPTOM_DATA_DIR`, `BASELINE_MODEL_PATH` | Location of the trusted baseline model and CSV data |
+| `LLM_BACKEND`, `OLLAMA_URL`, `LLM_MODEL` | The local language model; `auto` falls back to deterministic answers when none is installed ([docs/ai-assistant.md](../../docs/ai-assistant.md)) |
 
 ## Checks
 

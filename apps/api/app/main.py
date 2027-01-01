@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
 from app.db.session import engine
+from app.llm.gateway import get_gateway
 from app.schemas.health import RootResponse
 from app.services.condition_urgency import get_urgency_map
 from app.services.formulary import get_formulary
@@ -34,6 +35,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # broken clinical data.
     formulary, catalogue, red_flags = get_formulary(), get_catalogue(), get_ruleset()
     urgency = get_urgency_map()
+    # Asked once, here, rather than on the first request: with LLM_BACKEND=auto this is where the
+    # decision between a local model and the offline fallback is made, and it belongs in the log
+    # that says what this process is running.
+    assistant = get_gateway().health()
     logger.info(
         "application_started",
         extra={
@@ -42,6 +47,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             "lab_catalogue": catalogue.version,
             "red_flag_rules": red_flags.version,
             "condition_urgency": urgency.version,
+            "llm_backend": assistant.backend,
+            "llm_models": list(assistant.models),
+            "llm_missing_models": list(assistant.missing),
         },
     )
     yield

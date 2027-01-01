@@ -2,6 +2,7 @@
 
 import uuid
 from collections.abc import Callable
+from dataclasses import replace
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
@@ -16,6 +17,9 @@ from app.core.security import (
     get_token_verifier,
 )
 from app.db.session import get_db
+from app.llm.gateway import Gateway
+from app.llm.gateway import get_gateway as process_gateway
+from app.llm.recording import DatabaseRecorder
 from app.services.identity import sync_user
 
 bearer_scheme = HTTPBearer(auto_error=False, description="Keycloak access token")
@@ -71,7 +75,19 @@ def current_user_id(request: Request, principal: Annotated[Principal, Depends(ge
     return user_id
 
 
+def get_gateway(request: Request, db: Annotated[Session, Depends(get_db)]) -> Gateway:
+    """The model gateway for this request, logging its calls against this request's id.
+
+    The backend is chosen once per process (see `app.llm.gateway.get_gateway`); what is built per
+    request is the recorder, so that every call made while serving a request is traceable back to
+    it and lands in the same transaction.
+    """
+    request_id = getattr(request.state, "request_id", None)
+    return replace(process_gateway(), recorder=DatabaseRecorder(db, request_id=request_id))
+
+
 CurrentUserId = Annotated[uuid.UUID, Depends(current_user_id)]
 CurrentPrincipal = Annotated[Principal, Depends(get_current_principal)]
 OptionalPrincipal = Annotated[Principal | None, Depends(get_optional_principal)]
 DbSession = Annotated[Session, Depends(get_db)]
+LlmGateway = Annotated[Gateway, Depends(get_gateway)]
