@@ -1,7 +1,13 @@
 import { Card } from 'primereact/card';
 import { Tag } from 'primereact/tag';
 
-type Phase = { name: string; status: 'done' | 'in progress' | 'planned'; items: string[] };
+type Phase = {
+  name: string;
+  status: 'done' | 'in progress' | 'planned';
+  items: string[];
+  /** What "done" leaves out, where it leaves anything out. Said here rather than implied. */
+  note?: string;
+};
 
 const PHASES: Phase[] = [
   {
@@ -17,25 +23,31 @@ const PHASES: Phase[] = [
   },
   {
     name: '1 · Clinic core',
-    status: 'planned',
-    items: [
-      'Patients',
-      'Appointments and live queue',
-      'Visits',
-      'Prescriptions',
-      'Labs',
-      'FHIR API',
-    ],
+    status: 'done',
+    items: ['Patients', 'Appointments and live queue', 'Visits', 'Prescriptions', 'Labs'],
+    note: 'Synthea import and the FHIR read API were deferred: neither changes what the clinic can do, and both add a dependency to keep current.',
   },
   {
     name: '2 · Machine learning rebuild',
-    status: 'planned',
-    items: ['Deduplicated training', 'Calibrated top-3 results', 'Emergency red-flag rules'],
+    status: 'done',
+    items: [
+      'Deduplicated training',
+      'Calibrated top-3 results',
+      'Emergency red-flag rules',
+      'Model registry and a vignette benchmark',
+    ],
   },
   {
     name: '3 · AI clinical assistant',
-    status: 'planned',
-    items: ['Adaptive symptom interview', 'Pre-visit summary', 'Clinician copilot', 'AI scribe'],
+    status: 'done',
+    items: [
+      'Adaptive symptom interview',
+      'Triage decision, explained and cited',
+      'Pre-visit summary',
+      'Clinician copilot',
+      'AI scribe',
+    ],
+    note: 'Everything runs locally or not at all. With no local model installed the assistant says so and falls back to reviewed wording rather than writing anything.',
   },
   {
     name: '4 · Population health',
@@ -65,6 +77,7 @@ export default function RoadmapPage() {
                 <li key={item}>{item}</li>
               ))}
             </ul>
+            {phase.note && <p className="muted small">{phase.note}</p>}
           </Card>
         ))}
       </div>
