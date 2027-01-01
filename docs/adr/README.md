@@ -20,3 +20,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0014](0014-every-model-call-goes-through-one-gateway.md) | Every language-model call goes through one gateway, and an answer says where it came from | Accepted |
 | [0015](0015-retrieval-is-hybrid-and-exact.md) | Retrieval is hybrid and exact, and ranks in the application | Accepted |
 | [0016](0016-an-answer-is-shown-with-what-it-rests-on.md) | An answer is shown with what it rests on, or it is not shown | Accepted |
+| [0017](0017-the-model-neither-chooses-nor-words-a-question.md) | The model neither chooses nor words an interview question | Accepted |

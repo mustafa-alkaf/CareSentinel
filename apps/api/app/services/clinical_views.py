@@ -44,7 +44,7 @@ from app.services import clinical, labs, prescribing, triage
 from app.services.directory import display_name
 from app.services.lab_catalogue import get_catalogue
 from app.services.scheduling import local_date
-from app.services.triage_rules import Rule, get_ruleset
+from app.services.triage_rules import Rule, Ruleset, get_ruleset
 
 RECENT_ENCOUNTERS = 5
 # With only a set of observations recorded, most rules are undecided. Showing the few questions
@@ -196,6 +196,29 @@ def _rule_read(rule: Rule) -> RedFlagRuleRead:
     )
 
 
+def red_flag_view(
+    assessment: triage.RedFlagAssessment, ruleset: Ruleset, *, questions: int = RED_FLAG_QUESTIONS
+) -> RedFlagsRead:
+    """One assessment as the API reports it, wherever it was run.
+
+    The visit workspace and the symptom interview run the same rules over different evidence, and a
+    rule that fires has to read the same in both: the same title, the same advice, the same
+    ruleset version. One function, so they cannot drift apart.
+    """
+    return RedFlagsRead(
+        ruleset_version=assessment.ruleset_version,
+        level=assessment.level,
+        summary=assessment.summary(),
+        fired=[_rule_read(outcome.rule) for outcome in assessment.fired],
+        unanswered=[_rule_read(outcome.rule) for outcome in assessment.near_misses],
+        questions=[
+            RedFlagQuestionRead(key=question.key, text=question.text, level=question.level)
+            for question in assessment.questions[:questions]
+        ],
+        notice=ruleset.notice,
+    )
+
+
 def red_flags(patient: PatientProfile, vitals: VitalSigns | None, today: date) -> RedFlagsRead | None:
     """What the red-flag rules make of the observations recorded in this visit.
 
@@ -207,19 +230,7 @@ def red_flags(patient: PatientProfile, vitals: VitalSigns | None, today: date) -
         return None
     ruleset = get_ruleset()
     age = clinical.age_on(patient.date_of_birth, today)
-    assessment = triage.assess(triage.presentation_from_record(vitals, age), ruleset)
-    return RedFlagsRead(
-        ruleset_version=assessment.ruleset_version,
-        level=assessment.level,
-        summary=assessment.summary(),
-        fired=[_rule_read(outcome.rule) for outcome in assessment.fired],
-        unanswered=[_rule_read(outcome.rule) for outcome in assessment.near_misses],
-        questions=[
-            RedFlagQuestionRead(key=question.key, text=question.text, level=question.level)
-            for question in assessment.questions[:RED_FLAG_QUESTIONS]
-        ],
-        notice=ruleset.notice,
-    )
+    return red_flag_view(triage.assess(triage.presentation_from_record(vitals, age), ruleset), ruleset)
 
 
 def encounter_summaries(db: Session, encounters: list[Encounter]) -> list[EncounterSummary]:

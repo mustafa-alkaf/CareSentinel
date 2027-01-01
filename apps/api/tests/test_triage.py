@@ -263,6 +263,31 @@ def test_only_the_undecided_parts_of_a_condition_are_reported_as_missing():
     assert settled.is_true and settled.missing == frozenset()
 
 
+def test_an_observation_says_whether_a_person_can_report_it_themselves():
+    """An age or a duration is self-reported; a blood pressure needs a cuff. The rule file decides,
+    because the symptom interview has to know before it asks somebody at home for a number."""
+    ruleset = get_ruleset()
+    assert ruleset.observations["age_years"].self_reported
+    assert ruleset.observations["symptom_duration_hours"].self_reported
+    assert not ruleset.observations["systolic_bp"].self_reported
+    # Saying nothing means no, so a new observation is never asked of a patient by accident.
+    assert not _ruleset({"observation": "spo2", "at_most": 91}).observations["spo2"].self_reported
+
+
+def test_a_self_reported_flag_that_is_not_a_yes_or_a_no_is_a_mistake():
+    document = _document(
+        rules=[
+            {"id": "rf-t", "title": "T", "level": "emergency", "category": "c", "source": "src",
+             "rationale": "R.", "advice": "A.", "when": {"observation": "spo2", "at_most": 91}}
+        ],
+        observations=[
+            {"name": "spo2", "label": "Oxygen saturation", "unit": "%", "min": 40, "max": 100, "self_reported": "yes"}
+        ],
+    )  # fmt: skip
+    with pytest.raises(RulesetError, match="expected true or false"):
+        parse_ruleset(document)
+
+
 def test_an_observation_outside_its_plausible_range_is_ignored_rather_than_acted_on():
     ruleset = _ruleset({"observation": "spo2", "at_most": 91})
     assessment = triage.assess(Presentation(observations={"spo2": 9}), ruleset)

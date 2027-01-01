@@ -59,6 +59,8 @@ scripts/          Seed, import, audit, training and experiment commands
 | `GET /api/v1/model-versions`, `/dataset-versions` | Clinic admin, public health analyst |
 | `GET /api/v1/assistant/status` | Any signed-in user (per-task figures: clinic admin) |
 | `GET /api/v1/assistant/knowledge/search`, `POST /assistant/knowledge/ask` | Doctor, nurse |
+| `POST /api/v1/assistant/interview` | Patient (about themselves), doctor, nurse (`audience: clinician` is staff only) |
+| `GET /api/v1/assistant/interview/vocabulary` | Any signed-in user |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.

@@ -144,14 +144,27 @@ def test_an_unknown_age_says_unknown_rather_than_guessing():
 # --- The offline stub -----------------------------------------------------------------
 
 
+def _unwritten_task() -> Task:
+    """A task no feature has written an offline answer for yet, so the synthesised one is used.
+
+    Named this way round on purpose: as features land, each registers a real fallback, and this
+    test must follow them rather than assert against a task that now has one. When the last task
+    is claimed, there is nothing left for the synthesiser to do and the test skips itself.
+    """
+    for task in Task:
+        if task not in registered_tasks():
+            return task
+    pytest.skip("every task now has a written offline answer")
+
+
 def test_the_stub_answers_in_the_required_shape_without_a_model():
-    answer = ask(StubBackend()).ask(Task.SYMPTOM_EXTRACTION, [Message("user", "fever")], Extraction)
+    answer = ask(StubBackend()).ask(_unwritten_task(), [Message("user", "fever")], Extraction)
     assert isinstance(answer.value, Extraction)
     assert answer.value.urgency in {"routine", "soon", "urgent", "emergency"}
 
 
 def test_a_stub_answer_says_so_in_its_text_and_in_its_label():
-    answer = ask(StubBackend()).ask(Task.SYMPTOM_EXTRACTION, [Message("user", "fever")], Extraction)
+    answer = ask(StubBackend()).ask(_unwritten_task(), [Message("user", "fever")], Extraction)
     assert answer.is_real is False
     assert answer.completion.backend == "stub"
     assert answer.completion.is_real is False
@@ -160,8 +173,9 @@ def test_a_stub_answer_says_so_in_its_text_and_in_its_label():
 
 
 def test_the_stub_is_deterministic_so_a_test_run_twice_agrees_with_itself():
-    first = ask(StubBackend()).ask(Task.COPILOT_ANSWER, [Message("user", "why")], Extraction)
-    second = ask(StubBackend()).ask(Task.COPILOT_ANSWER, [Message("user", "why")], Extraction)
+    task = _unwritten_task()
+    first = ask(StubBackend()).ask(task, [Message("user", "why")], Extraction)
+    second = ask(StubBackend()).ask(task, [Message("user", "why")], Extraction)
     assert first.value == second.value
 
 

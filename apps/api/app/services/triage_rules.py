@@ -209,6 +209,12 @@ class ObservationSpec:
     unit: str
     minimum: float
     maximum: float
+    #: True when a person can answer this themselves: their age, how many weeks pregnant they are,
+    #: how long something has been going on. Everything else needs a cuff, a thermometer, an
+    #: oximeter or a glucose meter, so it may only be asked of somebody holding one — which is why
+    #: this defaults to False: an observation added here without a decision is not asked of a
+    #: patient, and a remembered or guessed vital sign is worse for the rules than a missing one.
+    self_reported: bool = False
 
     def accepts(self, value: float) -> bool:
         return self.minimum <= value <= self.maximum
@@ -298,6 +304,16 @@ def _number(value: Any, where: str, problems: list[str]) -> float | None:
         problems.append(f"{where}: expected a number, got {value!r}")
         return None
     return float(value)
+
+
+def _flag(value: Any, where: str, problems: list[str]) -> bool:
+    """An optional yes/no. Absent means no; anything that is not a boolean is a mistake, not a no."""
+    if value is None:
+        return False
+    if not isinstance(value, bool):
+        problems.append(f"{where}: expected true or false, got {value!r}")
+        return False
+    return value
 
 
 def _sequence(document: Mapping[str, Any], key: str, problems: list[str], *, required: bool = True) -> list[Any]:
@@ -403,6 +419,7 @@ def _parse_observations(document: Mapping[str, Any], problems: list[str]) -> dic
                 unit=_text(entry, "unit", where, problems),
                 minimum=minimum if minimum is not None else 0.0,
                 maximum=maximum if maximum is not None else 0.0,
+                self_reported=_flag(entry.get("self_reported"), f"{where}.self_reported", problems),
             )
     return observations
 

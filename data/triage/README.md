@@ -27,7 +27,8 @@ quietly switching a safety control off; see
 version: "2026.12"
 notice: "..."           # shown to anyone who sees a result from these rules
 sources: [...]          # id, title, publisher, optional https url
-observations: [...]     # name, label, unit, min, max  (min/max = the plausible range)
+observations: [...]     # name, label, unit, min, max  (min/max = the plausible range),
+                        #   optional self_reported
 facts: [...]            # name, label, question        (yes/no, about the person)
 symptoms: [...]         # name, label, question, optional dataset_column
 rules: [...]
@@ -108,6 +109,14 @@ it open.
 is treated as a recording error: it is dropped, which leaves the rules that need it *undecided*
 rather than letting a mistyped `9%` saturation fire an emergency, or a mistyped reading silence
 one. Dropped values are reported back in `ignored_observations`.
+
+`self_reported: true` marks an observation a person can answer about themselves without
+equipment: their age, how many weeks pregnant they are, how long something has been going on.
+Everything else needs a cuff, a thermometer, an oximeter or a glucose meter, so the symptom
+interview only asks a patient for the ones marked this way, and reports the rest as questions it
+could not ask. It defaults to **false**, which is the safe direction: an observation added here
+without a decision is never put to a patient, and a remembered or guessed vital sign is worse for
+the rules than a missing one.
 
 `news2_score` is taken from the record as it was computed at the time (see
 [`app/services/news2.py`](../../apps/api/app/services/news2.py)), never recomputed, so changing

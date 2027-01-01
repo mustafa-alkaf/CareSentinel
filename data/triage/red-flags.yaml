@@ -91,11 +91,14 @@ observations:
     unit: "years"
     min: 0
     max: 130
+    # Answerable by the person themselves, so the symptom interview may ask for it directly.
+    self_reported: true
   - name: age_months
     label: "Age"
     unit: "months"
     min: 0
     max: 1560
+    self_reported: true
   - name: respiratory_rate
     label: "Respiratory rate"
     unit: "breaths/min"
@@ -136,16 +139,19 @@ observations:
     unit: "weeks"
     min: 0
     max: 45
+    self_reported: true
   - name: symptom_duration_hours
     label: "How long the main complaint has lasted"
     unit: "hours"
     min: 0
     max: 87600
+    self_reported: true
   - name: onset_to_peak_minutes
     label: "Time from onset to worst severity"
     unit: "minutes"
     min: 0
     max: 43200
+    self_reported: true
 
 # Yes/no facts about the person, as opposed to a symptom they are feeling now. Each carries the
 # question to put to them, so an unanswered rule can say what it still needs.

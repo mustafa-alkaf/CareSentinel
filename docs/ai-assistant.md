@@ -123,6 +123,7 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/llm/stub.py`](../apps/api/app/llm/stub.py) | Deterministic offline answers and embeddings. |
 | [`app/llm/redaction.py`](../apps/api/app/llm/redaction.py) | What is removed before anything is written down. |
 | [`app/llm/recording.py`](../apps/api/app/llm/recording.py) | The `llm_calls` log and the figures read back from it. |
+| [`app/services/interview.py`](../apps/api/app/services/interview.py) | The adaptive symptom interview: reading a complaint, and what to ask next. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
 | [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
@@ -175,3 +176,41 @@ quotation that was matched to the question rather than read against it.
 
 How well any of this works is measured by [E2](e2-grounding.md), which asks 38 questions of the
 corpus and reports retrieval and grounding separately, because they fail separately.
+
+## The adaptive symptom interview
+
+`POST /api/v1/assistant/interview` asks the next question, given everything said so far. Send it
+with no replies to start; send back what it returns to continue. There is no interview on the
+server: each request carries the whole transcript, so an interview is reproducible from its
+transcript alone and a half-finished one is never left in a table with somebody's symptoms in it.
+
+The division of labour is the whole design
+([ADR 0017](adr/0017-the-model-neither-chooses-nor-words-a-question.md)):
+
+| Decision | Who makes it |
+|---|---|
+| What to ask next | The red-flag engine's question ordering — urgency first, then part-matched rules, then reach. |
+| How the question is worded | The `question` field in `red-flags.yaml`, verbatim. Never paraphrased at runtime. |
+| What the opening complaint means | A model, fenced: a name the rules do not declare is dropped and reported. |
+| The sentence above the question | A model, checked for a question mark and discarded if it has one. |
+| Whether a patient may be asked at all | The `self_reported` flag on the observation, which defaults to no. |
+
+Answers are `yes`, `no` or `unsure`, and `unsure` is an answer rather than a gap: the rule waiting
+on it stays undecided and is reported as undecided, and the question is not asked again. Folding it
+into "no" would silence a rule on the strength of somebody not knowing.
+
+An interview ends for one of three reasons, and only one of them is a complete history:
+
+| `stop_reason` | What happened | `history_is_complete` |
+|---|---|---|
+| `emergency` | A rule fired at emergency level. Stop asking; show its advice. | **false** |
+| `nothing_left_to_ask` | Every question that could change the answer was asked. | **true** |
+| `question_limit` | Ten questions, the cap. Past that, answers stop being careful. | **false** |
+
+That middle column matters more than it looks. Claiming a complete history tells the rules to treat
+every unasked symptom as absent, which lets them decide things they could not decide before. An
+emergency is the trap: when a rule fires the engine stops proposing questions, so "nothing left to
+ask" is true of every emergency and says nothing whatever about the history.
+
+With no model installed the complaint is matched word by word rather than read — strictly, so that
+"I feel awful" names nothing — and the reply says so. The questions are unaffected.
