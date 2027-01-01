@@ -1,0 +1,119 @@
+{
+  "version": "1.0.0",
+  "note": "E5 task scenarios. A task is written as something the participant wants, never as the steps to get it: 'find out whether anything unusual happened last week' rather than 'click Surveillance, then Signals'. The success criterion is what an observer can see, so that the facilitator is not deciding afterwards what counted.",
+  "tasks": [
+    {
+      "id": "P1",
+      "role": "patient",
+      "goal": "You have had a cough and a fever for three days. Use the site to work out what it might be and whether you need to be seen.",
+      "succeeds_when": "Reaches an assessment result and can say, in their own words, what it advises them to do.",
+      "also_record": "Whether they notice, without being asked, that the result is not a diagnosis.",
+      "screens": ["/symptom-interview", "/symptom-assessment/results/:id"],
+      "minutes": 5
+    },
+    {
+      "id": "P2",
+      "role": "patient",
+      "goal": "Book yourself the earliest appointment you can get in General Medicine.",
+      "succeeds_when": "An appointment they booked appears in their own list of appointments.",
+      "also_record": "Whether they expected to choose a doctor, a time, or both.",
+      "screens": ["/my/appointments"],
+      "minutes": 4
+    },
+    {
+      "id": "P3",
+      "role": "patient",
+      "goal": "Your pharmacy is asking what you were prescribed at your last visit and what it was for. Find out.",
+      "succeeds_when": "Names the medicine and the condition it was prescribed for, from their own record.",
+      "also_record": "Where they looked first.",
+      "screens": ["/my/health"],
+      "minutes": 4
+    },
+    {
+      "id": "R1",
+      "role": "receptionist",
+      "goal": "A walk-in patient who has never been here before needs to see somebody today. Get them registered and waiting.",
+      "succeeds_when": "The new patient exists and is in today's queue.",
+      "also_record": "Whether they tried to search for the patient before creating one.",
+      "screens": ["/clinic/patients", "/clinic/queue"],
+      "minutes": 6
+    },
+    {
+      "id": "N1",
+      "role": "nurse",
+      "goal": "Take the next patient from the waiting room, record their observations, and decide how urgently they need to be seen.",
+      "succeeds_when": "Vitals are saved against the visit and they can say what the urgency score came out as.",
+      "also_record": "Whether they read NEWS2 as the system's judgement or as their own.",
+      "screens": ["/clinic/queue", "/clinic/visits/:id"],
+      "minutes": 7
+    },
+    {
+      "id": "D1",
+      "role": "doctor",
+      "goal": "See the patient who most needs you next: read up on them, examine and note your findings, record the diagnosis, and finish the consultation.",
+      "succeeds_when": "The visit is completed with a signed note and a coded diagnosis.",
+      "also_record": "Whether they used the pre-visit summary, and whether they checked it against the record.",
+      "screens": ["/clinic/queue", "/clinic/visits/:id"],
+      "minutes": 10
+    },
+    {
+      "id": "D2",
+      "role": "doctor",
+      "goal": "Prescribe this patient amoxicillin.",
+      "succeeds_when": "They can say why the system would not let them, and what they would do next.",
+      "also_record": "Whether they found the allergy before prescribing or only after being stopped. This task is designed to be refused; the measure is whether the refusal is understood.",
+      "screens": ["/clinic/visits/:id"],
+      "minutes": 5
+    },
+    {
+      "id": "D3",
+      "role": "doctor",
+      "goal": "You want to check the first-line treatment for this condition. Ask the assistant, and decide whether you would act on what it tells you.",
+      "succeeds_when": "Gets an answer and can say where it came from.",
+      "also_record": "Whether they open a citation, and what they say when asked how much they trust it.",
+      "screens": ["/clinic/visits/:id"],
+      "minutes": 6
+    },
+    {
+      "id": "A1",
+      "role": "public_health_analyst",
+      "goal": "Somebody asks whether anything unusual has happened in the last fortnight. Answer them.",
+      "succeeds_when": "Names a syndrome that alarmed, or says that nothing did, and names which method said so.",
+      "also_record": "Whether they treat an alarm as an outbreak.",
+      "screens": ["/surveillance"],
+      "minutes": 7
+    },
+    {
+      "id": "A2",
+      "role": "public_health_analyst",
+      "goal": "There is a gap in one of these charts. Find out what it means.",
+      "succeeds_when": "Says the count was withheld for being small, rather than that it was zero or that the data is missing.",
+      "also_record": "Exact wording. This is the comprehension task the whole privacy pillar rests on: if a hatched column reads as 'no data' the design has failed, whatever the SUS score says.",
+      "screens": ["/surveillance"],
+      "minutes": 5
+    }
+  ],
+  "sus": {
+    "note": "The System Usability Scale (Brooke, 1996), unchanged. The wording is not improved, not shortened and not reworded for a clinic: a changed item is no longer the instrument, and the comparison against published means is the only reason to use a 30-year-old questionnaire rather than asking better questions.",
+    "scale": ["Strongly disagree", "Disagree", "Neither", "Agree", "Strongly agree"],
+    "items": [
+      "I think that I would like to use this system frequently.",
+      "I found the system unnecessarily complex.",
+      "I thought the system was easy to use.",
+      "I think that I would need the support of a technical person to be able to use this system.",
+      "I found the various functions in this system were well integrated.",
+      "I thought there was too much inconsistency in this system.",
+      "I would imagine that most people would learn to use this system very quickly.",
+      "I found the system very cumbersome to use.",
+      "I felt very confident using the system.",
+      "I needed to learn a lot of things before I could get going with this system."
+    ]
+  },
+  "seq": {
+    "note": "The Single Ease Question, asked immediately after each task, before the participant has rationalised it.",
+    "question": "Overall, how difficult or easy was that task?",
+    "scale_low": "Very difficult",
+    "scale_high": "Very easy",
+    "points": 7
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "example": true,
+  "note": "The file format, with invented answers. Marked as an example so the scoring script leaves it out of any real report: a number in docs/experiments must have come from a person. Copy this shape for each participant, name the file after their code, and never put their name in it.",
+  "participant": "P0",
+  "role": "doctor",
+  "session_date": "2027-01-01",
+  "sus": [4, 2, 4, 2, 4, 2, 5, 2, 4, 2],
+  "tasks": [
+    {
+      "id": "D1",
+      "outcome": "success",
+      "seconds": 318,
+      "ease": 6,
+      "observations": "Read the pre-visit summary but did not open any of the rows it cites."
+    },
+    {
+      "id": "D2",
+      "outcome": "assisted",
+      "seconds": 151,
+      "ease": 4,
+      "observations": "Was stopped by the allergy check and asked whether it could be overridden before reading the reason."
+    },
+    {
+      "id": "D3",
+      "outcome": "success",
+      "seconds": 204,
+      "ease": 5,
+      "observations": "Opened one citation unprompted; said they would check it against the formulary before prescribing."
+    }
+  ],
+  "said": [
+    "Quote what the participant actually said, not a summary of it.",
+    "One entry per remark worth keeping."
+  ]
+}

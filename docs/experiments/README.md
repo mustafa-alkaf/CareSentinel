@@ -12,6 +12,7 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 | [e3-detection.json](e3-detection.json) | `make detect-evaluate` (`python -m scripts.evaluate_detection --report …`) | [../e3-detection.md](../e3-detection.md) |
 | [e4-load.json](e4-load.json) | `make load` (`./scripts/run-load.sh`) | [../e4-load.md](../e4-load.md) |
 | [e4-load-busy.json](e4-load-busy.json) | `./scripts/run-load.sh --concurrency 40 --seconds 30 --report …` | [../e4-load.md](../e4-load.md) |
+| *(not yet run)* | `make usability` (`python -m scripts.score_usability --report …`) | [../e5-usability.md](../e5-usability.md) |
 
 The recorded E2 run has **no language model behind its grounding half**: none is installed on
 this machine, so those figures describe the offline template, and the file says so in
@@ -39,3 +40,8 @@ timing is a property of the machine, the database and everything else running on
 recorded on an Apple M3 with 16 GB against a temporary SQLite database, with the API, the database
 and the load generator all on that one machine. The comparison *between* endpoints is what the
 experiment is for and survives a change of machine; the absolute milliseconds do not.
+
+There is no `e5-usability.json` here, because the study has not been run: it needs participants, and
+`scripts/score_usability.py` exits non-zero rather than produce a report without them. The protocol,
+the tasks and the instruments are written and committed, which is the part that has to exist *before*
+the study rather than after it.

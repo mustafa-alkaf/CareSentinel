@@ -31,3 +31,11 @@ playwright-report/
 *.db
 apps/api/artifacts/
 apps/web/tests/e2e/.auth/
+
+# The local demo clinic built by scripts/run-demo.sh
+.demo/
+apps/web/public/demo.html
+
+# Usability study responses are participant data, even pseudonymous: only the example ships.
+data/usability/responses/*.json
+!data/usability/responses/example-*.json
