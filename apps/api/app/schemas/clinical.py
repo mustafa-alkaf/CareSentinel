@@ -19,6 +19,7 @@ from app.models.clinical import (
     NoteKind,
     NoteStatus,
 )
+from app.schemas.knowledge import RetrievedRead
 from app.schemas.labs import LabOrderRead
 from app.schemas.medication import PrescriptionRead
 
@@ -363,6 +364,36 @@ class PreVisitRead(BaseModel):
     #: Everything the model was shown, cited or not. No identifiers are in any of it.
     shown: list[FactRead]
     invented_numbers: list[str]
+    support: float
+    needs_review: bool
+    warnings: list[str]
+    backend: str
+    model: str
+    duration_ms: float
+
+
+class CopilotQuestion(BaseModel):
+    question: str = Field(min_length=3, max_length=600, description="What to ask about this patient")
+
+
+class CopilotRead(BaseModel):
+    """An answer about one patient, with the record rows and reference passages it cites.
+
+    The two kinds of citation are returned separately because they mean different things: a row of
+    the record is authoritative about this patient and about nothing else, and a corpus passage is
+    the reverse. An answer that cites one of each is the useful case, and the one worth seeing.
+    """
+
+    question: str
+    answer: str
+    answered: bool
+    #: no_sources, not_in_sources, unsupported, invented_a_number or model_failed. Null when answered.
+    unanswered: str | None
+    record: list[FactRead]
+    reference: list[RetrievedRead]
+    #: References of everything the model was shown, cited or not.
+    shown: list[str]
+    unsupported_numbers: list[str]
     support: float
     needs_review: bool
     warnings: list[str]

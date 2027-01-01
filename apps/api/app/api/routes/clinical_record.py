@@ -22,6 +22,8 @@ from app.schemas.clinical import (
     AllergyRead,
     AllergyUpdate,
     ClinicalSummary,
+    CopilotQuestion,
+    CopilotRead,
     DiagnosisRead,
     DiagnosisUpdate,
     EmergencyAccessCreate,
@@ -33,9 +35,10 @@ from app.schemas.clinical import (
     VitalSignsCreate,
     VitalSignsRead,
 )
+from app.schemas.knowledge import retrieved_read
 from app.schemas.labs import LabOrderRead
 from app.schemas.medication import PrescriptionRead, PrescriptionUpdate
-from app.services import clinical, clinical_views, prescribing, previsit
+from app.services import clinical, clinical_views, copilot, prescribing, previsit
 from app.services import patients as patient_service
 from app.services.clinical_access import decide, grant_emergency_access
 from app.services.emergency_access import present_grants
@@ -144,6 +147,42 @@ def _fact_read(fact: previsit.Fact) -> FactRead:
         title=fact.title,
         body=fact.body,
         record_id=fact.record_id,
+    )
+
+
+@router.post("/{patient_id}/copilot", response_model=CopilotRead, dependencies=[clinicians])
+def copilot_answer(
+    patient_id: UUID,
+    payload: CopilotQuestion,
+    db: DbSession,
+    gateway: LlmGateway,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+) -> CopilotRead:
+    """Answer a question about this patient from the reference data and their record together.
+
+    The two halves are cited separately, because they are authoritative for different things: a
+    row of the record is the only source for anything about this patient, and a corpus passage is
+    the only source for anything general. An answer resting on the record that states a figure the
+    record does not hold is refused rather than flagged.
+    """
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    answered = copilot.ask_about_patient(db, gateway, patient, payload.question)
+    return CopilotRead(
+        question=answered.question,
+        answer=answered.answer,
+        answered=answered.answered,
+        unanswered=answered.unanswered.value if answered.unanswered else None,
+        record=[_fact_read(fact) for fact in answered.record],
+        reference=[retrieved_read(item) for item in answered.reference],
+        shown=list(answered.shown),
+        unsupported_numbers=list(answered.unsupported_numbers),
+        support=round(answered.support, 3),
+        needs_review=answered.needs_review,
+        warnings=list(answered.warnings),
+        backend=answered.backend,
+        model=answered.model,
+        duration_ms=round(answered.duration_ms, 1),
     )
 
 

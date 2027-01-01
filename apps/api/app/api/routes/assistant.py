@@ -10,15 +10,14 @@ from fastapi import status as http_status
 from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, require_roles
 from app.core.security import Role
 from app.knowledge.answering import answer_from_corpus
-from app.knowledge.index import Retrieved, embedding_identity, index_status, search_knowledge
+from app.knowledge.index import embedding_identity, index_status, search_knowledge
 from app.llm.recording import task_stats
 from app.schemas.assistant import AssistantStatus, KnowledgeIndexRead, TaskStatsRead
 from app.schemas.knowledge import (
     GroundedAnswerRead,
     KnowledgeQuestion,
     KnowledgeSearchRead,
-    PassageRead,
-    RetrievedRead,
+    retrieved_read,
 )
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
@@ -118,7 +117,7 @@ def search(
     ]
     return KnowledgeSearchRead(
         query=found.query,
-        results=[_retrieved_read(item) for item in found.results],
+        results=[retrieved_read(item) for item in found.results],
         grounded=found.grounded,
         corpus_version=found.corpus_version,
         embedding_model=found.embedding_model,
@@ -151,8 +150,8 @@ def ask(payload: KnowledgeQuestion, db: DbSession, gateway: LlmGateway) -> Groun
         answer=grounded.answer,
         answered=grounded.answered,
         refusal=grounded.refusal.value if grounded.refusal else None,
-        citations=[_retrieved_read(item) for item in grounded.citations],
-        shown=[_retrieved_read(item) for item in grounded.shown],
+        citations=[retrieved_read(item) for item in grounded.citations],
+        shown=[retrieved_read(item) for item in grounded.shown],
         unsupported_numbers=list(grounded.unsupported_numbers),
         support=round(grounded.support, 3),
         needs_review=grounded.needs_review,
@@ -162,27 +161,4 @@ def ask(payload: KnowledgeQuestion, db: DbSession, gateway: LlmGateway) -> Groun
         backend=grounded.backend,
         model=grounded.model,
         duration_ms=round(grounded.duration_ms, 1),
-    )
-
-
-def _retrieved_read(item: Retrieved) -> RetrievedRead:
-    """One retrieved passage, with its citation and both the scores that found it."""
-    return RetrievedRead(
-        passage=PassageRead(
-            reference=item.passage.reference,
-            kind=item.passage.kind,
-            title=item.passage.title,
-            body=item.passage.body,
-            citation=item.passage.citation,
-            path=item.passage.path,
-            source_version=item.passage.source_version,
-            origin=item.passage.origin,
-            tags=list(item.passage.tags),
-        ),
-        score=round(item.score, 6),
-        cosine=round(item.cosine, 4),
-        bm25=round(item.bm25, 3),
-        vector_rank=item.vector_rank,
-        lexical_rank=item.lexical_rank,
-        matched_terms=list(item.matched_terms),
     )

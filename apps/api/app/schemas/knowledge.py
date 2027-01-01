@@ -1,6 +1,11 @@
 """What a knowledge search returns to a clinician, citations included."""
 
+from typing import TYPE_CHECKING
+
 from pydantic import BaseModel, Field
+
+if TYPE_CHECKING:  # a read model must not pull the retrieval code into every import of it
+    from app.knowledge.index import Retrieved
 
 
 class PassageRead(BaseModel):
@@ -91,3 +96,30 @@ class KnowledgeQuestion(BaseModel):
     question: str = Field(min_length=3, max_length=400)
     #: Restrict the passages considered to these kinds, e.g. `["drug", "interaction"]`.
     kind: list[str] | None = None
+
+
+def retrieved_read(item: "Retrieved") -> RetrievedRead:
+    """One retrieved passage, with its citation and both the scores that found it.
+
+    Here rather than in a route because two routes return retrieved passages — the reference
+    assistant and the clinician copilot — and a passage has to read identically in both.
+    """
+    return RetrievedRead(
+        passage=PassageRead(
+            reference=item.passage.reference,
+            kind=item.passage.kind,
+            title=item.passage.title,
+            body=item.passage.body,
+            citation=item.passage.citation,
+            path=item.passage.path,
+            source_version=item.passage.source_version,
+            origin=item.passage.origin,
+            tags=list(item.passage.tags),
+        ),
+        score=round(item.score, 6),
+        cosine=round(item.cosine, 4),
+        bm25=round(item.bm25, 3),
+        vector_rank=item.vector_rank,
+        lexical_rank=item.lexical_rank,
+        matched_terms=list(item.matched_terms),
+    )

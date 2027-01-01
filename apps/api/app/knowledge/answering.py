@@ -66,9 +66,17 @@ _NUMBER = re.compile(r"\d+(?:\.\d+)?")
 
 
 class Cited(Protocol):
-    """Anything an answer can rest on and be checked against: a corpus passage, a row of a
-    patient's record, a red-flag rule. The two checks below need its words and nothing else, and
-    stating that as a protocol is what lets one grounding discipline cover all three."""
+    """Anything an answer may rest on: a corpus passage, a row of a patient's record, a rule.
+
+    Two things make something citable, and they are the whole protocol. It has a **reference** that
+    resolves, so a claim can be traced back to it, and it has **words**, so a claim can be checked
+    against it. Stating that here rather than in each feature is what lets one grounding discipline
+    cover the reference assistant, the triage explanation, the pre-visit summary and the copilot —
+    including an answer that cites a corpus passage and a patient's allergy in the same sentence.
+    """
+
+    @property
+    def reference(self) -> str: ...
 
     @property
     def text(self) -> str: ...

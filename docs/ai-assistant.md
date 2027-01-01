@@ -128,6 +128,7 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/services/symptom_vocabulary.py`](../apps/api/app/services/symptom_vocabulary.py) | The rules' symptoms and the classifier's columns, merged without being flattened. |
 | [`app/services/triage_session.py`](../apps/api/app/services/triage_session.py) | One triage end to end: transcript, rules, classifier, explanation, record. |
 | [`app/services/previsit.py`](../apps/api/app/services/previsit.py) | The record as referenced facts, and a note about it that can be checked against them. |
+| [`app/services/copilot.py`](../apps/api/app/services/copilot.py) | One question over the corpus and one patient's record, cited from both. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
 | [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
@@ -302,3 +303,31 @@ follow from the source being a record rather than a corpus:
 When a gate fires, or no model is installed, the grouped record is returned on its own with the
 reason. That is not a degraded summary: it is the record, and it is what the screen shows beside
 the note in any case — which is again why the gates can be strict.
+
+## The clinician copilot
+
+`POST /api/v1/patients/{id}/copilot` answers a question about the patient in front of the
+clinician, from the corpus **and** that patient's record. The case it exists for needs both halves:
+"can she have ciprofloxacin?" is a question about the formulary *and* about this patient's
+allergies, and either half alone answers it wrongly in a different way — the formulary half misses
+the penicillin allergy, the record half misses that ciprofloxacin is not a penicillin.
+
+Both halves are the same kind of thing to the model: text under a reference that resolves. An
+answer cites `drug:ciprofloxacin` beside `allergy:<id>`, and the two come back separately because
+they are authoritative for different things — a record row about this patient and nothing else, a
+corpus passage about anything general and not about this patient.
+
+Three rules are particular to the copilot:
+
+- **The record half never leaves the care relationship.** The rows come from a patient the caller
+  has already been authorised for; nothing here loads a record by id or searches across patients.
+- **A number attributed to the record must be in the record.** Where an answer cites any row, an
+  unsupported number is refused; where it rests only on the corpus, the same number is flagged,
+  because refusing paraphrase there would refuse correct answers.
+- **Retrieval finding nothing is not an empty answer.** "What is she allergic to?" retrieves
+  nothing and is fully answerable, so an empty corpus half — including a corpus that was never
+  embedded — does not stop the question.
+
+With no model installed nothing is written, and the sources the question matched are returned and
+labelled. There is no template here: an answer is usually the join of a record row and a corpus
+entry, and a template cannot make that join.
