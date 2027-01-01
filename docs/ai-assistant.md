@@ -386,3 +386,16 @@ Everything grounded is rendered by the same components in
 warnings, the support figure, the record rows, the reference passages with their citation
 sentences, and a provenance line naming the backend, the model and how long it took. With no model
 installed that line says `no model installed` rather than nothing.
+
+The other three are in the visit workspace and on the patient's record, behind the same access gate
+as the record itself:
+
+| Where | What it does |
+|---|---|
+| **Before you start** | The pre-visit summary, asked for by a button rather than fetched on sight — it is a model call over somebody's record, and a page that made it on every load would be summarising patients nobody was about to see. The rows it was written from are shown whether or not a note survived its checks. |
+| **Ask about this patient** | The copilot. Record rows and reference passages are listed separately and labelled, and an answer resting on the record carries a tag saying so. |
+| **Draft from my notes** | The scribe, for the doctor who owns an open visit. The draft goes into *their* note editor only when they press the button, and it fills the sections they have not written — what they typed stays theirs. Saving and signing stay where they were. |
+
+None of the three writes anything. The scribe's hand-over is the one place where assistant output
+can reach the record, and it reaches it as an unsaved draft in the doctor's editor, which they then
+edit and sign themselves.

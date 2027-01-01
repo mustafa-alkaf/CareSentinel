@@ -12,6 +12,9 @@ import { useSession } from '../../../auth/useSession';
 import { emergencyAccessAvailable, errorMessage } from '../../../services/api';
 import { getMe } from '../../../services/queries';
 import { getMyPractitioner, runAppointmentAction } from '../../clinic/api';
+import { CopilotPanel } from '../../assistant/components/CopilotPanel';
+import { PreVisitPanel } from '../../assistant/components/PreVisitPanel';
+import { ScribeDialog } from '../../assistant/components/ScribeDialog';
 import { age, formatDateTime, formatTime, useClinicTimezone } from '../../clinic/time';
 import { getEncounter } from '../api';
 import { AllergyBanner } from '../components/AllergyPanel';
@@ -25,6 +28,7 @@ import { PrescribeDialog } from '../components/PrescribeDialog';
 import { RedFlagPanel } from '../components/RedFlagPanel';
 import { VitalsDialog } from '../components/VitalsDialog';
 import { vitalsSummary } from '../labels';
+import type { NoteInput } from '../types';
 
 export default function EncounterPage() {
   const { encounterId = '' } = useParams();
@@ -35,6 +39,10 @@ export default function EncounterPage() {
   const [vitalsOpen, setVitalsOpen] = useState(false);
   const [prescribing, setPrescribing] = useState(false);
   const [requestingTests, setRequestingTests] = useState(false);
+  const [scribing, setScribing] = useState(false);
+  // A token that changes with each hand-over, so the note editor remounts and picks the
+  // sections up instead of keeping the state it already had.
+  const [fromScribe, setFromScribe] = useState<{ values: NoteInput; token: number } | null>(null);
   const isDoctor = hasAnyRole(session.roles, ['doctor']);
 
   const encounter = useQuery({
@@ -106,17 +114,37 @@ export default function EncounterPage() {
         </p>
       )}
       <div className="encounter-grid">
-        <Card title="Notes">
-          <NotesSection
-            encounterId={visit.id}
-            notes={visit.notes}
-            currentUserId={me.data?.user_id ?? ''}
-            open={open}
-            timeZone={timeZone}
-            onChange={refresh}
-          />
-        </Card>
         <div className="stack">
+          <Card title="Notes">
+            {open && isDoctor && assigned && (
+              <div className="row-actions">
+                <Button
+                  label="Draft from my notes"
+                  icon="pi pi-sparkles"
+                  size="small"
+                  outlined
+                  onClick={() => setScribing(true)}
+                />
+              </div>
+            )}
+            <NotesSection
+              encounterId={visit.id}
+              notes={visit.notes}
+              currentUserId={me.data?.user_id ?? ''}
+              open={open}
+              timeZone={timeZone}
+              onChange={refresh}
+              prefill={fromScribe}
+            />
+          </Card>
+          <Card title="Ask about this patient">
+            <CopilotPanel patientId={visit.patient.id} />
+          </Card>
+        </div>
+        <div className="stack">
+          <Card title="Before you start">
+            <PreVisitPanel patientId={visit.patient.id} />
+          </Card>
           <Card title="Vital signs">
             {latest ? (
               <div className="stack">
@@ -204,6 +232,12 @@ export default function EncounterPage() {
           />
         </div>
       )}
+      <ScribeDialog
+        encounterId={visit.id}
+        visible={scribing}
+        onHide={() => setScribing(false)}
+        onUse={(values) => setFromScribe({ values, token: Date.now() })}
+      />
       <LabOrderDialog
         encounterId={visit.id}
         patientName={visit.patient.name}

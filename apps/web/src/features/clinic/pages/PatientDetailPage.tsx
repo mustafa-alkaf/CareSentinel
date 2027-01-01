@@ -12,6 +12,8 @@ import { errorMessage } from '../../../services/api';
 import { getPatient, getPatientAppointments } from '../api';
 import { AppointmentStatusTag } from '../components/AppointmentStatusTag';
 import { BookingPanel } from '../components/BookingPanel';
+import { CopilotPanel } from '../../assistant/components/CopilotPanel';
+import { PreVisitPanel } from '../../assistant/components/PreVisitPanel';
 import { AccessGate } from '../../record/components/AccessGate';
 import { ClinicalRecord } from '../../record/components/ClinicalRecord';
 import { age, formatDateTime, useClinicTimezone } from '../time';
@@ -84,6 +86,14 @@ export default function PatientDetailPage() {
         <section aria-labelledby="clinical-record">
           <h2 id="clinical-record">Clinical record</h2>
           <AccessGate patientId={p.id} timeZone={timeZone}>
+            <div className="two-column">
+              <Card title="Before the next visit">
+                <PreVisitPanel patientId={p.id} />
+              </Card>
+              <Card title="Ask about this patient">
+                <CopilotPanel patientId={p.id} />
+              </Card>
+            </div>
             <ClinicalRecord
               patientId={p.id}
               timeZone={timeZone}

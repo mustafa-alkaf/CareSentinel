@@ -6,7 +6,7 @@
  * showing a clinical assertion from an unnamed source. The types keep those fields required so a
  * component cannot quietly leave them out.
  */
-import type { RedFlags, UrgencyLevel } from '../record/types';
+import type { ClinicalSummary, RedFlags, UrgencyLevel } from '../record/types';
 
 export type Audience = 'patient' | 'clinician';
 export type Answer = 'yes' | 'no' | 'unsure';
@@ -144,6 +144,8 @@ export type Fact = {
 
 export type PreVisit = {
   patient_id: string;
+  /** The summary itself: the record grouped for the next consultation. Always present. */
+  record: ClinicalSummary;
   red_flags: RedFlags | null;
   note: string;
   written_by_model: boolean;

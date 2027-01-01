@@ -19,6 +19,11 @@ type Props = {
   open: boolean;
   timeZone: string;
   onChange: () => void;
+  /**
+   * Sections handed over from the scribe, with a token that changes each time one is handed over
+   * so the editor remounts and picks it up. Nothing here has been saved.
+   */
+  prefill?: { values: NoteInput; token: number } | null;
 };
 
 function SignedNote({
@@ -101,25 +106,37 @@ function SignedNote({
   );
 }
 
+/** Fills only the sections that are still empty: what the doctor has written stays theirs. */
+function filled(current: NoteInput, offered: NoteInput): NoteInput {
+  const merged = { ...current };
+  for (const section of NOTE_SECTIONS) {
+    if (!merged[section.key]?.trim()) merged[section.key] = offered[section.key] ?? '';
+  }
+  return merged;
+}
+
 function DraftEditor({
   encounterId,
   draft,
+  prefill,
   onChange,
 }: {
   encounterId: string;
   draft: Note | null;
+  prefill?: NoteInput | null;
   onChange: () => void;
 }) {
-  const [values, setValues] = useState<NoteInput>(
-    draft
+  const [values, setValues] = useState<NoteInput>(() => {
+    const saved = draft
       ? {
           subjective: draft.subjective ?? '',
           objective: draft.objective ?? '',
           assessment: draft.assessment ?? '',
           plan: draft.plan ?? '',
         }
-      : EMPTY,
-  );
+      : EMPTY;
+    return prefill ? filled(saved, prefill) : saved;
+  });
   const save = useMutation({
     mutationFn: async () =>
       draft ? saveNote(encounterId, draft.id, values) : createNote(encounterId, values),
@@ -210,6 +227,7 @@ export function NotesSection({
   open,
   timeZone,
   onChange,
+  prefill,
 }: Props) {
   const progress = notes.filter((n) => n.kind === 'progress');
   const signed = progress.filter((n) => n.status === 'signed');
@@ -232,9 +250,10 @@ export function NotesSection({
       )}
       {(open || draft) && (
         <DraftEditor
-          key={draft?.id ?? 'new'}
+          key={`${draft?.id ?? 'new'}:${prefill?.token ?? 0}`}
           encounterId={encounterId}
           draft={draft ?? null}
+          prefill={prefill?.values ?? null}
           onChange={onChange}
         />
       )}
