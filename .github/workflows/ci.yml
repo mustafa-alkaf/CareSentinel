@@ -41,6 +41,10 @@ jobs:
           cache: pip
           cache-dependency-path: apps/api/pyproject.toml
       - run: python -m pip install -e ".[dev]"
+      - name: Dependencies have no known vulnerabilities
+        # The package itself is not on PyPI and is reported as skipped, which is not a failure;
+        # everything it depends on is looked up against the Python advisory database.
+        run: pip-audit --progress-spinner off
       - run: ruff check .
       - run: ruff format --check .
       - run: mypy app scripts
@@ -88,6 +92,8 @@ jobs:
           cache: npm
           cache-dependency-path: apps/web/package-lock.json
       - run: npm ci --no-audit --no-fund
+      - name: Dependencies have no known high or critical vulnerabilities
+        run: npm audit --audit-level=high
       - run: npm run format:check
       - run: npm run lint
       - run: npm test

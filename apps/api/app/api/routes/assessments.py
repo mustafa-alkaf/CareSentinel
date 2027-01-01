@@ -6,6 +6,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.api.deps import PublicRateLimit
 from app.db.session import get_db
 from app.ml.exceptions import ModelMetadataError, ModelUnavailableError, NoRecognizedSymptomsError
 from app.models.assessment import Assessment
@@ -22,14 +23,14 @@ router = APIRouter(prefix="/assessments", tags=["assessments"])
 Db = Annotated[Session, Depends(get_db)]
 
 
-@router.post("", response_model=AssessmentShell, status_code=201)
+@router.post("", response_model=AssessmentShell, status_code=201, dependencies=[PublicRateLimit])
 def create(payload: AssessmentCreate, db: Db):
     item = create_shell(db, payload.session_identifier, payload.source, payload.disclaimer_acknowledged)
     db.commit()
     return AssessmentShell(assessment_id=item.id, status=item.status.value, started_at=item.started_at)
 
 
-@router.post("/predict", response_model=PredictionResponse)
+@router.post("/predict", response_model=PredictionResponse, dependencies=[PublicRateLimit])
 def predict(payload: PredictionRequest, db: Db):
     try:
         result = predict_and_persist(db, payload)

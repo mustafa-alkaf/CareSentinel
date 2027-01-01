@@ -9,7 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.api.clinical_support import clinical_errors, clinical_patient, current_user
-from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
+from app.api.deps import AssistantRateLimit, CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
 from app.core.security import Principal, Role
 from app.models.clinical import ClinicalNote, Encounter
 from app.schemas.clinical import (
@@ -99,7 +99,7 @@ def create_note(
     return _note_read(db, encounter, note, user_id)
 
 
-@router.post("/{encounter_id}/scribe", response_model=DraftNoteRead)
+@router.post("/{encounter_id}/scribe", response_model=DraftNoteRead, dependencies=[AssistantRateLimit])
 def scribe_draft(
     encounter_id: UUID,
     payload: ScribeRequest,

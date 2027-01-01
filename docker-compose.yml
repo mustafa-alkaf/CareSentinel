@@ -80,6 +80,9 @@ services:
       LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       LLM_EMBEDDING_MODEL: ${LLM_EMBEDDING_MODEL:-nomic-embed-text}
       SURVEILLANCE_DIGEST_KEY: ${SURVEILLANCE_DIGEST_KEY:-caresentinel-development-surveillance-key}
+      HTTPS_ONLY: ${HTTPS_ONLY:-false}
+      API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
+      RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
     ports:
       - "8000:8000"
     extra_hosts:

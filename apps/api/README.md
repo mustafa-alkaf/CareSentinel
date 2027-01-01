@@ -31,7 +31,8 @@ Open <http://127.0.0.1:8000/docs>. To call protected endpoints from Swagger, sig
 ```text
 app/api/routes/   HTTP endpoints (thin: validate, call a service, return a schema)
 app/api/deps.py   Authentication and role dependencies (require_roles)
-app/core/         Settings, security (token validation), logging, middleware, telemetry
+app/core/         Settings, security (token validation), logging, middleware, telemetry,
+                  response headers and rate limits
 app/services/     Business logic: assessments, catalogue, identity provisioning, audit,
                   and surveillance (de-identified counts against the syndrome definitions)
 app/models/       SQLAlchemy models    app/schemas/   Pydantic request/response models
@@ -95,6 +96,9 @@ All settings are environment variables (see `.env.example` and `app/core/config.
 | `CLINIC_TIMEZONE` | IANA time zone of the clinic's schedules (timestamps are stored in UTC) |
 | `SYMPTOM_DATA_DIR`, `BASELINE_MODEL_PATH` | Location of the trusted baseline model and CSV data |
 | `LLM_BACKEND`, `OLLAMA_URL`, `LLM_MODEL` | The local language model; `auto` falls back to deterministic answers when none is installed ([docs/ai-assistant.md](../../docs/ai-assistant.md)) |
+| `HTTPS_ONLY` | Send `Strict-Transport-Security`. Set it where something terminates TLS in front of the API; leaving it off on a laptop is deliberate ([app/core/headers.py](app/core/headers.py)) |
+| `API_DOCS_ENABLED` | Serve `/docs` and `/redoc`, which load Swagger UI from a CDN. `/openapi.json` is unaffected |
+| `RATE_LIMIT_ENABLED`, `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_ASSISTANT_REQUESTS`, `RATE_LIMIT_PUBLIC_REQUESTS` | Rate limits on the endpoints that occupy the local model and on the public symptom checker, counted per process ([app/core/limits.py](app/core/limits.py)) |
 | `SYNDROME_DEFINITIONS_PATH`, `SURVEILLANCE_DIGEST_KEY` | The reviewed syndrome definitions, and the key behind the digest that counts a visit once ([docs/surveillance.md](../../docs/surveillance.md)) |
 
 ## Checks

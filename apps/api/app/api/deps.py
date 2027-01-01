@@ -5,13 +5,15 @@ import uuid
 from collections.abc import Callable
 from dataclasses import replace
 from functools import lru_cache
+from time import monotonic
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session, sessionmaker
 
-from app.core.config import get_settings
+from app.core.config import Settings, get_settings
+from app.core.limits import Allowance, SlidingWindow
 from app.core.security import (
     KNOWN_ROLES,
     IdentityProviderUnavailableError,
@@ -134,6 +136,63 @@ def get_ranker() -> ConditionRanker:
             detail="The symptom model has not been built on this machine. Run `make train` to build it.",
         ) from error
 
+
+# --- Rate limiting ------------------------------------------------------------------------
+# Applied only where a request costs something real: the endpoints that occupy the local
+# language model, and the public symptom checker, which anybody can reach. See
+# `app/core/limits.py` for the mechanism and for what counting per process does not defend
+# against.
+
+ASSISTANT_LIMIT = "assistant"
+PUBLIC_LIMIT = "public"
+
+
+def build_rate_limits(settings: Settings) -> dict[str, SlidingWindow]:
+    """The named limiters for one process, built from configuration."""
+    window = settings.RATE_LIMIT_WINDOW_SECONDS
+    return {
+        ASSISTANT_LIMIT: SlidingWindow(Allowance(settings.RATE_LIMIT_ASSISTANT_REQUESTS, window)),
+        PUBLIC_LIMIT: SlidingWindow(Allowance(settings.RATE_LIMIT_PUBLIC_REQUESTS, window)),
+    }
+
+
+def _caller(request: Request, principal: Principal | None) -> str:
+    """What a caller is counted as.
+
+    A signed-in caller is their token's subject, so the limit follows the account and not the
+    network: a clinic behind one address is not one caller. Everybody else is their address,
+    which is all that is known about them — and which several people may share.
+    """
+    if principal is not None:
+        return f"sub:{principal.subject}"
+    return f"ip:{request.client.host if request.client else 'unknown'}"
+
+
+def within_rate_limit(name: str) -> Callable[..., None]:
+    """Refuse a caller who has asked too often, before any work is done for them."""
+
+    def dependency(
+        request: Request,
+        principal: Annotated[Principal | None, Depends(get_optional_principal)],
+    ) -> None:
+        if not get_settings().RATE_LIMIT_ENABLED:
+            return
+        limiter: SlidingWindow = request.app.state.rate_limits[name]
+        decision = limiter.check(_caller(request, principal), monotonic())
+        if decision.refused:
+            # The limit and the window are in the message: a caller who is being refused should
+            # not have to guess how long to wait, or read the source to find out.
+            raise HTTPException(
+                status.HTTP_429_TOO_MANY_REQUESTS,
+                f"Too many requests. This endpoint allows {limiter.allowance.description}.",
+                {"Retry-After": str(decision.retry_after)},
+            )
+
+    return dependency
+
+
+AssistantRateLimit = Depends(within_rate_limit(ASSISTANT_LIMIT))
+PublicRateLimit = Depends(within_rate_limit(PUBLIC_LIMIT))
 
 CurrentUserId = Annotated[uuid.UUID, Depends(current_user_id)]
 CurrentPrincipal = Annotated[Principal, Depends(get_current_principal)]

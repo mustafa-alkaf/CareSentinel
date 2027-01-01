@@ -9,8 +9,10 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import __version__
+from app.api.deps import build_rate_limits
 from app.api.router import api_router, realtime_router
 from app.core.config import get_settings
+from app.core.headers import install_security_headers
 from app.core.logging import configure_logging
 from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
@@ -73,8 +75,19 @@ app = FastAPI(
     debug=settings.APP_DEBUG,
     version=__version__,
     lifespan=lifespan,
+    # A page that loads Swagger UI from a CDN is a reasonable thing for a research preview to
+    # serve and an unreasonable one for a deployment, so it can be turned off without removing
+    # the schema that generates clients.
+    docs_url="/docs" if settings.API_DOCS_ENABLED else None,
+    redoc_url="/redoc" if settings.API_DOCS_ENABLED else None,
 )
 install_request_middleware(app)
+# Added after the request middleware, so it runs outside it: every reply gets the headers,
+# including one produced by an exception the handlers below never saw.
+install_security_headers(app, settings)
+# One set of counters per process, reachable from the dependency through `request.app`, so a
+# test can build an application with its own and not inherit another test's history.
+app.state.rate_limits = build_rate_limits(settings)
 if settings.CORS_ORIGINS:
     app.add_middleware(
         CORSMiddleware,

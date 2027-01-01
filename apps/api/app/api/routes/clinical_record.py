@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 
 from app.api.clinical_support import clinical_errors, clinical_patient, load_patient
-from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
+from app.api.deps import AssistantRateLimit, CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
 from app.core.security import Role
 from app.models.clinical import Allergy, Diagnosis, Encounter, VitalSigns
 from app.models.labs import LabOrder
@@ -104,7 +104,7 @@ def request_emergency_access(
 # --- Summary and timeline -------------------------------------------------------------
 
 
-@router.get("/{patient_id}/pre-visit", response_model=PreVisitRead, dependencies=[clinicians])
+@router.get("/{patient_id}/pre-visit", response_model=PreVisitRead, dependencies=[clinicians, AssistantRateLimit])
 def pre_visit(
     patient_id: UUID,
     db: DbSession,
@@ -150,7 +150,7 @@ def _fact_read(fact: previsit.Fact) -> FactRead:
     )
 
 
-@router.post("/{patient_id}/copilot", response_model=CopilotRead, dependencies=[clinicians])
+@router.post("/{patient_id}/copilot", response_model=CopilotRead, dependencies=[clinicians, AssistantRateLimit])
 def copilot_answer(
     patient_id: UUID,
     payload: CopilotQuestion,

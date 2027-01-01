@@ -11,7 +11,7 @@ import uuid
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi import status as http_status
 
-from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, SymptomRanker, require_roles
+from app.api.deps import AssistantRateLimit, CurrentPrincipal, DbSession, LlmGateway, SymptomRanker, require_roles
 from app.core.security import Role
 from app.core.time import utc_now
 from app.knowledge.corpus import Passage
@@ -66,7 +66,7 @@ def vocabulary() -> VocabularyRead:
 @router.post(
     "",
     response_model=InterviewTurnRead,
-    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE))],
+    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE)), AssistantRateLimit],
 )
 def turn(
     payload: InterviewRequest, principal: CurrentPrincipal, db: DbSession, gateway: LlmGateway
@@ -159,7 +159,7 @@ def _question_read(question: Question) -> InterviewQuestion:
 @router.post(
     "/decide",
     response_model=TriageRead,
-    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE))],
+    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE)), AssistantRateLimit],
 )
 def decide(
     payload: TriageRequest,

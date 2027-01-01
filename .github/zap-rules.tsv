@@ -1,0 +1,19 @@
+# OWASP ZAP baseline rules for CareSentinel (.github/workflows/security.yml).
+#
+# Format: rule id <TAB> action (WARN | FAIL | IGNORE) <TAB> a note saying why.
+# Anything not listed keeps ZAP's default, which for the baseline scan is WARN. A rule is set
+# to FAIL only where the project has decided the thing must never regress; it is set to IGNORE
+# only with a reason that would survive a reviewer reading it.
+#
+# Nothing is ignored because it is inconvenient. Where a finding is accepted, it is accepted
+# in docs/threat-model.md as well, where the accepting is visible.
+
+# --- Must not regress: the headers app/core/headers.py exists to send ---------------------
+10038	FAIL	Content Security Policy header is set on every reply; losing it is a regression.
+10020	FAIL	Anti-clickjacking (X-Frame-Options / frame-ancestors) is set on every reply.
+10021	FAIL	X-Content-Type-Options: nosniff is set on every reply.
+
+# --- Accepted, with the reason ------------------------------------------------------------
+10063	IGNORE	Permissions-Policy is reported as incomplete because ZAP expects a longer list; the directives that matter for an API with no camera, microphone, location or payment handler are set.
+10035	IGNORE	HSTS is only sent when HTTPS_ONLY is set, and this scan reaches the API over plain HTTP on a runner with no TLS terminator in front of it. See app/core/headers.py.
+10049	IGNORE	Cache-Control: no-store is set on API replies; ZAP also flags the documentation page, which holds nothing about anybody and is allowed to be cached.

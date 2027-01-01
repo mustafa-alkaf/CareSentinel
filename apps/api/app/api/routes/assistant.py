@@ -7,7 +7,7 @@ be able to ask. This is where it asks.
 from fastapi import APIRouter, Depends, HTTPException, Query
 from fastapi import status as http_status
 
-from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, require_roles
+from app.api.deps import AssistantRateLimit, CurrentPrincipal, DbSession, LlmGateway, require_roles
 from app.core.security import Role
 from app.knowledge.answering import answer_from_corpus
 from app.knowledge.index import embedding_identity, index_status, search_knowledge
@@ -87,7 +87,7 @@ def status(gateway: LlmGateway, principal: CurrentPrincipal, db: DbSession) -> A
 @router.get(
     "/knowledge/search",
     response_model=KnowledgeSearchRead,
-    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))],
+    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE)), AssistantRateLimit],
 )
 def search(
     db: DbSession,
@@ -135,7 +135,7 @@ def search(
 @router.post(
     "/knowledge/ask",
     response_model=GroundedAnswerRead,
-    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))],
+    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE)), AssistantRateLimit],
 )
 def ask(payload: KnowledgeQuestion, db: DbSession, gateway: LlmGateway) -> GroundedAnswerRead:
     """Answer a reference question from the corpus, with the passages it rests on.

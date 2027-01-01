@@ -30,6 +30,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
   "mypy>=1.14,<2",
+  # Checks the installed dependency tree against the Python advisory database. Run by CI on
+  # every push, so a dependency that becomes vulnerable is reported without anybody looking.
+  "pip-audit>=2.7,<3",
   "pytest>=8.3,<10",
   "ruff>=0.9,<1",
   "types-PyYAML>=6.0,<7",

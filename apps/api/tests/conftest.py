@@ -66,6 +66,11 @@ def client(db_session):
         yield db_session
 
     fastapi_app.dependency_overrides[get_db] = override_db
+    # Rate-limit counters live on the application, which is built once for the whole session.
+    # Without this, a test's allowance is whatever the tests before it left of it, and the order
+    # they run in is random.
+    for limiter in fastapi_app.state.rate_limits.values():
+        limiter.reset()
     with TestClient(fastapi_app) as test_client:
         yield test_client
     fastapi_app.dependency_overrides.pop(get_db, None)

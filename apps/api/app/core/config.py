@@ -92,9 +92,35 @@ class Settings(BaseSettings):
     # assistant; a deployment that would rather keep neither sets this to false.
     LLM_LOG_TEXT: bool = True
 
+    # Send HSTS, which is meaningless over plain HTTP and pins a browser to HTTPS for a host
+    # that may not serve it. A deployment behind a TLS terminator sets this; a laptop does not.
+    HTTPS_ONLY: bool = False
+    # FastAPI's interactive documentation loads Swagger UI from a CDN, which is why it has a
+    # content security policy of its own. A production deployment turns it off.
+    API_DOCS_ENABLED: bool = True
+
+    # Rate limits for the calls that occupy the local language model, and for the public
+    # symptom checker, which anybody can reach. Counted per process; see app/core/limits.py for
+    # what that does and does not defend against.
+    RATE_LIMIT_ENABLED: bool = True
+    RATE_LIMIT_WINDOW_SECONDS: float = 300.0
+    # Well above a person working quickly, well below a loop. A clinician asking the copilot
+    # every ten seconds for five minutes straight stays inside this.
+    RATE_LIMIT_ASSISTANT_REQUESTS: int = 30
+    # The anonymous symptom checker, keyed by network address, which is the only thing known
+    # about a caller who has not signed in.
+    RATE_LIMIT_PUBLIC_REQUESTS: int = 20
+
     # OpenTelemetry tracing is enabled only when an OTLP endpoint is configured.
     OTEL_EXPORTER_OTLP_ENDPOINT: str | None = None
     OTEL_SERVICE_NAME: str = "caresentinel-api"
+
+    @field_validator("RATE_LIMIT_ASSISTANT_REQUESTS", "RATE_LIMIT_PUBLIC_REQUESTS")
+    @classmethod
+    def validate_allowance(cls, value: int) -> int:
+        if value < 1:
+            raise ValueError("A rate limit must permit at least one request; set RATE_LIMIT_ENABLED=false to disable")
+        return value
 
     @field_validator("CLINIC_TIMEZONE")
     @classmethod
