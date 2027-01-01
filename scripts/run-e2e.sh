@@ -47,6 +47,7 @@ export LLM_BACKEND="${LLM_BACKEND:-stub}"
   .venv/bin/python -m scripts.import_symptom_catalog >/dev/null
   .venv/bin/python -m scripts.import_icd10 >/dev/null
   .venv/bin/python -m scripts.seed_demo_clinic
+  .venv/bin/python -m scripts.seed_surveillance --days 120 >/dev/null
 )
 
 echo "▸ Starting the API"

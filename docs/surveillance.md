@@ -93,6 +93,33 @@ An alarm is recorded in `outbreak_signals` with its method, parameters, count, b
 
 A day before the clinic was recording is not a day on which nobody came. `recording_since()` floors each stream's lead-in at its own first recorded day, so a detector with less history than it needs returns no score instead of a guess, and a new installation raises nothing in its first weeks.
 
+## The analyst's screens
+
+`/surveillance`, for the public health analyst and the clinic administrator. One filter row —
+syndrome, stream, breakdown, day or week, how far back — scoping everything below it: three figures
+(counted, withheld, alarms), the series, the signals and the definitions.
+
+The chart is inline SVG, one series, so there is no charting dependency and no legend to read.
+Three things it is careful about:
+
+- **A withheld count is drawn as a hatched full-height column, not as a missing bar.** A
+  zero-height bar would stand for "nobody came" and "we are not saying" alike, and telling those
+  apart is the entire reason the blank carries a reason.
+- **An alarm is a marker *and* a label**, in the accessible name of the bar, in the read-out line
+  and in the table — never the colour alone.
+- **Every number is reachable without the chart.** The table view is the chart's accessible twin,
+  and it is the only form the breakdown is shown in: summing a column with withheld cells in it
+  would produce a number nobody can stand behind.
+
+Choosing the interview stream withdraws the district breakdown and says why, rather than offering
+it and then refusing it.
+
+`python -m scripts.seed_surveillance` writes a generated history — the same simulator E3 is
+measured with — so the screens have a baseline, a weekend pattern and one outbreak to look at. It
+is fabricated and says so: the digests are random and the counts come from a Poisson generator. A
+real clinic's surveillance makes for a dull demonstration, and inventing the demonstration is
+honest in a way that dressing up real counts would not be.
+
 ## Configuration
 
 | Setting | Default | Notes |
@@ -102,4 +129,4 @@ A day before the clinic was recording is not a day on which nobody came. `record
 
 ## Still to come
 
-Short-range forecasting, the analyst dashboard and map, an outbreak simulator, and the E3 experiment: detection rate, time to detection, false alarms per month, and how much of each is lost to suppression. A Farrington-style seasonal baseline needs years of history this clinic does not have; the simulator is how E3 will get a series long enough to ask the question.
+Short-range forecasting, and a map — which needs district boundaries this project does not have, so the geography is a table for now. The remaining measurement is: a comparison of this C1/C2/C3 implementation against the `surveillance` R package's `earsC` on the same input, to confirm the arithmetic agrees with the reference. A Farrington-style seasonal baseline needs years of history this clinic does not have.

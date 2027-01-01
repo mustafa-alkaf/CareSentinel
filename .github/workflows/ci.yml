@@ -141,6 +141,7 @@ jobs:
           python -m scripts.import_symptom_catalog
           python -m scripts.import_icd10
           python -m scripts.seed_demo_clinic
+          python -m scripts.seed_surveillance --days 120
           nohup uvicorn app.main:app --port 8000 > api.log 2>&1 &
           for i in $(seq 1 30); do curl -sf http://127.0.0.1:8000/api/v1/health && break; sleep 1; done
       - name: Run Playwright

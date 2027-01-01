@@ -14,6 +14,8 @@ fi
 if [ "${SEED_DEMO_DATA:-0}" = "1" ]; then
   echo "Seeding the demonstration clinic (fictional people only)"
   python -m scripts.seed_demo_clinic
+  echo "Seeding a surveillance history (generated counts; describes nobody)"
+  python -m scripts.seed_surveillance
 fi
 
 exec "$@"

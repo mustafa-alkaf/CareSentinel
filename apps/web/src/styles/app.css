@@ -608,3 +608,154 @@ label {
 .assistant-answer {
   white-space: pre-wrap;
 }
+
+/* --- Surveillance ------------------------------------------------------- */
+
+.mt-3 {
+  margin-top: 1rem;
+}
+
+/* One filter row above everything it scopes, never a filter inside a chart card. */
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.filters__wide {
+  min-width: 15rem;
+}
+
+.stat-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.stat__figure {
+  font-size: 2.1rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--text);
+  /* Proportional figures on a standalone number: tabular digits read loose at this size. */
+  font-variant-numeric: proportional-nums;
+}
+
+.definitions {
+  list-style: none;
+  padding: 0;
+}
+.definitions li + li {
+  margin-top: 1rem;
+  border-top: 1px solid #e6ecee;
+  padding-top: 1rem;
+}
+.definitions p {
+  margin: 0.2rem 0;
+}
+
+/* --- The chart ---------------------------------------------------------- */
+/*
+ * Slot 1 of the validated categorical palette for the series, the fixed status red for an alarm,
+ * on this app's white card surface. Validated at 2 slots: CVD ΔE 24.8, normal-vision ΔE 33.4,
+ * both clear of their floors, and both above 3:1 against #ffffff.
+ */
+.viz {
+  --viz-series: #257de0;
+  --viz-alarm: #dc3c3d;
+  --viz-grid: #e6ecee;
+  --viz-axis: #cfd8da;
+  --viz-ink: #536b72;
+  --viz-withheld: #c4cfd3;
+}
+.viz-plot {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.viz-grid {
+  stroke: var(--viz-grid);
+  stroke-width: 1;
+}
+.viz-axis {
+  stroke: var(--viz-axis);
+  stroke-width: 1;
+}
+.viz-tick {
+  fill: var(--viz-ink);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.viz-peak {
+  fill: var(--text);
+  font-size: 11px;
+  font-weight: 600;
+}
+.viz-bar {
+  fill: var(--viz-series);
+}
+.viz-alarm {
+  fill: var(--viz-alarm);
+}
+.viz-withheld-ground {
+  fill: #f6f8f9;
+}
+.viz-withheld-line {
+  stroke: var(--viz-withheld);
+  stroke-width: 2;
+}
+.viz-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+.viz-hit:hover,
+.viz-hit:focus-visible {
+  fill: rgba(37, 125, 224, 0.08);
+  outline: none;
+}
+.viz-readout {
+  min-height: 1.5rem;
+  margin: 0.25rem 0 0.5rem;
+}
+.viz-note {
+  color: #8a5300;
+}
+.viz-key {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding: 0;
+  margin: 0;
+  font-size: 0.85rem;
+  color: #536b72;
+}
+.viz-key li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+.viz-swatch {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  flex: 0 0 auto;
+}
+.viz-swatch--bar {
+  background: #257de0;
+}
+.viz-swatch--withheld {
+  background: repeating-linear-gradient(45deg, #f6f8f9 0 3px, #c4cfd3 3px 5px);
+}
+.viz-swatch--alarm {
+  background: #dc3c3d;
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  border-radius: 0;
+}
+
+@media print, (forced-colors: active) {
+  .viz-bar {
+    fill: CanvasText;
+  }
+}

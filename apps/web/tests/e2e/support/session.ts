@@ -25,6 +25,7 @@ export const USERS = {
   nurse: { username: 'nurse.demo', name: 'Priya Nair', roles: ['nurse'] },
   reception: { username: 'reception.demo', name: 'Lucas Silva', roles: ['receptionist'] },
   admin: { username: 'admin.demo', name: 'Mei Chen', roles: ['clinic_admin'] },
+  analyst: { username: 'analyst.demo', name: 'Noor Haddad', roles: ['public_health_analyst'] },
 } satisfies Record<string, DemoUser>;
 
 const base64url = (value: string | Buffer) => Buffer.from(value).toString('base64url');

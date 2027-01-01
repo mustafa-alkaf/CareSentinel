@@ -19,6 +19,7 @@ python -m scripts.import_symptom_catalog  # clinical catalogue from data/symptom
 python -m scripts.import_icd10            # ICD-10-CM codes from data/icd10cm (needed for diagnoses)
 python -m scripts.seed_demo_clinic   # optional: fictional demo clinic
 python -m scripts.detect                  # run the outbreak detectors over yesterday's counts
+python -m scripts.seed_surveillance       # optional: a generated surveillance history for the screens
 uvicorn app.main:app --reload --port 8000
 ```
 

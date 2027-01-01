@@ -70,6 +70,17 @@ export const NAVIGATION: NavSection[] = [
     ],
   },
   {
+    label: 'Population health',
+    items: [
+      {
+        label: 'Surveillance',
+        icon: 'pi pi-chart-line',
+        path: '/surveillance',
+        roles: ['public_health_analyst', 'clinic_admin'],
+      },
+    ],
+  },
+  {
     label: 'Administration',
     items: [
       {

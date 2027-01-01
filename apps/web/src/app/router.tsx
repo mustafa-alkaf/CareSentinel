@@ -25,6 +25,7 @@ const NotFound = lazy(() =>
 const Account = lazy(() => import('../features/account/AccountPage'));
 const AuditLog = lazy(() => import('../features/admin/AuditLogPage'));
 const Roadmap = lazy(() => import('../features/roadmap/RoadmapPage'));
+const Surveillance = lazy(() => import('../features/surveillance/pages/SurveillancePage'));
 const Patients = lazy(() => import('../features/clinic/pages/PatientsPage'));
 const PatientDetail = lazy(() => import('../features/clinic/pages/PatientDetailPage'));
 const Queue = lazy(() => import('../features/clinic/pages/QueuePage'));
@@ -67,6 +68,14 @@ export function AppRouter() {
             element={
               <RequireAuth>
                 <Account />
+              </RequireAuth>
+            }
+          />
+          <Route
+            path="surveillance"
+            element={
+              <RequireAuth roles={['public_health_analyst', 'clinic_admin']}>
+                <Surveillance />
               </RequireAuth>
             }
           />
