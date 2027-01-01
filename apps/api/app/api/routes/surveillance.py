@@ -1,0 +1,101 @@
+"""Population health, as seen from outside the clinic.
+
+Everything under `/surveillance` is de-identified at rest (ADR 0019) and suppressed on the way out
+(ADR 0020). The route's only job is to make sure the second one cannot be skipped: it reads the
+true series, passes it through `suppress` with the threshold from the reviewed definitions file,
+and returns the published form. There is no parameter that turns that off, and no endpoint that
+returns a `Series`.
+"""
+
+from datetime import date, timedelta
+from typing import Annotated
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from sqlalchemy.orm import Session
+
+from app.api.deps import require_roles
+from app.core.security import Role
+from app.core.time import utc_now
+from app.db.session import get_db
+from app.models.surveillance import ALL_PRESENTATIONS, EventSource
+from app.schemas.surveillance import CountSeries, SurveillanceDefinitions, SyndromeRead
+from app.services import counts
+from app.services.scheduling import local_date
+from app.services.syndromes import SyndromeCatalogue, get_syndromes
+
+#: The longest span one request may ask for. Not a performance limit: a very long window asked for
+#: by district is a table wide enough to start differencing its own margins.
+MAX_DAYS = 400
+
+router = APIRouter(
+    prefix="/surveillance",
+    tags=["population health"],
+    dependencies=[Depends(require_roles(Role.PUBLIC_HEALTH_ANALYST, Role.CLINIC_ADMIN))],
+)
+Db = Annotated[Session, Depends(get_db)]
+Definitions = Annotated[SyndromeCatalogue, Depends(get_syndromes)]
+
+
+@router.get("/definitions", response_model=SurveillanceDefinitions)
+def definitions(catalogue: Definitions):
+    """What every count in this API was counted under. Read this before reading a series."""
+    return SurveillanceDefinitions(
+        version=catalogue.version,
+        notice=catalogue.notice,
+        age_bands=list(catalogue.bands),
+        minimum_count=catalogue.privacy.minimum_count,
+        syndromes=[
+            SyndromeRead(
+                key=syndrome.key,
+                label=syndrome.label,
+                definition=syndrome.definition,
+                symptoms=[sorted(clause) for clause in syndrome.clauses],
+                icd10=list(syndrome.icd10),
+            )
+            for syndrome in catalogue.syndromes
+        ],
+    )
+
+
+@router.get("/counts", response_model=CountSeries)
+def count_series(
+    db: Db,
+    catalogue: Definitions,
+    syndrome: str = Query(ALL_PRESENTATIONS, description="A syndrome key, or all_presentations"),
+    starting: date | None = Query(None, description="First day; defaults to 90 days before ending"),
+    ending: date | None = Query(None, description="Last day; defaults to today"),
+    source: EventSource | None = Query(None, description="Triage only, visits only, or both"),
+    interval: counts.Interval = Query(counts.Interval.DAY),
+    dimension: counts.Dimension | None = Query(None, description="Break each bucket down by one of these"),
+):
+    """A syndrome over time, suppressed.
+
+    A count of zero is a count; a count below the publishable minimum is `null` with the reason
+    beside it, and so is whichever other count would otherwise give it away.
+    """
+    if syndrome != ALL_PRESENTATIONS and syndrome not in catalogue.keys:
+        raise HTTPException(status_code=404, detail=f"{syndrome!r} is not a syndrome in {catalogue.version}")
+
+    last = ending or local_date(utc_now())
+    first = starting or last - timedelta(days=89)
+    if first > last:
+        raise HTTPException(status_code=422, detail="the series ends before it starts")
+    if (last - first).days + 1 > MAX_DAYS:
+        raise HTTPException(status_code=422, detail=f"ask for at most {MAX_DAYS} days at a time")
+    if dimension is counts.Dimension.DISTRICT and source is EventSource.TRIAGE:
+        raise HTTPException(
+            status_code=422,
+            detail="a triage has no district: nobody has been identified when it is recorded",
+        )
+
+    true = counts.series(
+        db,
+        syndrome=syndrome,
+        starting=first,
+        ending=last,
+        source=source,
+        interval=interval,
+        dimension=dimension,
+    )
+    published = counts.suppress(true, minimum_count=catalogue.privacy.minimum_count)
+    return CountSeries.of(published, definitions_version=catalogue.version)

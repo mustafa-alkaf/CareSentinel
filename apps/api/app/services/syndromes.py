@@ -113,6 +113,13 @@ class SyndromeCatalogue:
     def keys(self) -> tuple[str, ...]:
         return tuple(syndrome.key for syndrome in self.syndromes)
 
+    @property
+    def bands(self) -> tuple[str, ...]:
+        """Every age band's label, in order, as `band` would report it."""
+        bounds = self.age_bands
+        spans = [f"{lower}-{upper - 1}" for lower, upper in zip(bounds, bounds[1:], strict=False)]
+        return (*spans, f"{bounds[-1]}+")
+
     def labels(self) -> dict[str, str]:
         return {syndrome.key: syndrome.label for syndrome in self.syndromes}
 

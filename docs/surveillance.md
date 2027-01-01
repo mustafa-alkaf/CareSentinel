@@ -47,6 +47,27 @@ The count is written in the same transaction as the thing it counts — `POST /a
 
 This is deliberately unlike the model-call log, which commits on its own connection ([ADR 0014](adr/0014-every-model-call-goes-through-one-gateway.md)): that is a fact about a model and survives a failed request, whereas a surveillance count is a claim about a presentation that happened.
 
+## Reading the counts back
+
+Two endpoints, both restricted to the public health analyst and the clinic administrator:
+
+| Endpoint | What it gives |
+| --- | --- |
+| `GET /api/v1/surveillance/definitions` | The syndrome definitions, the age bands, the notice and the publishable minimum — what every number was counted under |
+| `GET /api/v1/surveillance/counts` | One syndrome over time: `syndrome`, `starting`, `ending`, `source`, `interval` (day or week) and one optional `dimension` (district, age band, sex or urgency) |
+
+Counting and publishing are separate functions, and the separation is the design ([ADR 0020](adr/0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md)). `counts.series()` reads the true numbers, with every bucket present including the empty ones, because a series with holes in it cannot be fed to a baseline. `counts.suppress()` is a pure function that turns a series into what may leave the API:
+
+1. **Zero is published.** A reader who cannot tell "nobody came" from "we are not saying" cannot read the series.
+2. **A count between one and the minimum is withheld**, with the reason beside it rather than as a bare `null`.
+3. **Where a bucket's total is published and exactly one group was withheld, the smallest published group goes too** — otherwise the first is the total minus the rest. This is the rule that is usually missing, and without it the table is suppressed while the numbers are still one subtraction away.
+
+Detection and the experiments will run on the true series; only the API suppresses. That is what lets E3 run the same algorithm on both and report what the protection cost. There is no parameter that turns it off and no endpoint that returns a true series; a test asserts that `suppress=false`, `minimum_count=1` and `raw=1` change nothing.
+
+A few things are narrowed rather than solved, and are worth saying plainly: one dimension may be asked for at a time, never two crossed; a triage series cannot be asked for by district, because it has none; a request covers at most 400 days. Differencing two *different* breakdowns of the same day is still possible, and defending against it properly needs a query budget or calibrated noise — out of scope for one clinic's analyst, and said here rather than implied.
+
+Aggregating to weeks is the cheap way to pay less for suppression: the same data that withholds seven daily counts withholds none of the weekly one. Every published series reports how many counts it withheld, so a chart can say so instead of looking like a quiet month.
+
 ## Configuration
 
 | Setting | Default | Notes |
@@ -56,4 +77,4 @@ This is deliberately unlike the model-call log, which commits on its own connect
 
 ## Still to come
 
-De-identified daily counts with small-number suppression on publication (ADR 0020), detection (EARS C1/C2/C3, CUSUM, a seasonal baseline) writing to `outbreak_signals`, short-range forecasting, the analyst dashboard and map, an outbreak simulator, and the E3 experiment: detection rate, time to detection, false alarms per month, and how much of each is lost to suppression.
+Detection (EARS C1/C2/C3, CUSUM, a seasonal baseline) writing to `outbreak_signals`, short-range forecasting, the analyst dashboard and map, an outbreak simulator, and the E3 experiment: detection rate, time to detection, false alarms per month, and how much of each is lost to suppression.

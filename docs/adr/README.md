@@ -23,3 +23,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0017](0017-the-model-neither-chooses-nor-words-a-question.md) | The model neither chooses nor words an interview question | Accepted |
 | [0018](0018-an-explanation-cannot-change-the-decision-it-explains.md) | An explanation cannot change the decision it explains | Accepted |
 | [0019](0019-a-surveillance-event-carries-no-way-back-to-the-patient.md) | A surveillance event carries no way back to the patient | Accepted |
+| [0020](0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md) | Detection runs on true counts, and suppression happens on publication | Accepted |

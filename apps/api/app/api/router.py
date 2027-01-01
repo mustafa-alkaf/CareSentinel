@@ -20,6 +20,7 @@ from app.api.routes.patients import router as patients_router
 from app.api.routes.platform import router as platform_router
 from app.api.routes.queue import realtime_router
 from app.api.routes.queue import router as queue_router
+from app.api.routes.surveillance import router as surveillance_router
 from app.api.routes.terminology import router as terminology_router
 
 # Every API request with a bearer token is authenticated (and audited); invalid tokens are always rejected.
@@ -41,5 +42,6 @@ api_router.include_router(appointments_router)
 api_router.include_router(queue_router)
 api_router.include_router(assistant_router)
 api_router.include_router(interview_router)
+api_router.include_router(surveillance_router)
 
 __all__ = ["api_router", "realtime_router"]

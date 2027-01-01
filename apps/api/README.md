@@ -66,6 +66,7 @@ scripts/          Seed, import, audit, training and experiment commands
 | `POST /api/v1/patients/{id}/copilot` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/encounters/{id}/scribe` | The doctor on that visit, while it is open |
 | `POST /api/v1/assistant/interview/decide` | Patient (about themselves), doctor, nurse |
+| `GET /api/v1/surveillance/definitions`, `/surveillance/counts` | Public health analyst, clinic admin |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.
@@ -84,6 +85,7 @@ All settings are environment variables (see `.env.example` and `app/core/config.
 | `CLINIC_TIMEZONE` | IANA time zone of the clinic's schedules (timestamps are stored in UTC) |
 | `SYMPTOM_DATA_DIR`, `BASELINE_MODEL_PATH` | Location of the trusted baseline model and CSV data |
 | `LLM_BACKEND`, `OLLAMA_URL`, `LLM_MODEL` | The local language model; `auto` falls back to deterministic answers when none is installed ([docs/ai-assistant.md](../../docs/ai-assistant.md)) |
+| `SYNDROME_DEFINITIONS_PATH`, `SURVEILLANCE_DIGEST_KEY` | The reviewed syndrome definitions, and the key behind the digest that counts a visit once ([docs/surveillance.md](../../docs/surveillance.md)) |
 
 ## Checks
 
