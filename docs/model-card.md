@@ -8,7 +8,7 @@ nothing a person is told.
 | | What it is | Decides what | Status |
 |---|---|---|---|
 | **Red-flag rules** | 47 deterministic rules over 61 symptoms, each citing a public source | The **floor** under every urgency | The thing that actually makes triage safe |
-| **Condition knowledge base** | A naive-Bayes ranking over 90 conditions and 1,164 findings, combined from three public sources | **What the public assessment answers**, or that it cannot | Built and wired in; the floors are set by hand and not yet measured |
+| **Condition knowledge base** | A naive-Bayes ranking over 90 conditions and 1,164 findings, combined from three public sources | **What the public assessment answers**, or that it cannot | Built, wired in, and measured on held-out patients ([E6](e6-conditions.md)) |
 | **Symptom classifier** | Logistic regression + isotonic calibration over 132 binary symptoms, 41 conditions | Nothing any more. Kept as the measured baseline | Trained, evaluated, and superseded |
 | **Local language model** | Llama 3.1 8B via Ollama, through one gateway | Wording, extraction and summarising — never a decision | Implemented; **never run on a real model** on this machine |
 
@@ -154,14 +154,33 @@ separate the leaders fastest, chosen by greedy information gain.
 Every candidate it returns carries the findings that argued for it and the sources the condition is
 known from, so a rank is never a bare number.
 
+### How it was evaluated
+
+[E6](e6-conditions.md) ranked DDXPlus's held-out patients and scored the result. It replaced three
+hand-set claims with measurements, and contradicted one piece of the code:
+
+| | Before E6 | After E6 |
+|---|---|---|
+| Refusing on one finding | a judgement call | answering there is wrong at rank 1 **51.1%** of the time |
+| `MINIMUM_FINDINGS = 2` | chosen by hand | the score crosses zero **exactly there** under top-3 |
+| `MINIMUM_DIVERGENCE = 0.02` | "a number a usability study should argue with" | **never fires**; an untested guard, now labelled as one |
+| The likelihood floors | hand-set | a 27-setting sweep moves the error by **one point**; defaults kept |
+
+On the **134,529-patient held-out test split**, given a patient's full recorded interview it
+reaches top-1 **0.955** and top-3 **0.993**. Given three findings — closer to how a person uses
+it — top-1 is **0.747** and top-3 **0.924**; given two, **0.585** and **0.813**.
+
+**Read those numbers with the caveat attached.** DDXPlus supplied this knowledge base's priors and
+most of its likelihoods, so its held-out split measures self-consistency rather than external
+validity, on synthetic patients from a rule-based simulator. And the 41 conditions that came from
+the profile-based source — every condition in the app that has educational guidance attached —
+have **no patients in DDXPlus at all**, so none of these figures describe them.
+
 ### What it is not
 
-Not trained, and not yet measured. The likelihood floors for unlisted findings
-(`UNLISTED_LIKELIHOOD_ESTIMATED`, `UNLISTED_LIKELIHOOD_PROFILES`), the shrinkage, and the divergence
-threshold were **set by hand** to make a set of clinical pictures come out sensibly. That is
-hand-tuning, and it is recorded as such. DDXPlus ships a held-out test split of 134,530 patients
-with ground truth *and* differentials; until `rank()` is evaluated against it, the thresholds in
-this component are **asserted, not demonstrated**. That evaluation is E6 and has not been run.
+Not trained, and not validated on anybody real. `UNLISTED_LIKELIHOOD_PROFILES`, the floor governing
+those 41 conditions, **cannot be measured by E6** and remains hand-set. No clinician has reviewed
+the crosswalk, whose own file records `"reviewed_by": "nobody"`.
 
 ### Where it fails, known today
 

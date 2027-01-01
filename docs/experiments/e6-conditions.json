@@ -1,0 +1,168 @@
+{
+  "experiment": "E6",
+  "question": "Do the hand-set thresholds in the condition ranking survive contact with held-out patients?",
+  "split": "test",
+  "patients_read": 134529,
+  "recorded_at": "2027-01-01T16:02:16.422972+00:00",
+  "python": "3.12.7",
+  "knowledge_base": {
+    "built_from": {
+      "ddxplus_patients": 1025602,
+      "ddxplus_conditions": 49,
+      "columbia_diseases": 134,
+      "columbia_occurrences": 33724,
+      "symptom_disease_conditions": 41,
+      "symptom_disease_profiles": 304
+    },
+    "conditions": 90,
+    "evidence": 1164,
+    "with_a_frequency_source": 49,
+    "minimum_likelihood": 0.01,
+    "crosswalk_reviewed_by": "nobody"
+  },
+  "caveat": "DDXPlus supplied this knowledge base's prevalence priors and most of its likelihoods, so its held-out split measures whether the ranking recovers the process that generated it. The patients are synthetic, produced by a rule-based simulator; no real person and no real case mix is in here. The 41 conditions that came from the profile-based source do not appear in these patients at all, so none of these numbers say anything about them. A number here is evidence the arithmetic works and that one setting beats another. It is not evidence that the thing works on patients.",
+  "coverage": {
+    "patients": 134529,
+    "evidence_items_offered": 2697504,
+    "evidence_items_recognised": 2697504,
+    "share_recognised": 1.0,
+    "median_offered_per_patient": 20,
+    "median_recognised_per_patient": 20
+  },
+  "full_interview": {
+    "tuning": {
+      "unlisted_estimated": 0.005,
+      "unlisted_profiles": 0.1,
+      "shrinkage": 4.0,
+      "minimum_divergence": 0.02,
+      "minimum_findings": 2
+    },
+    "counts": {
+      "patients_read": 134529,
+      "pathology_in_knowledge_base": 134529,
+      "with_at_least_one_usable_finding": 134529,
+      "answered": 134529,
+      "abstained": 0,
+      "answered_but_truth_not_in_five": 107
+    },
+    "of_patients_the_ranking_answered": {
+      "top_1": 0.9553,
+      "top_3": 0.9931,
+      "top_5": 0.9992
+    },
+    "of_every_evaluable_patient": {
+      "answered_and_top_1": 0.9553,
+      "answered_and_top_3": 0.9931,
+      "answered_and_top_5": 0.9992,
+      "abstained": 0.0
+    },
+    "findings_used": {
+      "mean": 18.96,
+      "median": 18,
+      "none_at_all": 0
+    },
+    "divergence": {
+      "mean": 0.9285,
+      "median": 0.9453
+    },
+    "pathologies_not_in_the_knowledge_base": {}
+  },
+  "by_findings_given": [
+    {
+      "findings_given": 1,
+      "abstained": 1.0,
+      "answered": 0,
+      "top_1_when_answered": 0.0,
+      "top_3_when_answered": 0.0,
+      "top_1_of_all_evaluable": 0.0,
+      "top_1_interval_when_answered": [
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "findings_given": 2,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.585,
+      "top_3_when_answered": 0.8132,
+      "top_1_of_all_evaluable": 0.585,
+      "top_1_interval_when_answered": [
+        0.5823,
+        0.5876
+      ]
+    },
+    {
+      "findings_given": 3,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.7469,
+      "top_3_when_answered": 0.9238,
+      "top_1_of_all_evaluable": 0.7469,
+      "top_1_interval_when_answered": [
+        0.7446,
+        0.7493
+      ]
+    },
+    {
+      "findings_given": 4,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.8309,
+      "top_3_when_answered": 0.9465,
+      "top_1_of_all_evaluable": 0.8309,
+      "top_1_interval_when_answered": [
+        0.8289,
+        0.8329
+      ]
+    },
+    {
+      "findings_given": 5,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.8671,
+      "top_3_when_answered": 0.9473,
+      "top_1_of_all_evaluable": 0.8671,
+      "top_1_interval_when_answered": [
+        0.8652,
+        0.8689
+      ]
+    },
+    {
+      "findings_given": 8,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.9096,
+      "top_3_when_answered": 0.9631,
+      "top_1_of_all_evaluable": 0.9096,
+      "top_1_interval_when_answered": [
+        0.9081,
+        0.9111
+      ]
+    },
+    {
+      "findings_given": 12,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.9318,
+      "top_3_when_answered": 0.9905,
+      "top_1_of_all_evaluable": 0.9318,
+      "top_1_interval_when_answered": [
+        0.9305,
+        0.9332
+      ]
+    },
+    {
+      "findings_given": 20,
+      "abstained": 0.0,
+      "answered": 134529,
+      "top_1_when_answered": 0.9518,
+      "top_3_when_answered": 0.999,
+      "top_1_of_all_evaluable": 0.9518,
+      "top_1_interval_when_answered": [
+        0.9506,
+        0.9529
+      ]
+    }
+  ]
+}

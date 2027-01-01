@@ -59,7 +59,7 @@ const PHASES: Phase[] = [
     name: '5 · Hardening and evaluation',
     status: 'in progress',
     items: ['Load and security testing', 'Usability study', 'Accessibility audit'],
-    note: 'Who may call what is now read off the API itself rather than kept in a table beside it, so a route cannot be added without either a guard or a written reason for having none. Every screen is audited for accessibility in a browser; the first run failed on all of them, mostly on colours the component library ships. The load test found the forecast endpoint refitting its model twenty times per request and a connection pool that ran out under four times the realistic load; both are fixed, and the API now serves 2.7 times the requests it did. The usability study is written and waiting on participants.',
+    note: 'Who may call what is now read off the API itself rather than kept in a table beside it, so a route cannot be added without either a guard or a written reason for having none. Every screen is audited for accessibility in a browser; the first run failed on all of them, mostly on colours the component library ships. The load test found the forecast endpoint refitting its model twenty times per request and a connection pool that ran out under four times the realistic load; both are fixed, and the API now serves 2.7 times the requests it did. The symptom ranking was then measured against 134,530 held-out patients: answering from a single symptom puts the wrong condition first half the time, which is why it refuses to. The usability study is written and waiting on participants.',
   },
 ];
 

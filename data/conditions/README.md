@@ -66,3 +66,16 @@ says `none` so that this is visible rather than assumed.
 - **Naive Bayes assumes findings are independent given the condition**, which is false. Crushing
   pain and pain radiating to the jaw are not independent observations. What that costs is
   calibration: a posterior of 0.9 is a ranking signal, not a 90% chance.
+
+## What has been measured
+
+[E6](../../docs/e6-conditions.md) ranked DDXPlus's held-out patients and reported the result:
+top-1 **0.747** from three findings, **0.585** from two, and **0.955** given a patient's whole
+recorded interview, over all 134,529 of them. It also settled two of the thresholds above — the two-finding floor is where
+the score changes sign, and the divergence threshold never fires at all — and found that the
+likelihood floors move the error by about one point across their entire grid.
+
+Those numbers come from the split of the simulator that supplied this knowledge base's priors and
+most of its likelihoods, so they measure self-consistency, not whether it works on people. **The 41
+conditions from the profile-based source have no patients in DDXPlus**, which means every condition
+in the app with educational guidance attached is, as of today, unmeasured.

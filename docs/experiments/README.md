@@ -13,6 +13,15 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 | [e4-load.json](e4-load.json) | `make load` (`./scripts/run-load.sh`) | [../e4-load.md](../e4-load.md) |
 | [e4-load-busy.json](e4-load-busy.json) | `./scripts/run-load.sh --concurrency 40 --seconds 30 --report …` | [../e4-load.md](../e4-load.md) |
 | *(not yet run)* | `make usability` (`python -m scripts.score_usability --report …`) | [../e5-usability.md](../e5-usability.md) |
+| [e6-conditions.json](e6-conditions.json) | `make conditions-evaluate` (`python -m scripts.evaluate_condition_kb --split test …`) | [../e6-conditions.md](../e6-conditions.md) |
+| [e6-conditions-sweep.json](e6-conditions-sweep.json) | `make conditions-sweep` (`… --split validate --sweep`) | [../e6-conditions.md](../e6-conditions.md) |
+
+The E6 runs are on **synthetic patients from the same simulator that supplied the knowledge
+base's priors and most of its likelihoods**, so they measure self-consistency on a genuinely
+held-out sample rather than external validity, and they say nothing at all about the 41 conditions
+that came from the profile-based source — those patients do not exist in DDXPlus. The sweep is run
+on the validation split and the test split is run once, with the setting the sweep chose; the
+script refuses `--sweep --split test` for that reason.
 
 The recorded E2 run has **no language model behind its grounding half**: none is installed on
 this machine, so those figures describe the offline template, and the file says so in

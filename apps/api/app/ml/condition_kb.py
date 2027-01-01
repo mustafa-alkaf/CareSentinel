@@ -63,13 +63,47 @@ SHRINKAGE_OBSERVATIONS = 4.0
 
 #: How much the evidence must move the ranking before an answer is offered at all. The Jensen-
 #: Shannon divergence between the prior and the posterior, in bits, where 0 is "the findings
-#: changed nothing" and 1 is "they changed everything". Chosen by hand, and the one number here
-#: that a usability study should argue with rather than a statistician.
+#: changed nothing" and 1 is "they changed everything".
+#:
+#: **E6 found that this threshold never fires.** Across 8,000 held-out DDXPlus patients the median
+#: divergence from a single finding is already 0.93, and every value from 0.0 to 0.1 produced
+#: identical results in every regime. It is kept because a finding from the profile-based half of
+#: the knowledge base could in principle leave the posterior flat where a DDXPlus evidence key
+#: never does — but that is a guard which has not been shown to do anything, not a tuned
+#: parameter, and it should be described that way. See docs/e6-conditions.md.
 MINIMUM_DIVERGENCE = 0.02
 
 #: Below this many findings nothing is offered regardless of divergence: one finding can move a
 #: posterior a long way and still be a single symptom, which is not a presentation.
+#:
+#: **E6 put this number where the evidence does.** On held-out patients, with a wrong answer
+#: counted as three times as costly as an abstention, answering from one finding scores -0.26 and
+#: answering from two scores +0.24 against top-3 — the sign change lands exactly here. Judged
+#: against top-1 instead, three would be the right floor; the product shows a ranked differential
+#: of five with a probability on each, so top-3 is the claim being scored. Both figures are
+#: reported in docs/e6-conditions.md so the choice of criterion can be argued with.
 MINIMUM_FINDINGS = 2
+
+
+@dataclass(frozen=True)
+class Tuning:
+    """The five numbers above, in one place, so they can be varied rather than edited.
+
+    Every one of them was chosen by hand to make a handful of clinical pictures come out sensibly.
+    That is a defensible way to get started and an indefensible way to finish, so they are a value
+    a caller passes in: the evaluation in `app/services/condition_eval.py` sweeps them on the
+    DDXPlus validation split and reports the result on the held-out test split. The defaults are
+    the hand-set ones until that sweep says otherwise.
+    """
+
+    unlisted_estimated: float = UNLISTED_LIKELIHOOD_ESTIMATED
+    unlisted_profiles: float = UNLISTED_LIKELIHOOD_PROFILES
+    shrinkage: float = SHRINKAGE_OBSERVATIONS
+    minimum_divergence: float = MINIMUM_DIVERGENCE
+    minimum_findings: int = MINIMUM_FINDINGS
+
+
+DEFAULT_TUNING = Tuning()
 
 
 def _normalise_finding(name: str) -> str:
@@ -101,7 +135,7 @@ class Condition:
     def from_profiles(self) -> bool:
         return self.profiles is not None
 
-    def likelihood(self, finding: str) -> float:
+    def likelihood(self, finding: str, tuning: Tuning = DEFAULT_TUNING) -> float:
         """P(finding | this condition), shrunk if it rests on very few observations.
 
         Shrinkage applies only to a likelihood that was actually **observed**. A finding the build
@@ -113,12 +147,12 @@ class Condition:
         different hat.
         """
         if finding not in self.likelihoods:
-            return UNLISTED_LIKELIHOOD_PROFILES if self.from_profiles else UNLISTED_LIKELIHOOD_ESTIMATED
+            return tuning.unlisted_profiles if self.from_profiles else tuning.unlisted_estimated
         value = self.likelihoods[finding]
         if not self.from_profiles or self.profiles is None:
             return value
         weight = self.profiles
-        return (value * weight + 0.5 * SHRINKAGE_OBSERVATIONS) / (weight + SHRINKAGE_OBSERVATIONS)
+        return (value * weight + 0.5 * tuning.shrinkage) / (weight + tuning.shrinkage)
 
 
 @dataclass(frozen=True)
@@ -308,6 +342,7 @@ def rank(
     absent: list[str] | None = None,
     limit: int = 5,
     knowledge_base: KnowledgeBase | None = None,
+    tuning: Tuning = DEFAULT_TUNING,
 ) -> Ranking:
     """Rank conditions by P(condition | findings), or say there is not enough to rank them.
 
@@ -331,11 +366,11 @@ def rank(
         log_probability = math.log(priors[condition.id])
         reasons: list[tuple[float, str]] = []
         for finding in used:
-            likelihood = condition.likelihood(finding)
+            likelihood = condition.likelihood(finding, tuning)
             log_probability += math.log(likelihood)
             reasons.append((likelihood, finding))
         for finding in denied_used:
-            log_probability += math.log(max(1e-6, 1.0 - condition.likelihood(finding)))
+            log_probability += math.log(max(1e-6, 1.0 - condition.likelihood(finding, tuning)))
         posteriors[condition.id] = log_probability
         support[condition.id] = sorted(reasons, reverse=True)
 
@@ -348,16 +383,16 @@ def rank(
     by_id = base.by_id
     ordered = sorted(posterior.items(), key=lambda pair: -pair[1])
 
-    enough = len(used) >= MINIMUM_FINDINGS and divergence >= MINIMUM_DIVERGENCE
+    enough = len(used) >= tuning.minimum_findings and divergence >= tuning.minimum_divergence
     reason = ""
     if not used:
         reason = "No recognised findings were given, so there is nothing to reason from."
-    elif len(used) < MINIMUM_FINDINGS:
+    elif len(used) < tuning.minimum_findings:
         reason = (
             f"Only {len(used)} finding was given. One symptom is consistent with too much to "
             "narrow down, however confident a model would look about it."
         )
-    elif divergence < MINIMUM_DIVERGENCE:
+    elif divergence < tuning.minimum_divergence:
         reason = (
             "These findings barely change which conditions are likely, so any ranking would be "
             "reporting how common things are rather than anything about this presentation."

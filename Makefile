@@ -60,6 +60,14 @@ usability: ## Score E5 from data/usability/responses (refuses to report a study 
 conditions: ## Fetch the external datasets and rebuild data/conditions (the condition knowledge base)
 	cd $(API) && .venv/bin/python -m scripts.fetch_conditions && .venv/bin/python -m scripts.build_condition_kb
 
+conditions-evaluate: ## E6 — measure the condition ranking on DDXPlus's held-out test split
+	cd $(API) && .venv/bin/python -m scripts.evaluate_condition_kb --split test \
+		--out ../../docs/experiments/e6-conditions.json
+
+conditions-sweep: ## E6 — sweep the ranking thresholds on the validation split (never on test)
+	cd $(API) && .venv/bin/python -m scripts.evaluate_condition_kb --split validate --limit 8000 --sweep \
+		--out ../../docs/experiments/e6-conditions-sweep.json
+
 baseline: ## Retrain the baseline symptom classifier and check its reference predictions
 	cd $(API) && .venv/bin/python -m scripts.train_baseline && .venv/bin/python -m scripts.check_baseline_predictions
 
