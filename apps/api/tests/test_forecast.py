@@ -142,7 +142,7 @@ def test_the_interval_is_reported_against_the_coverage_it_claims():
 
     assert measured.claimed == 0.9
     assert measured.coverage > 0.75, "nominally 90%; a long way below that would be a broken interval"
-    assert 'claimed_coverage' in measured.as_dict()
+    assert "claimed_coverage" in measured.as_dict()
 
 
 def test_a_series_too_short_to_hold_any_of_it_back_is_refused():
