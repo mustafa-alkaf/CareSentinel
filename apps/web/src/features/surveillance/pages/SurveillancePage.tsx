@@ -9,6 +9,7 @@ import { SelectButton } from 'primereact/selectbutton';
 import { DIMENSION_LABEL, STREAM_LABEL, getCounts, getDefinitions, getSignals } from '../api';
 import { CountsChart, type ChartPoint } from '../components/CountsChart';
 import { CountsTable } from '../components/CountsTable';
+import { ForecastPanel } from '../components/ForecastPanel';
 import { SignalsTable } from '../components/SignalsTable';
 import type { Dimension, Interval, Stream } from '../types';
 
@@ -201,6 +202,10 @@ export default function SurveillancePage() {
             </p>
           </>
         )}
+      </Card>
+
+      <Card title="The next week, if nothing changes" className="mt-3">
+        <ForecastPanel syndrome={syndrome} {...(stream === 'all' ? {} : { source: stream })} />
       </Card>
 
       <Card title="What the detectors said" className="mt-3">

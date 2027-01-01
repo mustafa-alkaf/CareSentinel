@@ -68,7 +68,7 @@ scripts/          Seed, import, audit, training and experiment commands
 | `POST /api/v1/patients/{id}/copilot` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/encounters/{id}/scribe` | The doctor on that visit, while it is open |
 | `POST /api/v1/assistant/interview/decide` | Patient (about themselves), doctor, nurse |
-| `GET /api/v1/surveillance/definitions`, `/surveillance/counts`, `/surveillance/signals` | Public health analyst, clinic admin |
+| `GET /api/v1/surveillance/definitions`, `/surveillance/counts`, `/surveillance/signals`, `/surveillance/forecast` | Public health analyst, clinic admin |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.

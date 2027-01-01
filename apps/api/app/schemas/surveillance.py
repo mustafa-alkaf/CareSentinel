@@ -114,3 +114,43 @@ class SignalPage(BaseModel):
     #: Said plainly beside every list of signals, because it is the thing most easily forgotten.
     notice: str = "A signal is a count above a baseline, not an outbreak and not a diagnosis."
     items: list[SignalRead]
+
+
+class ForecastDay(BaseModel):
+    """One forecast day, suppressed on the same rule as a count."""
+
+    on: date
+    expected: float | None = Field(None, description="The central forecast; null when withheld")
+    lower: int | None = None
+    upper: int | None = None
+    withheld: str | None = Field(None, description="Why there is no number")
+
+
+class ForecastAccuracy(BaseModel):
+    """How this method has actually done on this series, on days it had not seen."""
+
+    origins: int = Field(description="How many held-out windows were forecast")
+    mean_absolute_error: float
+    root_mean_square_error: float
+    coverage: float = Field(description="Share of actual counts that fell inside the interval")
+    claimed_coverage: float
+
+
+class ForecastRead(BaseModel):
+    """What the next days look like if nothing changes — which is not a prediction of an outbreak."""
+
+    syndrome: str
+    source: EventSource | None = None
+    method: str
+    interval: float = Field(description="The central interval, e.g. 0.9")
+    horizon: int
+    history: int = Field(description="Days of history it was fitted on")
+    notice: str = (
+        "A forecast is what an uneventful continuation of this series looks like, not a prediction "
+        "that an outbreak is coming. The interval leaves out parameter uncertainty, so compare the "
+        "coverage it achieved with the coverage it claims."
+    )
+    accuracy: ForecastAccuracy | None = Field(
+        None, description="Null when the series is too short to hold any of it back"
+    )
+    days: list[ForecastDay]

@@ -1,5 +1,12 @@
 import { api } from '../../services/api';
-import type { CountSeries, CountsQuery, Definitions, Dimension, SignalPage } from './types';
+import type {
+  CountSeries,
+  CountsQuery,
+  Definitions,
+  Dimension,
+  Forecast,
+  SignalPage,
+} from './types';
 
 const data = <T>(promise: Promise<{ data: T }>) => promise.then((r) => r.data);
 
@@ -18,6 +25,13 @@ export const getSignals = (params: {
   stream?: string;
   detector?: string;
 }) => data(api.get<SignalPage>('/surveillance/signals', { params }));
+
+/** What the next days look like if nothing changes. Not a prediction that something will. */
+export const getForecast = (params: {
+  syndrome: string;
+  horizon: number;
+  source?: 'triage' | 'encounter';
+}) => data(api.get<Forecast>('/surveillance/forecast', { params }));
 
 export const DIMENSION_LABEL: Record<Dimension, string> = {
   district: 'District',
@@ -38,4 +52,9 @@ export const STREAM_LABEL: Record<string, string> = {
   all: 'Interviews and visits',
   triage: 'Interviews only (early)',
   encounter: 'Coded visits only (confirmed)',
+};
+
+export const METHOD_LABEL: Record<string, string> = {
+  poisson: 'Poisson regression on weekday and trend',
+  seasonal_naive: 'the mean of each weekday in recent weeks',
 };

@@ -93,11 +93,50 @@ An alarm is recorded in `outbreak_signals` with its method, parameters, count, b
 
 A day before the clinic was recording is not a day on which nobody came. `recording_since()` floors each stream's lead-in at its own first recorded day, so a detector with less history than it needs returns no score instead of a guess, and a new installation raises nothing in its first weeks.
 
+## Forecasting
+
+`GET /api/v1/surveillance/forecast` gives the next few days (up to a fortnight) with an interval
+around each. A forecast here is deliberately *not* a prediction that an outbreak is coming — it is
+what an **uneventful** continuation of this series looks like, which makes it two things at once: a
+staffing number, and a baseline an analyst can hold the next two weeks against.
+
+Two methods, both explainable in one line, because an analyst has to be able to say where a number
+came from:
+
+| Method | What it is |
+| --- | --- |
+| **Poisson regression** (default) | Counts on six weekday indicators and a linear trend, fitted with `PoissonRegressor`. Poisson because these are counts; the log link keeps the forecast positive and makes the trend multiplicative. |
+| **Seasonal naive** | Each weekday as the mean of that weekday in recent weeks. No fitting, nothing to go wrong, and a strong baseline at short horizons. |
+
+The interval is the Poisson predictive interval at the fitted mean, reported at 90% rather than 95%
+because a 95% interval on a mean of three is `[0, 7]`, which tells nobody anything. **It leaves out
+parameter uncertainty**, so it is narrower than a fully Bayesian one — which is why the response
+carries the coverage the method *achieved* on held-out weeks next to the coverage it claims. Every
+forecast is returned with that backtest: rolling origin, a week at a time, forecasting only from
+what came before each origin.
+
+Two findings worth recording, both from writing the tests:
+
+- **The log link buys nothing against a linearly growing clinic.** A Poisson regression assumes
+  growth is multiplicative; a clinic taking on a fixed number more people each week is not that, so
+  over five months the fitted trend ends up slightly *behind* the plain weekday means rather than
+  ahead of them. The model is not wrong — its growth curve is. On a settled series it is the better
+  of the two, by a little.
+- **An outbreak in the history makes the forecast worse, and that is the point.** Feed an eventful
+  series to a picture of an uneventful continuation and it misses; the interval it misses by is
+  exactly what makes it something to hold a week against.
+
+A forecast is **suppressed on the same rule as a count**: an expected value below the publishable
+minimum is a small count by another name, so it is withheld with its reason rather than published
+as a decimal ([ADR 0020](adr/0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md)).
+A series with fewer than four weeks behind it is refused outright — a guess would be worse than
+nothing.
+
 ## The analyst's screens
 
 `/surveillance`, for the public health analyst and the clinic administrator. One filter row —
 syndrome, stream, breakdown, day or week, how far back — scoping everything below it: three figures
-(counted, withheld, alarms), the series, the signals and the definitions.
+(counted, withheld, alarms), the series, the next week, the signals and the definitions.
 
 The chart is inline SVG, one series, so there is no charting dependency and no legend to read.
 Three things it is careful about:
@@ -129,4 +168,4 @@ honest in a way that dressing up real counts would not be.
 
 ## Still to come
 
-Short-range forecasting, and a map — which needs district boundaries this project does not have, so the geography is a table for now. The remaining measurement is: a comparison of this C1/C2/C3 implementation against the `surveillance` R package's `earsC` on the same input, to confirm the arithmetic agrees with the reference. A Farrington-style seasonal baseline needs years of history this clinic does not have.
+A map — which needs district boundaries this project does not have, so the geography is a table for now. The remaining measurement is: a comparison of this C1/C2/C3 implementation against the `surveillance` R package's `earsC` on the same input, to confirm the arithmetic agrees with the reference. A Farrington-style seasonal baseline needs years of history this clinic does not have.

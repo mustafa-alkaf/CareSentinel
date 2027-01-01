@@ -74,3 +74,31 @@ export interface CountsQuery {
   interval: Interval;
   dimension?: Dimension;
 }
+
+export interface ForecastDay {
+  on: string;
+  expected: number | null;
+  lower: number | null;
+  upper: number | null;
+  withheld: string | null;
+}
+
+export interface ForecastAccuracy {
+  origins: number;
+  mean_absolute_error: number;
+  root_mean_square_error: number;
+  coverage: number;
+  claimed_coverage: number;
+}
+
+export interface Forecast {
+  syndrome: string;
+  source: 'triage' | 'encounter' | null;
+  method: string;
+  interval: number;
+  horizon: number;
+  history: number;
+  notice: string;
+  accuracy: ForecastAccuracy | null;
+  days: ForecastDay[];
+}

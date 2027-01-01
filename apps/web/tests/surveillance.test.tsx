@@ -8,15 +8,32 @@ vi.mock('../src/features/surveillance/api', async () => {
   const actual = await vi.importActual<typeof import('../src/features/surveillance/api')>(
     '../src/features/surveillance/api',
   );
-  return { ...actual, getCounts: vi.fn(), getDefinitions: vi.fn(), getSignals: vi.fn() };
+  return {
+    ...actual,
+    getCounts: vi.fn(),
+    getDefinitions: vi.fn(),
+    getSignals: vi.fn(),
+    getForecast: vi.fn(),
+  };
 });
 
-import { getCounts, getDefinitions, getSignals } from '../src/features/surveillance/api';
+import {
+  getCounts,
+  getDefinitions,
+  getForecast,
+  getSignals,
+} from '../src/features/surveillance/api';
 import { CountsChart, type ChartPoint } from '../src/features/surveillance/components/CountsChart';
 import { CountsTable } from '../src/features/surveillance/components/CountsTable';
+import { ForecastPanel } from '../src/features/surveillance/components/ForecastPanel';
 import { SignalsTable } from '../src/features/surveillance/components/SignalsTable';
 import SurveillancePage from '../src/features/surveillance/pages/SurveillancePage';
-import type { CountSeries, Definitions, SignalPage } from '../src/features/surveillance/types';
+import type {
+  CountSeries,
+  Definitions,
+  Forecast,
+  SignalPage,
+} from '../src/features/surveillance/types';
 
 const WITHHELD = 'fewer than the minimum publishable count';
 
@@ -208,11 +225,64 @@ describe('the signals', () => {
   });
 });
 
+const forecast: Forecast = {
+  syndrome: 'all_presentations',
+  source: null,
+  method: 'poisson',
+  interval: 0.9,
+  horizon: 2,
+  history: 150,
+  notice: 'A forecast is what an uneventful continuation of this series looks like.',
+  accuracy: {
+    origins: 16,
+    mean_absolute_error: 2.68,
+    root_mean_square_error: 3.52,
+    coverage: 0.925,
+    claimed_coverage: 0.9,
+  },
+  days: [
+    { on: '2027-01-04', expected: 11.8, lower: 6, upper: 18, withheld: null },
+    { on: '2027-01-05', expected: null, lower: null, upper: null, withheld: WITHHELD },
+  ],
+};
+
+describe('the forecast', () => {
+  beforeEach(() => {
+    vi.mocked(getForecast).mockResolvedValue(forecast);
+  });
+
+  it('says how wrong the method has been on days it had not seen', async () => {
+    render(<ForecastPanel syndrome="all_presentations" />, { wrapper });
+
+    expect(
+      await screen.findByText(/Held back 16 weeks of this series to check/),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByText(/and 93% of real counts fell inside the range, against the 90% it claims/),
+    ).toBeInTheDocument();
+  });
+
+  it('withholds a forecast below the publishable minimum, like a count', async () => {
+    render(<ForecastPanel syndrome="all_presentations" />, { wrapper });
+
+    expect(await screen.findByText('11.8')).toBeInTheDocument();
+    expect(screen.getByText('withheld')).toBeInTheDocument();
+  });
+
+  it('says plainly when a series is too short, rather than guessing', async () => {
+    vi.mocked(getForecast).mockRejectedValue(new Error('422'));
+    render(<ForecastPanel syndrome="all_presentations" />, { wrapper });
+
+    expect(await screen.findByText(/A guess would be worse than nothing/)).toBeInTheDocument();
+  });
+});
+
 describe('the surveillance page', () => {
   beforeEach(() => {
     vi.mocked(getCounts).mockResolvedValue(series);
     vi.mocked(getSignals).mockResolvedValue(signals);
     vi.mocked(getDefinitions).mockResolvedValue(definitions);
+    vi.mocked(getForecast).mockResolvedValue(forecast);
   });
 
   it('counts what was published and says how much was withheld', async () => {
