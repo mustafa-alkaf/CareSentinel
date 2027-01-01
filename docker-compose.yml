@@ -79,6 +79,7 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       LLM_MODEL: ${LLM_MODEL:-llama3.1:8b}
       LLM_EMBEDDING_MODEL: ${LLM_EMBEDDING_MODEL:-nomic-embed-text}
+      SURVEILLANCE_DIGEST_KEY: ${SURVEILLANCE_DIGEST_KEY:-caresentinel-development-surveillance-key}
     ports:
       - "8000:8000"
     extra_hosts:

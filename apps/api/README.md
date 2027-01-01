@@ -29,7 +29,8 @@ Open <http://127.0.0.1:8000/docs>. To call protected endpoints from Swagger, sig
 app/api/routes/   HTTP endpoints (thin: validate, call a service, return a schema)
 app/api/deps.py   Authentication and role dependencies (require_roles)
 app/core/         Settings, security (token validation), logging, middleware, telemetry
-app/services/     Business logic: assessments, catalogue, identity provisioning, audit
+app/services/     Business logic: assessments, catalogue, identity provisioning, audit,
+                  and surveillance (de-identified counts against the syndrome definitions)
 app/models/       SQLAlchemy models    app/schemas/   Pydantic request/response models
 app/ml/           Framework-independent inference for the baseline SVC model
 app/llm/          The model gateway: one way in for every language-model call

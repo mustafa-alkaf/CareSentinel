@@ -61,5 +61,6 @@ from app.models.identity import PatientProfile, Role, User, UserRole
 from app.models.knowledge import KnowledgeChunk
 from app.models.labs import LabOrder, LabOrderStatus, LabPriority, LabResult, ResultFlag
 from app.models.medication import AlertKind, AlertSeverity, Prescription, PrescriptionAlert, PrescriptionStatus
+from app.models.surveillance import ALL_PRESENTATIONS, EventSource, SurveillanceEvent
 
 __all__ = [name for name in globals() if not name.startswith("_")]

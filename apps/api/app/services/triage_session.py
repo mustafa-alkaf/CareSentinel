@@ -53,6 +53,10 @@ class Triaged:
     red_flags: RedFlagAssessment | None
     #: The classifier's column names for this presentation, and what it had no column for.
     symptoms: MappedSymptoms
+    #: Every symptom recorded as present, in the vocabulary's own names — what the classifier saw
+    #: and what it has no column for, together. Surveillance counts from this, not from the
+    #: classifier's columns, because a syndrome is defined over symptoms and not over features.
+    present: frozenset[str]
     #: Questions that could still change the answer and were not asked — because the interview
     #: stopped, or because this audience cannot answer them.
     unanswered: tuple[str, ...]
@@ -109,6 +113,7 @@ def run_triage(
         explanation=explanation,
         red_flags=result.red_flags,
         symptoms=symptoms,
+        present=frozenset(presentation.symptoms),
         unanswered=unanswered,
         history_is_complete=complete,
         ruleset_version=rules.version,

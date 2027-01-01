@@ -51,8 +51,9 @@ const PHASES: Phase[] = [
   },
   {
     name: '4 · Population health',
-    status: 'planned',
+    status: 'in progress',
     items: ['Syndromic surveillance', 'Outbreak alerts', 'Forecasting', 'Privacy-protected maps'],
+    note: 'A visit becomes a date, an age band, a district and a syndrome. The patient, the visit and the address are not stored here at all, so a count can never be read back as a person — which also means a retracted diagnosis leaves its count behind.',
   },
   {
     name: '5 · Hardening and evaluation',

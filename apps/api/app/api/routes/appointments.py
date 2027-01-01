@@ -20,7 +20,7 @@ from app.core.time import as_utc, utc_now
 from app.models.clinic import Appointment, AppointmentSource, AppointmentStatus
 from app.models.identity import PatientProfile
 from app.schemas.clinic import AppointmentCancel, AppointmentCreate, AppointmentRead
-from app.services import clinical
+from app.services import clinical, surveillance
 from app.services import patients as patient_service
 from app.services.directory import practitioner_for_user
 from app.services.notifications import queue_notifier
@@ -146,7 +146,15 @@ def _apply(
         if action == "start":
             clinical.open_for_appointment(db, appointment)
         elif action == "complete" and user_id is not None:
-            clinical.finish_for_appointment(db, appointment, user_id)
+            finished = clinical.finish_for_appointment(db, appointment, user_id)
+            if finished is not None and finished.finished_at is not None:
+                # Counted here, in the transaction that closes the visit: a presentation that was
+                # seen is exactly what surveillance counts, so the count lands if the visit does.
+                # What is written carries no patient, no address and no date of birth — see
+                # app/services/surveillance.py.
+                surveillance.store(
+                    db, surveillance.count_encounter(db, finished, on=local_date(as_utc(finished.finished_at)))
+                )
     except (SchedulingError, clinical.ClinicalError) as exc:
         db.rollback()
         raise HTTPException(status.HTTP_409_CONFLICT, str(exc)) from exc

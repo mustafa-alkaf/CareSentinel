@@ -71,6 +71,7 @@ def test_model_metadata_loads():
         "prescription_alerts",
         "lab_orders",
         "lab_results",
+        "surveillance_events",
     }
     assert required == set(Base.metadata.tables)
 

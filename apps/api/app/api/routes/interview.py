@@ -13,6 +13,7 @@ from fastapi import status as http_status
 
 from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, SymptomRanker, require_roles
 from app.core.security import Role
+from app.core.time import utc_now
 from app.knowledge.corpus import Passage
 from app.llm.gateway import Gateway
 from app.schemas.interview import (
@@ -25,6 +26,7 @@ from app.schemas.interview import (
 from app.schemas.knowledge import PassageRead
 from app.schemas.triage import CandidateRead, ExplanationRead, TriageRead, TriageRequest
 from app.services import interview as interviewing
+from app.services import surveillance
 from app.services.clinical_views import red_flag_view
 from app.services.interview import (
     Audience,
@@ -36,6 +38,7 @@ from app.services.interview import (
     given_extraction,
     next_turn,
 )
+from app.services.scheduling import local_date
 from app.services.triage import Question
 from app.services.triage_rules import Ruleset, get_ruleset
 from app.services.triage_session import Triaged, record_triage, run_triage, unanswered_questions
@@ -192,6 +195,19 @@ def decide(
         session_identifier=payload.session_identifier,
         source=payload.source,
         disclaimer_acknowledged=payload.disclaimer_acknowledged,
+    )
+    # Counted before the commit, so the count and the decision land together. An interview is
+    # anonymous, so what is counted is a syndrome, an age band and a level — there is nobody in it
+    # to de-identify later (see app/services/surveillance.py).
+    surveillance.store(
+        db,
+        surveillance.count_triage(
+            assessment_id=assessment.id,
+            symptoms=triaged.present,
+            urgency=triaged.level,
+            on=local_date(utc_now()),
+            age_years=payload.age_years,
+        ),
     )
     # Committed here, and nowhere deeper: `record_triage` flushes so that it can return the row it
     # built, and a flush alone is thrown away when the request's session is closed — which would

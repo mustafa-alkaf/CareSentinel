@@ -22,6 +22,7 @@ from app.services.condition_urgency import get_urgency_map
 from app.services.formulary import get_formulary
 from app.services.lab_catalogue import get_catalogue
 from app.services.notifications import queue_notifier
+from app.services.syndromes import get_syndromes
 from app.services.triage_rules import get_ruleset
 
 settings = get_settings()
@@ -36,6 +37,9 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # broken clinical data.
     formulary, catalogue, red_flags = get_formulary(), get_catalogue(), get_ruleset()
     urgency = get_urgency_map()
+    # The same reason: a syndrome naming a symptom nobody records counts nobody, and a quiet
+    # surveillance screen looks the same whether the week was quiet or the file was wrong.
+    syndromes = get_syndromes()
     # Asked once, here, rather than on the first request: with LLM_BACKEND=auto this is where the
     # decision between a local model and the offline fallback is made, and it belongs in the log
     # that says what this process is running.
@@ -52,6 +56,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             "lab_catalogue": catalogue.version,
             "red_flag_rules": red_flags.version,
             "condition_urgency": urgency.version,
+            "syndromes": syndromes.version,
             "llm_backend": assistant.backend,
             "llm_models": list(assistant.models),
             "llm_missing_models": list(assistant.missing),

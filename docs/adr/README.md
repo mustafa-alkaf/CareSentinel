@@ -22,3 +22,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0016](0016-an-answer-is-shown-with-what-it-rests-on.md) | An answer is shown with what it rests on, or it is not shown | Accepted |
 | [0017](0017-the-model-neither-chooses-nor-words-a-question.md) | The model neither chooses nor words an interview question | Accepted |
 | [0018](0018-an-explanation-cannot-change-the-decision-it-explains.md) | An explanation cannot change the decision it explains | Accepted |
+| [0019](0019-a-surveillance-event-carries-no-way-back-to-the-patient.md) | A surveillance event carries no way back to the patient | Accepted |

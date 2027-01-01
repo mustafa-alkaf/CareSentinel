@@ -19,8 +19,9 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
 | **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline), prescribing with safety checks and laboratory tests are done. Synthetic-population import and FHIR are next. |
 | **2: ML rebuild and red-flag rules** | **Done.** Red-flag rule engine, retraining pipeline with a calibration comparison, and the E1 vignette benchmark: the hybrid of rules and model under-triages none of the 41 vignettes, where either alone misses 47–60% of emergencies ([docs/e1-triage.md](docs/e1-triage.md)). |
-| **3: AI assistant** | **In progress.** The model gateway, the knowledge corpus, retrieval over it, grounded answering, the adaptive symptom interview and the triage decision it feeds are in: every language-model call goes through one place, answers are typed and validated, each call is logged with its identifiers removed, an answer is returned with the passages it cites or not at all, the interview's questions come from the reviewed rules rather than from a model, and an explanation that disagrees with the decision it is explaining is thrown away ([docs/ai-assistant.md](docs/ai-assistant.md)). Summaries, the copilot and the scribe are next. |
-| 4: Population health · 5: Evaluation | Planned |
+| **3: AI assistant** | **Done.** The model gateway, the knowledge corpus, retrieval over it, grounded answering, the adaptive symptom interview and the triage decision it feeds are in: every language-model call goes through one place, answers are typed and validated, each call is logged with its identifiers removed, an answer is returned with the passages it cites or not at all, the interview's questions come from the reviewed rules rather than from a model, and an explanation that disagrees with the decision it is explaining is thrown away ([docs/ai-assistant.md](docs/ai-assistant.md)). The pre-visit summary, the record copilot and the consultation scribe are in too, each with the record rows it rests on. The E1 comparison of language-model arms is left until a model is installed. |
+| **4: Population health** | **In progress.** Presentations become counts that cannot be read back as a person: six reviewable syndrome definitions, matched from symptoms at triage and from ICD-10 codes at a coded visit, written with an age band, a district and a date and nothing else ([docs/surveillance.md](docs/surveillance.md)). Detection, forecasting and the analyst's screens are next. |
+| 5: Evaluation and hardening · 6: Write-up | Planned |
 
 What works today:
 
@@ -50,6 +51,8 @@ What works today:
 - **A measured retrieval gap, not a claimed one:** E2 asks 38 questions of the corpus — 17 using an entry's own name, 13 deliberately not, and 8 with no answer in the corpus at all. Without an embedding model every question that names an entry finds it within the top five and fewer than half of the paraphrases do, which is what a lexical index is and is not ([docs/e2-grounding.md](docs/e2-grounding.md)). The lab-panel questions it fails exposed a gap in the source data, left unfixed on purpose: patching the corpus so its own benchmark passes would make every other number unreadable.
 
 - **Answers that can be checked, or no answer:** a reference question is answered only from the retrieved passages, and the answer comes back with them. An answer that cites nothing, or only references it invented, is refused and its text is never shown; every number in an answer is checked against the passages it cites and named in a warning if it appears in none of them; and "the reference data does not cover this" is a first-class answer rather than a failure ([ADR 0016](docs/adr/0016-an-answer-is-shown-with-what-it-rests-on.md)).
+
+- **Surveillance that is de-identified where it is written, not where it is read:** finishing a coded visit, or deciding a triage, writes counts against six reviewable syndrome definitions — matched from symptoms before anybody has been seen, and from ICD-10 prefixes once they have. The row carries a date, an age band, a district and the version of the definitions that counted it; there is no patient id, no visit id, no birth date and no address in the table to protect, because none is ever put there. What links the row to the visit is a keyed one-way digest whose only purpose is counting the same visit once ([ADR 0019](docs/adr/0019-a-surveillance-event-carries-no-way-back-to-the-patient.md), [docs/surveillance.md](docs/surveillance.md)).
 
 - **Baseline symptom check** and the clinical knowledge catalogue from the original project.
 
@@ -97,7 +100,7 @@ apps/api/      FastAPI core API: auth, RBAC, audit, clinical catalogue, assessme
 apps/web/      React + TypeScript + PrimeReact web app
 infra/         Keycloak realm, PostgreSQL init scripts
 docs/          Project plan, architecture decision records (docs/adr), workflow notes
-data/          Reference data: symptom-disease (baseline training), ICD-10-CM codes, formulary, lab catalogue, red-flag rules, triage vignettes
+data/          Reference data: symptom-disease (baseline training), ICD-10-CM codes, formulary, lab catalogue, red-flag rules, triage vignettes, syndrome definitions
 scripts/       Developer scripts (local browser-test runner)
 .github/       CI: lint, types, unit, PostgreSQL migration, browser and Docker checks
 ```
@@ -138,5 +141,7 @@ See [docs/adr](docs/adr) for the reasoning behind these choices.
 [docs/symptom-model.md](docs/symptom-model.md) covers the retrained model: why a clean split of this dataset cannot measure anything, how the candidates are compared under degraded symptom reporting, and why calibration had to be measured rather than assumed. [docs/e1-triage.md](docs/e1-triage.md) covers the triage experiment that compares both models, the rules, and the two together. [docs/e2-grounding.md](docs/e2-grounding.md) covers the grounding experiment: whether retrieval finds the passage that answers a question, and whether the answer stays inside it. The recorded runs are in [docs/experiments](docs/experiments).
 
 [docs/knowledge-corpus.md](docs/knowledge-corpus.md) covers what the assistant is allowed to answer from, how a passage is found, and the dataset audit that decided what was left out. [docs/ai-assistant.md](docs/ai-assistant.md) covers the language models: how to install one, what the assistant does when none is installed, and what is written down about each call.
+
+[docs/surveillance.md](docs/surveillance.md) covers the population-health pillar: what a presentation is counted as, how the syndrome definitions are written and versioned, and what is deliberately absent from a surveillance row.
 
 The symptom assessment still uses a linear SVC trained from [data/symptom-disease](data/symptom-disease) by `python -m scripts.train_baseline` (`make baseline`). The model is a build artifact: it is never committed, the Docker image trains it at build time, and the tests train their own copy. It is the baseline that the triage research is evaluated against; its limitations are documented in [docs/baseline-model.md](docs/baseline-model.md).

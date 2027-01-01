@@ -52,6 +52,13 @@ class Settings(BaseSettings):
     # How soon each of the dataset's 41 conditions warrants being seen, so a classifier that
     # names a condition can be compared with a system that names an urgency.
     CONDITION_URGENCY_PATH: Path = REPOSITORY_ROOT / "data" / "triage" / "condition-urgency.yaml"
+    # Syndrome groups counted by surveillance, and the privacy policy applied to those counts.
+    SYNDROME_DEFINITIONS_PATH: Path = REPOSITORY_ROOT / "data" / "surveillance" / "syndromes.yaml"
+    # Key for the one-way digests that let surveillance count the same visit once without keeping
+    # any link back to it. Its only power is that: two digests made with the same key can be
+    # compared, and nothing else. Set it per deployment anyway — with the default below, somebody
+    # holding this repository and a *known* visit id could confirm that the visit was counted.
+    SURVEILLANCE_DIGEST_KEY: str = "caresentinel-development-surveillance-key"
     # Clinical vignettes for the E1 triage experiment.
     VIGNETTES_PATH: Path = REPOSITORY_ROOT / "data" / "vignettes" / "vignettes.yaml"
     E1_REPORT_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "e1-triage.json"
@@ -152,6 +159,13 @@ class Settings(BaseSettings):
         unknown = sorted(set(value) - known)
         if unknown:
             raise ValueError(f"LLM_TASK_MODELS names unknown tasks: {', '.join(unknown)}")
+        return value
+
+    @field_validator("SURVEILLANCE_DIGEST_KEY")
+    @classmethod
+    def validate_digest_key(cls, value: str) -> str:
+        if len(value.strip()) < 16:
+            raise ValueError("SURVEILLANCE_DIGEST_KEY should be at least 16 characters")
         return value
 
     @field_validator("CORS_ORIGINS", mode="before")

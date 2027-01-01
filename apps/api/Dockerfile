@@ -13,7 +13,8 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     LAB_CATALOGUE_PATH=/opt/caresentinel/data/labs/catalogue.json \
     RED_FLAG_RULES_PATH=/opt/caresentinel/data/triage/red-flags.yaml \
     CONDITION_URGENCY_PATH=/opt/caresentinel/data/triage/condition-urgency.yaml \
-    VIGNETTES_PATH=/opt/caresentinel/data/vignettes/vignettes.yaml
+    VIGNETTES_PATH=/opt/caresentinel/data/vignettes/vignettes.yaml \
+    SYNDROME_DEFINITIONS_PATH=/opt/caresentinel/data/surveillance/syndromes.yaml
 
 RUN groupadd --system app && useradd --system --gid app --home-dir /app app
 WORKDIR /app
@@ -31,10 +32,11 @@ COPY data/formulary /opt/caresentinel/data/formulary
 COPY data/labs /opt/caresentinel/data/labs
 COPY data/triage /opt/caresentinel/data/triage
 COPY data/vignettes /opt/caresentinel/data/vignettes
+COPY data/surveillance /opt/caresentinel/data/surveillance
 # The baseline model is trained from the dataset at build time, never copied in.
 RUN python -m scripts.train_baseline
 # Fail the build if the clinical data files are missing or invalid.
-RUN python -c "from app.services.formulary import get_formulary; from app.services.lab_catalogue import get_catalogue; from app.services.triage_rules import get_ruleset; from app.services.condition_urgency import get_urgency_map; print(get_formulary().version, get_catalogue().version, get_ruleset().version, get_urgency_map().version)"
+RUN python -c "from app.services.formulary import get_formulary; from app.services.lab_catalogue import get_catalogue; from app.services.triage_rules import get_ruleset; from app.services.condition_urgency import get_urgency_map; from app.services.syndromes import get_syndromes; print(get_formulary().version, get_catalogue().version, get_ruleset().version, get_urgency_map().version, get_syndromes().version)"
 COPY --chmod=755 apps/api/docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 
 USER app

@@ -1,0 +1,100 @@
+# Syndrome groups for surveillance, and the privacy policy applied to their counts.
+#
+# Surveillance does not ask what somebody has. It asks how many people arrived this week looking
+# broadly like this, in this district — a question that can be answered without knowing who any of
+# them are, and that notices an outbreak days before the diagnoses are confirmed. The groups below
+# are the standard syndromic ones (influenza-like illness, acute respiratory, gastrointestinal,
+# fever with rash, acute neurological, acute jaundice), because a detection algorithm compared
+# against published work has to count what the published work counts.
+#
+# Each syndrome matches in two ways, because the clinic knows two different things about a person:
+#
+#   * `symptoms` — what a triage interview recorded, as a conjunction of alternatives. Every inner
+#     list must have at least one of its names present: influenza-like illness is a fever AND a
+#     cough or a sore throat, which is two inner lists, not one list of four names.
+#   * `icd10` — what a doctor coded at the end of a visit, matched by the start of the code. A
+#     visit coded J11.1 is influenza whatever was said in the interview.
+#
+# Names must exist in the symptom vocabulary (the red-flag rules' and the classifier's, merged) or
+# the file fails to load, exactly as the red-flag rules do: a syndrome silently matching nothing is
+# a surveillance system that reports no outbreaks.
+#
+# Teaching material. These definitions are simplified from public surveillance case definitions
+# and have not been validated for use anywhere real.
+
+version: "2027.01"
+
+notice: >-
+  Syndrome groups simplified from public surveillance case definitions, for teaching and research
+  use only. A syndrome is not a diagnosis, and a count is not a case count.
+
+# How an age is reported. A year of birth re-identifies; a band does not, and surveillance has
+# never needed more than a band. The last band is open-ended.
+age_bands: [0, 5, 15, 25, 45, 65]
+
+privacy:
+  # Counts below this are withheld from anything published, per syndrome, day and district: a
+  # count of one in a small district is a person, not a statistic. Detection runs on the true
+  # counts; what leaves the API is suppressed (see ADR 0020).
+  minimum_count: 5
+  # A district is as far as location is ever narrowed. The clinic records a city and a postcode;
+  # the postcode's first part is the district, and the rest never leaves the record.
+  district_from: postal_prefix
+  postal_prefix_length: 3
+
+syndromes:
+  - key: influenza_like_illness
+    label: Influenza-like illness
+    definition: >-
+      Fever with a cough or a sore throat. The oldest syndromic indicator there is, and the one
+      most public surveillance is reported against.
+    symptoms:
+      - [high_fever, mild_fever, chills, shivering]
+      - [cough, throat_irritation, patches_in_throat, phlegm]
+    icd10: ["J09", "J10", "J11"]
+
+  - key: acute_respiratory
+    label: Acute respiratory illness
+    definition: >-
+      A new cough, sputum or breathlessness, with or without fever. Wider than influenza-like
+      illness on purpose: it catches what does not present with a fever.
+    symptoms:
+      - [cough, phlegm, mucoid_sputum, breathlessness, runny_nose, continuous_sneezing, congestion]
+    icd10:
+      ["J00", "J01", "J02", "J03", "J04", "J05", "J06", "J12", "J13", "J14", "J15", "J16", "J17", "J18", "J20", "J21", "J22", "U07"]
+
+  - key: gastrointestinal
+    label: Gastrointestinal illness
+    definition: >-
+      Diarrhoea or vomiting. The signal that moves first when water or food is the cause.
+    symptoms:
+      - [diarrhoea, vomiting, repeated_vomiting, bloody_stool]
+    icd10: ["A00", "A01", "A02", "A03", "A04", "A05", "A06", "A07", "A08", "A09", "K52"]
+
+  - key: fever_rash
+    label: Fever with rash
+    definition: >-
+      Fever with a rash or red spots. Dengue, chikungunya and measles all present this way, and
+      all three matter early.
+    symptoms:
+      - [high_fever, mild_fever, chills, shivering]
+      - [skin_rash, red_spots_over_body, non_blanching_rash, hives]
+    icd10: ["A90", "A91", "A92", "A38", "B05", "B09"]
+
+  - key: acute_neurological
+    label: Acute neurological illness
+    definition: >-
+      A stiff neck, a seizure, new confusion or a sudden severe headache. Small numbers, high
+      consequence: meningitis is counted because one case is already an event.
+    symptoms:
+      - [stiff_neck, seizure, seizure_now, altered_sensorium, new_confusion, worst_headache_ever, photophobia]
+    icd10: ["G00", "G01", "G02", "G03", "A39", "A86", "A87"]
+
+  - key: acute_jaundice
+    label: Acute jaundice
+    definition: >-
+      Yellow eyes or skin with dark urine. Hepatitis A and E travel through water and show up
+      here weeks before serology confirms anything.
+    symptoms:
+      - [yellowing_of_eyes, yellowish_skin]
+    icd10: ["B15", "B16", "B17", "B18", "B19", "R17"]
