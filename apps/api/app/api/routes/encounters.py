@@ -9,7 +9,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from app.api.clinical_support import clinical_errors, clinical_patient, current_user
-from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, require_roles
+from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
 from app.core.security import Principal, Role
 from app.models.clinical import ClinicalNote, Encounter
 from app.schemas.clinical import (
@@ -17,9 +17,12 @@ from app.schemas.clinical import (
     ChiefComplaintUpdate,
     DiagnosisCreate,
     DiagnosisRead,
+    DraftNoteRead,
     EncounterRead,
     NoteRead,
     NoteWrite,
+    ScribeRequest,
+    SuggestedCodeRead,
 )
 from app.schemas.labs import LabOrderCreate, LabOrderRead
 from app.schemas.medication import (
@@ -29,7 +32,7 @@ from app.schemas.medication import (
     PrescriptionDraft,
     PrescriptionRead,
 )
-from app.services import clinical, labs, prescribing
+from app.services import clinical, labs, prescribing, scribe
 from app.services.clinical_views import encounter_detail
 from app.services.formulary import get_formulary
 from app.services.lab_catalogue import get_catalogue
@@ -94,6 +97,50 @@ def create_note(
     with clinical_errors(db):
         note = clinical.create_note(db, encounter, current_user(db, user_id), payload)
     return _note_read(db, encounter, note, user_id)
+
+
+@router.post("/{encounter_id}/scribe", response_model=DraftNoteRead)
+def scribe_draft(
+    encounter_id: UUID,
+    payload: ScribeRequest,
+    db: DbSession,
+    gateway: LlmGateway,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+) -> DraftNoteRead:
+    """Organise rough notes into a draft SOAP note and suggest diagnosis codes. Saves nothing.
+
+    Every number in the draft must appear in the notes or in the observations already recorded for
+    this visit; a draft stating one that does not is discarded, because the doctor would be the one
+    signing it. Every suggested code is looked up in ICD-10-CM and dropped if it is not a billable
+    code there, and the description shown is the table's rather than the model's wording of it.
+
+    Saving goes through the ordinary notes and diagnoses endpoints, under their own rules.
+    """
+    encounter = _encounter(db, encounter_id, principal, user_id, doctor_only=True)
+    with clinical_errors(db):
+        clinical.require_open(encounter)
+    drafted = scribe.draft_note(db, gateway, encounter, payload.notes)
+    return DraftNoteRead(
+        subjective=drafted.subjective,
+        objective=drafted.objective,
+        assessment=drafted.assessment,
+        plan=drafted.plan,
+        codes=[
+            SuggestedCodeRead(code=code.code, description=code.description, billable=code.billable, rank=code.rank)
+            for code in drafted.codes
+        ],
+        rejected_codes=list(drafted.rejected_codes),
+        written_by_model=drafted.written_by_model,
+        withheld=drafted.withheld.value if drafted.withheld else None,
+        invented_numbers=list(drafted.invented_numbers),
+        notes=drafted.notes,
+        observations=drafted.observations,
+        warnings=list(drafted.warnings),
+        backend=drafted.backend,
+        model=drafted.model,
+        duration_ms=round(drafted.duration_ms, 1),
+    )
 
 
 @router.put("/{encounter_id}/notes/{note_id}", response_model=NoteRead)

@@ -129,6 +129,7 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/services/triage_session.py`](../apps/api/app/services/triage_session.py) | One triage end to end: transcript, rules, classifier, explanation, record. |
 | [`app/services/previsit.py`](../apps/api/app/services/previsit.py) | The record as referenced facts, and a note about it that can be checked against them. |
 | [`app/services/copilot.py`](../apps/api/app/services/copilot.py) | One question over the corpus and one patient's record, cited from both. |
+| [`app/services/scribe.py`](../apps/api/app/services/scribe.py) | Rough notes into a draft SOAP note, and codes looked up rather than trusted. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
 | [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
@@ -331,3 +332,30 @@ Three rules are particular to the copilot:
 With no model installed nothing is written, and the sources the question matched are returned and
 labelled. There is no template here: an answer is usually the join of a record row and a corpus
 entry, and a template cannot make that join.
+
+## The scribe
+
+`POST /api/v1/encounters/{id}/scribe` turns "cough 3/7, no fever, chest clear, prob viral, fluids
+and review if worse" into a draft SOAP note with candidate diagnosis codes. The doctor who owns the
+visit can call it while it is open, and **nothing is saved**: saving goes through the ordinary
+notes and diagnoses endpoints under their own rules, which is where the append-only record and the
+signature live ([ADR 0009](adr/0009-clinical-record-is-append-only.md)). A scribe that saved its
+own draft would be a model writing in the record.
+
+Two edges are dangerous here and each has its own gate:
+
+- **The note becomes the record when it is signed.** Every number in the draft must appear in the
+  rough notes or in the observations already recorded for this visit, and a draft stating one that
+  does not is *discarded* — the doctor would be the one signing it. Organising what they wrote is
+  the job; completing it is not.
+- **A code goes on a bill.** Every suggested code is looked up in `icd10_codes`, dropped if it is
+  absent or is a category heading rather than a diagnosis, and shown with **the table's**
+  description rather than the model's wording of it. Dropped codes are named, so a gap in the
+  imported release looks like a gap.
+
+With no model installed the notes come back unchanged in `subjective`, labelled as unchanged. That
+is deliberate rather than lazy: a word-matcher cannot tell an examination finding from a reported
+symptom, and guessing the section would move a finding into a heading a doctor then signs.
+
+Dictation is not built. The plan's local Whisper step would add an audio upload and a second model
+to download; the typed path is the same feature without it, and the endpoint takes text either way.

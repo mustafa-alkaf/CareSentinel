@@ -400,3 +400,45 @@ class CopilotRead(BaseModel):
     backend: str
     model: str
     duration_ms: float
+
+
+class ScribeRequest(BaseModel):
+    """Rough notes from the consultation, typed or dictated."""
+
+    notes: str = Field(min_length=3, max_length=6000, description="What the doctor wrote, in their own shorthand")
+
+
+class SuggestedCodeRead(BaseModel):
+    """One candidate diagnosis code, as the ICD-10-CM table has it, not as the model worded it."""
+
+    code: str
+    description: str
+    billable: bool
+    rank: int
+
+
+class DraftNoteRead(BaseModel):
+    """A draft SOAP note for the doctor to edit and sign. Nothing here has been saved.
+
+    `written_by_model` is false when no model is installed, in which case the notes come back
+    unchanged in `subjective` rather than organised — which is honest and misplaces nothing.
+    """
+
+    subjective: str
+    objective: str
+    assessment: str
+    plan: str
+    codes: list[SuggestedCodeRead]
+    #: Codes the model suggested that are not billable ICD-10-CM codes in this release.
+    rejected_codes: list[str]
+    written_by_model: bool
+    #: nothing_to_organise, model_failed, invented_a_number or nothing_written. Null when drafted.
+    withheld: str | None
+    invented_numbers: list[str]
+    #: What the draft was written from, so it can be read beside its source.
+    notes: str
+    observations: str
+    warnings: list[str]
+    backend: str
+    model: str
+    duration_ms: float

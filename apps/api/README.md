@@ -63,6 +63,7 @@ scripts/          Seed, import, audit, training and experiment commands
 | `GET /api/v1/assistant/interview/vocabulary` | Any signed-in user |
 | `GET /api/v1/patients/{id}/pre-visit` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/patients/{id}/copilot` | Doctor, nurse, with a care relationship |
+| `POST /api/v1/encounters/{id}/scribe` | The doctor on that visit, while it is open |
 | `POST /api/v1/assistant/interview/decide` | Patient (about themselves), doctor, nurse |
 | `GET /api/v1/audit-events` | Clinic admin |
 
