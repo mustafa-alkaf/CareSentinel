@@ -10,7 +10,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import select
 
 from app.api.clinical_support import clinical_errors, clinical_patient, load_patient
-from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, require_roles
+from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, LlmGateway, require_roles
 from app.core.security import Role
 from app.models.clinical import Allergy, Diagnosis, Encounter, VitalSigns
 from app.models.labs import LabOrder
@@ -27,13 +27,15 @@ from app.schemas.clinical import (
     EmergencyAccessCreate,
     EmergencyAccessRead,
     EncounterSummary,
+    FactRead,
+    PreVisitRead,
     Timeline,
     VitalSignsCreate,
     VitalSignsRead,
 )
 from app.schemas.labs import LabOrderRead
 from app.schemas.medication import PrescriptionRead, PrescriptionUpdate
-from app.services import clinical, clinical_views, prescribing
+from app.services import clinical, clinical_views, prescribing, previsit
 from app.services import patients as patient_service
 from app.services.clinical_access import decide, grant_emergency_access
 from app.services.emergency_access import present_grants
@@ -97,6 +99,52 @@ def request_emergency_access(
 
 
 # --- Summary and timeline -------------------------------------------------------------
+
+
+@router.get("/{patient_id}/pre-visit", response_model=PreVisitRead, dependencies=[clinicians])
+def pre_visit(
+    patient_id: UUID,
+    db: DbSession,
+    gateway: LlmGateway,
+    principal: CurrentPrincipal,
+    user_id: CurrentUserId,
+) -> PreVisitRead:
+    """The record grouped for the thirty seconds before a consultation, and a note about it.
+
+    The note is returned only if every reference in it resolves to a record it was given and every
+    number in it appears in one of those records; otherwise the grouped record is returned on its
+    own with the reason. No identifier reaches the model: the facts hold no name, date of birth or
+    record number, because the clinician already knows who they are looking at.
+    """
+    patient = clinical_patient(db, principal, user_id, patient_id)
+    summary = previsit.summarise_before_visit(db, gateway, patient)
+    return PreVisitRead(
+        patient_id=summary.patient_id,
+        record=summary.record,
+        red_flags=summary.red_flags,
+        note=summary.note,
+        written_by_model=summary.written_by_model,
+        unusable=summary.unusable.value if summary.unusable else None,
+        citations=[_fact_read(fact) for fact in summary.citations],
+        shown=[_fact_read(fact) for fact in summary.shown],
+        invented_numbers=list(summary.invented_numbers),
+        support=round(summary.support, 3),
+        needs_review=summary.needs_review,
+        warnings=list(summary.warnings),
+        backend=summary.backend,
+        model=summary.model,
+        duration_ms=round(summary.duration_ms, 1),
+    )
+
+
+def _fact_read(fact: previsit.Fact) -> FactRead:
+    return FactRead(
+        reference=fact.reference,
+        kind=fact.kind,
+        title=fact.title,
+        body=fact.body,
+        record_id=fact.record_id,
+    )
 
 
 @router.get("/{patient_id}/clinical-summary", response_model=ClinicalSummary, dependencies=[clinicians])

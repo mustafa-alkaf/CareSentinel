@@ -328,3 +328,44 @@ class TimelineEvent(BaseModel):
 class Timeline(BaseModel):
     patient_id: UUID
     events: list[TimelineEvent]
+
+
+# --- The pre-visit summary ------------------------------------------------------------
+
+
+class FactRead(BaseModel):
+    """One row of the record, as a summary cites it and a clinician can open it."""
+
+    reference: str
+    kind: str
+    title: str
+    body: str
+    record_id: UUID | None
+
+
+class PreVisitRead(BaseModel):
+    """The record grouped for a doctor about to see the patient, and a note about it.
+
+    `record` is the summary: it is the record itself and is always present. `note` is a model's
+    four sentences about it, returned only when every reference in it resolves and every number in
+    it appears in a record it cites — and an empty string with a reason when it does not.
+    """
+
+    patient_id: UUID
+    record: ClinicalSummary
+    red_flags: RedFlagsRead | None
+    note: str
+    written_by_model: bool
+    #: nothing_recorded, model_failed, unsupported or invented_a_number. Null when a note is shown.
+    unusable: str | None
+    #: The records the note cites, in the order cited.
+    citations: list[FactRead]
+    #: Everything the model was shown, cited or not. No identifiers are in any of it.
+    shown: list[FactRead]
+    invented_numbers: list[str]
+    support: float
+    needs_review: bool
+    warnings: list[str]
+    backend: str
+    model: str
+    duration_ms: float

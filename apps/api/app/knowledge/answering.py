@@ -34,11 +34,11 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from typing import Protocol
 
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.knowledge.corpus import Passage
 from app.knowledge.index import MIN_COSINE, Retrieved, SearchResult, search_knowledge, terms
 from app.llm.gateway import Gateway
 from app.llm.stub import STUB_NOTICE, responder
@@ -46,7 +46,7 @@ from app.llm.types import Generation, LlmError, Message, Task
 
 logger = logging.getLogger(__name__)
 
-__all__ = ["Grounded", "GroundedAnswer", "Refusal", "answer_from_corpus"]
+__all__ = ["Cited", "Grounded", "GroundedAnswer", "Refusal", "answer_from_corpus"]
 
 #: How many passages a model is shown. Enough for an answer to draw on more than one entry;
 #: few enough that the passages stay in the part of the context a small model attends to.
@@ -63,6 +63,16 @@ SUPPORT_WARNING = 0.6
 _HARMLESS_NUMBERS = frozenset({"0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10"})
 
 _NUMBER = re.compile(r"\d+(?:\.\d+)?")
+
+
+class Cited(Protocol):
+    """Anything an answer can rest on and be checked against: a corpus passage, a row of a
+    patient's record, a red-flag rule. The two checks below need its words and nothing else, and
+    stating that as a protocol is what lets one grounding discipline cover all three."""
+
+    @property
+    def text(self) -> str: ...
+
 
 SYSTEM_PROMPT = """You are CareSentinel's clinical reference assistant. You answer a clinician's \
 question using only the passages you are given.
@@ -288,7 +298,7 @@ def answer_from_corpus(
     )
 
 
-def unsupported_numbers(answer: str, cited: Sequence[Passage]) -> tuple[str, ...]:
+def unsupported_numbers(answer: str, cited: Sequence[Cited]) -> tuple[str, ...]:
     """Numbers in the answer that appear in none of the cited passages.
 
     The check a reader cannot do without the passages in front of them, and the failure that
@@ -312,7 +322,7 @@ def _normalised(number: str) -> str:
     return number.rstrip("0").rstrip(".") if "." in number else number
 
 
-def lexical_support(answer: str, question: str, cited: Sequence[Passage]) -> float:
+def lexical_support(answer: str, question: str, cited: Sequence[Cited]) -> float:
     """Share of the answer's own content words that appear in the passages it cites.
 
     Words from the question are excluded: an answer repeating the question back is not thereby

@@ -127,6 +127,7 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/services/triage_explanation.py`](../apps/api/app/services/triage_explanation.py) | Putting a decided triage level into plain words, and the gates on doing so. |
 | [`app/services/symptom_vocabulary.py`](../apps/api/app/services/symptom_vocabulary.py) | The rules' symptoms and the classifier's columns, merged without being flattened. |
 | [`app/services/triage_session.py`](../apps/api/app/services/triage_session.py) | One triage end to end: transcript, rules, classifier, explanation, record. |
+| [`app/services/previsit.py`](../apps/api/app/services/previsit.py) | The record as referenced facts, and a note about it that can be checked against them. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
 | [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
@@ -273,3 +274,31 @@ Refusing is cheap here, which is what lets the gates be strict: every red-flag r
 written for the person it is about, so dropping a model's sentence loses the plain language and
 nothing else. That is why the offline path needs no special case — with no model installed the
 answer cites nothing, the citation gate drops it, and the reviewed advice is shown.
+
+## The pre-visit summary
+
+`GET /api/v1/patients/{id}/pre-visit` is the thirty seconds before a consultation: the record
+grouped — allergies, problem list, current medicines, flagged results, latest observations, recent
+visits — and four sentences about it. It needs a care relationship with the patient, like every
+other clinical route ([ADR 0008](adr/0008-clinical-access-needs-a-care-relationship.md)).
+
+The grounding is the same discipline as the rest of the assistant over a different source. For a
+reference question the sources are passages retrieved from the corpus; for a triage explanation
+they are passages the decision names; here they are **rows of this patient's own record**, each
+with a reference that resolves — `allergy:<id>`, `result:<id>`, `red_flag:rf-critical-hypoxia`. The
+note comes back with the rows it cites, and a client can link to any of them.
+
+Two things differ from [ADR 0016](adr/0016-an-answer-is-shown-with-what-it-rests-on.md), and both
+follow from the source being a record rather than a corpus:
+
+- **A number the cited rows do not hold is refused, not flagged.** There is no paraphrase of a
+  record that invents a figure, and a dose or a result invented in a note a doctor reads *instead
+  of* the chart is the worst failure this system can produce. Small counting numbers are still
+  ignored.
+- **The facts carry no identifiers.** No name, no date of birth, no record number is assembled
+  into a fact in the first place — not redaction after the event. The clinician already knows who
+  they are looking at, and the note is about the record rather than the person.
+
+When a gate fires, or no model is installed, the grouped record is returned on its own with the
+reason. That is not a degraded summary: it is the record, and it is what the screen shows beside
+the note in any case — which is again why the gates can be strict.
