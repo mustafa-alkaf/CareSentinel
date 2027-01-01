@@ -1,0 +1,336 @@
+{
+  "dataset": "/Users/habeebalkaf/Desktop/CareSentinel/data/symptom-disease",
+  "marker_therapies": {
+    "AIDS": [
+      "antiretroviral"
+    ],
+    "Acne": [
+      "isotretinoin"
+    ],
+    "Diabetes": [
+      "metformin"
+    ],
+    "Heart attack": [
+      "thrombolytic",
+      "nitroglycerin"
+    ],
+    "Hypoglycemia": [
+      "glucagon",
+      "glucose tablets",
+      "iv dextrose"
+    ],
+    "Malaria": [
+      "antimalarial"
+    ],
+    "Tuberculosis": [
+      "isoniazid",
+      "rifampin",
+      "pyrazinamide"
+    ],
+    "Urinary tract infection": [
+      "phenazopyridine"
+    ],
+    "Varicose veins": [
+      "compression stockings",
+      "sclerotherapy"
+    ],
+    "(vertigo) Paroymsal Positional Vertigo": [
+      "canalith repositioning",
+      "vestibular rehabilitation"
+    ],
+    "Hypothyroidism": [
+      "levothyroxine"
+    ]
+  },
+  "diet_names": {
+    "Tuberculosis": [
+      "tb",
+      "tuberculosis"
+    ],
+    "Dimorphic hemmorhoids(piles)": [
+      "hemorrhoid",
+      "haemorrhoid",
+      "piles"
+    ],
+    "Heart attack": [
+      "heart"
+    ],
+    "Varicose veins": [
+      "varicose"
+    ],
+    "Hypothyroidism": [
+      "hypothyroid"
+    ],
+    "Hyperthyroidism": [
+      "hyperthyroid"
+    ],
+    "Hypoglycemia": [
+      "hypoglyc"
+    ],
+    "(vertigo) Paroymsal Positional Vertigo": [
+      "vertigo"
+    ],
+    "Acne": [
+      "acne"
+    ],
+    "Urinary tract infection": [
+      "uti",
+      "urinary"
+    ],
+    "Common Cold": [
+      "cold"
+    ],
+    "Pneumonia": [
+      "pneumonia"
+    ]
+  },
+  "columns": [
+    {
+      "column": "medications",
+      "path": "data/symptom-disease/medications.csv",
+      "method": "marker therapy, located by name",
+      "rows": 41,
+      "aligned": false,
+      "checked": 11,
+      "decisive": 11,
+      "misplaced": 7,
+      "findings": [
+        {
+          "marker": "antiretroviral",
+          "belongs_to": "AIDS",
+          "filed_under": "AIDS",
+          "expected_row": 6,
+          "actual_row": 6,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "metformin",
+          "belongs_to": "Diabetes",
+          "filed_under": "Diabetes",
+          "expected_row": 7,
+          "actual_row": 7,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "antimalarial",
+          "belongs_to": "Malaria",
+          "filed_under": "Malaria",
+          "expected_row": 15,
+          "actual_row": 15,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "isoniazid",
+          "belongs_to": "Tuberculosis",
+          "filed_under": "Alcoholic hepatitis",
+          "expected_row": 25,
+          "actual_row": 24,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "thrombolytic",
+          "belongs_to": "Heart attack",
+          "filed_under": "Dimorphic hemmorhoids(piles)",
+          "expected_row": 29,
+          "actual_row": 28,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "compression stockings",
+          "belongs_to": "Varicose veins",
+          "filed_under": "Heart attack",
+          "expected_row": 30,
+          "actual_row": 29,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "levothyroxine",
+          "belongs_to": "Hypothyroidism",
+          "filed_under": "Varicose veins",
+          "expected_row": 31,
+          "actual_row": 30,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "glucagon",
+          "belongs_to": "Hypoglycemia",
+          "filed_under": "Hyperthyroidism",
+          "expected_row": 33,
+          "actual_row": 32,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "canalith repositioning",
+          "belongs_to": "(vertigo) Paroymsal Positional Vertigo",
+          "filed_under": "Arthritis",
+          "expected_row": 36,
+          "actual_row": 35,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "isotretinoin",
+          "belongs_to": "Acne",
+          "filed_under": "(vertigo) Paroymsal Positional Vertigo",
+          "expected_row": 37,
+          "actual_row": 36,
+          "offset": -1,
+          "verdict": "misplaced"
+        },
+        {
+          "marker": "phenazopyridine",
+          "belongs_to": "Urinary tract infection",
+          "filed_under": "Urinary tract infection",
+          "expected_row": 38,
+          "actual_row": 38,
+          "offset": 0,
+          "verdict": "correct"
+        }
+      ],
+      "shifted_band": [
+        "Alcoholic hepatitis",
+        "Tuberculosis",
+        "Common Cold",
+        "Pneumonia",
+        "Dimorphic hemmorhoids(piles)",
+        "Heart attack",
+        "Varicose veins",
+        "Hypothyroidism",
+        "Hyperthyroidism",
+        "Hypoglycemia",
+        "Osteoarthristis",
+        "Arthritis",
+        "(vertigo) Paroymsal Positional Vertigo"
+      ]
+    },
+    {
+      "column": "diets",
+      "path": "data/symptom-disease/diets.csv",
+      "method": "the diet's own name, checked against the condition",
+      "rows": 41,
+      "aligned": true,
+      "checked": 12,
+      "decisive": 11,
+      "misplaced": 0,
+      "findings": [
+        {
+          "marker": "tb",
+          "belongs_to": "Tuberculosis",
+          "filed_under": "Tuberculosis",
+          "expected_row": 25,
+          "actual_row": 25,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "cold",
+          "belongs_to": "Common Cold",
+          "filed_under": "Common Cold",
+          "expected_row": 26,
+          "actual_row": 26,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "pneumonia",
+          "belongs_to": "Pneumonia",
+          "filed_under": "Pneumonia",
+          "expected_row": 27,
+          "actual_row": 27,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "hemorrhoid",
+          "belongs_to": "Dimorphic hemmorhoids(piles)",
+          "filed_under": "Dimorphic hemmorhoids(piles)",
+          "expected_row": 28,
+          "actual_row": 28,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "heart",
+          "belongs_to": "Heart attack",
+          "filed_under": "Paralysis (brain hemorrhage)",
+          "expected_row": 29,
+          "actual_row": 13,
+          "offset": null,
+          "verdict": "ambiguous"
+        },
+        {
+          "marker": "varicose",
+          "belongs_to": "Varicose veins",
+          "filed_under": "Varicose veins",
+          "expected_row": 30,
+          "actual_row": 30,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "hypothyroid",
+          "belongs_to": "Hypothyroidism",
+          "filed_under": "Hypothyroidism",
+          "expected_row": 31,
+          "actual_row": 31,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "hyperthyroid",
+          "belongs_to": "Hyperthyroidism",
+          "filed_under": "Hyperthyroidism",
+          "expected_row": 32,
+          "actual_row": 32,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "hypoglyc",
+          "belongs_to": "Hypoglycemia",
+          "filed_under": "Hypoglycemia",
+          "expected_row": 33,
+          "actual_row": 33,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "vertigo",
+          "belongs_to": "(vertigo) Paroymsal Positional Vertigo",
+          "filed_under": "(vertigo) Paroymsal Positional Vertigo",
+          "expected_row": 36,
+          "actual_row": 36,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "acne",
+          "belongs_to": "Acne",
+          "filed_under": "Acne",
+          "expected_row": 37,
+          "actual_row": 37,
+          "offset": 0,
+          "verdict": "correct"
+        },
+        {
+          "marker": "uti",
+          "belongs_to": "Urinary tract infection",
+          "filed_under": "Urinary tract infection",
+          "expected_row": 38,
+          "actual_row": 38,
+          "offset": 0,
+          "verdict": "correct"
+        }
+      ],
+      "shifted_band": []
+    }
+  ]
+}

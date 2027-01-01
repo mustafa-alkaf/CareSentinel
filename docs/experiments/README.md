@@ -7,8 +7,13 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 |---|---|---|
 | [symptom-model.json](symptom-model.json) | `make train` (`python -m scripts.train_symptom_model --report …`) | [../symptom-model.md](../symptom-model.md) |
 | [e1-triage.json](e1-triage.json) | `make evaluate` (`python -m scripts.evaluate_triage --report …`) | [../e1-triage.md](../e1-triage.md) |
+| [dataset-advice-audit.json](dataset-advice-audit.json) | `python -m scripts.audit_dataset_advice --report …` | [../knowledge-corpus.md](../knowledge-corpus.md) |
 
-Every report records the SHA-256 of the dataset it used, the SHA-256 of the artifact it produced,
+The dataset audit is not a model run: it is a check on the source data, and it reports where each
+marker therapy was found rather than a metric. It is committed here because the knowledge corpus
+excludes a whole column of the dataset on the strength of it.
+
+Every model report records the SHA-256 of the dataset it used, the SHA-256 of the artifact it produced,
 the seed, and the full protocol, so a run can be repeated and compared.
 
 Two caveats on re-running:

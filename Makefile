@@ -3,7 +3,7 @@
 API := apps/api
 WEB := apps/web
 
-.PHONY: help setup up up-observability down logs api web test lint format e2e baseline
+.PHONY: help setup up up-observability down logs api web test lint format e2e baseline audit-data
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -59,3 +59,6 @@ train: ## Retrain the symptom model, compare candidates, and record the result i
 
 evaluate: ## Run E1 (triage over the clinical vignettes) and record the result in docs/experiments
 	cd $(API) && .venv/bin/python -m scripts.evaluate_triage --report ../../docs/experiments/e1-triage.json
+
+audit-data: ## Check the public dataset's advice columns for misfiled rows
+	cd $(API) && .venv/bin/python -m scripts.audit_dataset_advice --report ../../docs/experiments/dataset-advice-audit.json
