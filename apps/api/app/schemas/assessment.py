@@ -35,6 +35,24 @@ class PredictionRequest(AssessmentCreate):
         return self
 
 
+class DifferentialItem(BaseModel):
+    """One condition in the differential, with what argued for it and where it is known from."""
+
+    condition: str
+    probability: float
+    rank: int
+    icd10: str | None = None
+    sources: list[str] = []
+    supported_by: list[str] = []
+
+
+class FollowUpQuestion(BaseModel):
+    """Something worth asking, when the findings so far do not narrow anything down."""
+
+    id: str
+    question: str
+
+
 class PredictionResponse(BaseModel):
     assessment_id: UUID
     request_id: str
@@ -54,6 +72,17 @@ class PredictionResponse(BaseModel):
     input_feature_count: int
     condition_details: ConditionDetail | None
     generated_at: datetime
+    #: The ranked differential from the combined condition knowledge base. Empty when the findings
+    #: given do not support a ranking — which is a result, not a failure.
+    differential: list[DifferentialItem] = []
+    #: False when one or two findings are consistent with too much to narrow down. The previous
+    #: model had no way to say this and answered AIDS for a fever.
+    enough_information: bool = True
+    #: What to ask next when there is not enough: the findings that would separate the leaders
+    #: fastest, so a refusal is a next step rather than a dead end.
+    ask_about: list[FollowUpQuestion] = []
+    #: Why there is not enough, in words meant for the person who asked.
+    ranking_notice: str = ""
 
 
 class AssessmentRead(BaseModel):

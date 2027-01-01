@@ -6,7 +6,7 @@ import { Chips } from 'primereact/chips';
 import { Message } from 'primereact/message';
 import { Tag } from 'primereact/tag';
 import { useForm, Controller } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { predictAssessment } from '../api/assessments';
 import { errorMessage } from '../../../services/api';
@@ -26,6 +26,9 @@ function sessionId() {
 }
 export default function AssessmentPage() {
   const nav = useNavigate();
+  // A result that said "not enough information" sends the findings back here rather than making
+  // the person retype them, so the follow-up questions it listed can actually be answered.
+  const carried = (useLocation().state as { symptoms?: string[] } | null)?.symptoms;
   const {
     control,
     handleSubmit,
@@ -34,7 +37,7 @@ export default function AssessmentPage() {
     setValue,
   } = useForm<Form>({
     resolver: zodResolver(schema),
-    defaultValues: { symptoms: [], ack: false as true },
+    defaultValues: { symptoms: carried ?? [], ack: false as true },
   });
   const mutation = useMutation({
     mutationFn: (values: Form) => predictAssessment(values.symptoms, sessionId()),

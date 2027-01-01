@@ -33,6 +33,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -69,6 +70,12 @@ MINIMUM_DIVERGENCE = 0.02
 #: Below this many findings nothing is offered regardless of divergence: one finding can move a
 #: posterior a long way and still be a single symptom, which is not a presentation.
 MINIMUM_FINDINGS = 2
+
+
+def _normalise_finding(name: str) -> str:
+    """Compare finding names without caring about case, separators or a `kaggle:` prefix."""
+    cleaned = name.strip().lower().removeprefix("kaggle:")
+    return re.sub(r"[^a-z0-9]+", "_", cleaned).strip("_")
 
 
 class KnowledgeBaseError(RuntimeError):
@@ -136,6 +143,10 @@ class KnowledgeBase:
     conditions: tuple[Condition, ...]
     findings: dict[str, Finding]
     built_from: dict[str, Any]
+    #: Every name a finding answers to — its own id, and each source key the crosswalk folds into
+    #: it — normalised. Built once on load, because a frozen dataclass holding dicts is not
+    #: hashable and so cannot memoise a method of its own.
+    index: dict[str, str] = field(default_factory=dict)
 
     @property
     def by_id(self) -> dict[str, Condition]:
@@ -143,6 +154,19 @@ class KnowledgeBase:
 
     def canonical_findings(self) -> tuple[Finding, ...]:
         return tuple(finding for finding in self.findings.values() if finding.canonical)
+
+    def finding_for(self, name: str) -> str | None:
+        """The finding a caller means by `name`, or None if the knowledge base has no such thing.
+
+        Callers speak the original dataset's vocabulary — `high_fever`, `skin_rash` — because that
+        is what the symptom catalogue and every existing screen use. Those names are translated to
+        the canonical findings through the committed crosswalk, so a request does not have to know
+        that the knowledge base was assembled from three sources with three vocabularies.
+        """
+        return self.index.get(_normalise_finding(name))
+
+    def questions(self, ids: tuple[str, ...]) -> tuple[Finding, ...]:
+        return tuple(self.findings[key] for key in ids if key in self.findings)
 
     def priors(self) -> dict[str, float]:
         """A prior per condition, assembled from sources that do not share a scale.
@@ -243,7 +267,17 @@ def _load(directory: Path) -> KnowledgeBase:
     built_from: dict[str, Any] = {}
     if sources_file.exists():
         built_from = json.loads(sources_file.read_text()).get("report", {})
-    return KnowledgeBase(conditions=conditions, findings=findings, built_from=built_from)
+
+    # A finding's own id first, then the source keys folded into it, so a canonical finding wins
+    # a collision with the source key it was assembled from.
+    index: dict[str, str] = {_normalise_finding(key): key for key in findings}
+    for key, finding in findings.items():
+        if finding.canonical:
+            for source_keys in finding.assembled_from.values():
+                for source_key in source_keys:
+                    index[_normalise_finding(source_key)] = key
+
+    return KnowledgeBase(conditions=conditions, findings=findings, built_from=built_from, index=index)
 
 
 @lru_cache(maxsize=1)

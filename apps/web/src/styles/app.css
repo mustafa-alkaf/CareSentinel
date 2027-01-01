@@ -780,3 +780,93 @@ label {
     fill: CanvasText;
   }
 }
+
+/*
+ * The ranked differential. One series of magnitudes, so it reuses the series hue already validated
+ * against this card surface and takes no legend; every value is labelled in place, which also means
+ * the list is its own table view.
+ */
+.differential-section h2 {
+  margin-bottom: 0.25rem;
+}
+.differential-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+.differential-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+.differential-head {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+.differential-rank {
+  font-variant-numeric: tabular-nums;
+  color: var(--viz-ink);
+  font-size: 0.85rem;
+  min-width: 1.1rem;
+}
+.differential-name {
+  font-weight: 600;
+}
+.differential-code {
+  font-size: 0.78rem;
+  color: var(--viz-ink);
+  font-variant-numeric: tabular-nums;
+}
+.differential-value {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+}
+.differential-track {
+  background: var(--viz-grid);
+  border-radius: 4px;
+  height: 8px;
+  overflow: hidden;
+}
+.differential-bar {
+  background: var(--viz-series);
+  height: 100%;
+  border-radius: 4px;
+}
+.differential-why,
+.differential-source,
+.differential-note {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.differential-note {
+  margin-top: 0.9rem;
+}
+.not-enough {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+.not-enough h2 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+.follow-ups {
+  margin: 0;
+  padding-left: 1.2rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+@media print, (forced-colors: active) {
+  .differential-bar {
+    background: CanvasText;
+  }
+}

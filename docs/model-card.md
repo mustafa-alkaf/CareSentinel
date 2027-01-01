@@ -1,13 +1,15 @@
 # Model card
 
-CareSentinel contains three things that could be called a model, and they have very different
-standing. This card covers all three, because describing only the classifier would misrepresent
-what actually decides anything.
+CareSentinel contains four things that could be called a model, and they have very different
+standing. This card covers all four, because describing only the classifier would misrepresent
+what actually decides anything — and since the knowledge base was built, the classifier decides
+nothing a person is told.
 
 | | What it is | Decides what | Status |
 |---|---|---|---|
 | **Red-flag rules** | 47 deterministic rules over 61 symptoms, each citing a public source | The **floor** under every urgency | The thing that actually makes triage safe |
-| **Symptom classifier** | Logistic regression + isotonic calibration over 132 binary symptoms, 41 conditions | A ranked differential, never the urgency alone | Trained, evaluated, and honest about what it cannot do |
+| **Condition knowledge base** | A naive-Bayes ranking over 90 conditions and 1,164 findings, combined from three public sources | **What the public assessment answers**, or that it cannot | Built and wired in; the floors are set by hand and not yet measured |
+| **Symptom classifier** | Logistic regression + isotonic calibration over 132 binary symptoms, 41 conditions | Nothing any more. Kept as the measured baseline | Trained, evaluated, and superseded |
 | **Local language model** | Llama 3.1 8B via Ollama, through one gateway | Wording, extraction and summarising — never a decision | Implemented; **never run on a real model** on this machine |
 
 **None of it is a medical device, and none of it has been reviewed by a clinician.** It is a
@@ -123,7 +125,58 @@ case for showing a shortlist rather than an answer.
 
 ---
 
-## 3. What E1 actually showed about triage
+## 3. The condition knowledge base
+
+**What answers the public symptom assessment.** Built by `scripts/build_condition_kb.py`
+(`make conditions`) from three public sources, combined through a hand-written crosswalk onto one
+vocabulary of 61 canonical findings: 90 conditions, 1,164 condition-finding likelihoods. The data
+and what each source can and cannot tell you are documented in
+[data/conditions/README.md](../data/conditions/README.md) and
+[docs/data-card.md](data-card.md).
+
+### Why it exists
+
+The classifier answered **AIDS** for a single reported fever, and **Dimorphic hemorrhoids** for no
+symptoms at all. That is not a tuning problem. A discriminative model over 304 idealised profiles
+has no way to represent "these findings are consistent with most of medicine"; asked for one of 41
+labels it returns one, and with almost no features set it falls back to its intercepts. The fix was
+not a better classifier but a different question: rank with explicit priors and per-condition
+likelihoods, and let the answer be *"not enough information"*.
+
+### What it does
+
+Given canonical findings, it computes a log-space naive-Bayes posterior over the 90 conditions,
+using prevalence priors normalised within each source. It then measures the Jensen-Shannon
+divergence between the priors and the posterior: if the findings barely moved the distribution, or
+fewer than two were given, it reports **not enough information** and names the findings that would
+separate the leaders fastest, chosen by greedy information gain.
+
+Every candidate it returns carries the findings that argued for it and the sources the condition is
+known from, so a rank is never a bare number.
+
+### What it is not
+
+Not trained, and not yet measured. The likelihood floors for unlisted findings
+(`UNLISTED_LIKELIHOOD_ESTIMATED`, `UNLISTED_LIKELIHOOD_PROFILES`), the shrinkage, and the divergence
+threshold were **set by hand** to make a set of clinical pictures come out sensibly. That is
+hand-tuning, and it is recorded as such. DDXPlus ships a held-out test split of 134,530 patients
+with ground truth *and* differentials; until `rank()` is evaluated against it, the thresholds in
+this component are **asserted, not demonstrated**. That evaluation is E6 and has not been run.
+
+### Where it fails, known today
+
+- `urinary_symptoms, fever` does not rank urinary tract infection first — the source entry for UTI
+  lists urinary symptoms and does not mention fever.
+- `headache, fever, stiff_neck` returns no meningitis, because **no source in the combination
+  contains it**. A condition nothing describes cannot be ranked however likely it is.
+- Tuberculosis sometimes outranks pneumonia on a chest picture, a prior artefact of DDXPlus's
+  case mix rather than anything about the patient.
+- Educational guidance exists for only the 41 catalogue conditions, so ranking one of the other 49
+  gives a differential with no advice attached. The app says so rather than showing empty tabs.
+
+---
+
+## 4. What E1 actually showed about triage
 
 The 41 vignettes, written in the style of Semigran et al. (BMJ 2015):
 4 routine, 9 soon, 13 urgent, 15 emergency. The measure that matters is **under-triage** — sending
@@ -160,7 +213,7 @@ Recorded run: [docs/experiments/e1-triage.json](experiments/e1-triage.json). Wri
 
 ---
 
-## 4. The local language model
+## 5. The local language model
 
 Llama 3.1 8B and `nomic-embed-text` via Ollama, on the machine, behind one gateway
 ([docs/ai-assistant.md](ai-assistant.md)).
