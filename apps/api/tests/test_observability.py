@@ -53,3 +53,57 @@ def test_json_logs_include_request_id_and_extra_fields():
         "request_id": "req-abcdef12",
         "status_code": 200,
     }
+
+
+# --- What /platform says the installation can do -------------------------------------------
+
+
+def test_every_router_tag_names_a_module():
+    """A router added without saying what module it belongs to fails here, not silently.
+
+    The list this replaces was written in Phase 1 and never touched: by Phase 5 it advertised six
+    modules and omitted the clinical record, the laboratory, the assistant and the whole
+    population-health pillar.
+    """
+    from app.api.modules import unmapped_tags
+    from app.main import app
+
+    assert unmapped_tags(app) == set()
+
+
+def test_the_reported_modules_include_what_was_built_after_phase_one(client):
+    response = client.get("/api/v1/platform")
+    assert response.status_code == 200
+    modules = set(response.json()["enabled_modules"])
+    assert {
+        "foundation",
+        "clinical_knowledge",
+        "symptom_assessment",
+        "patients",
+        "scheduling",
+        "queue",
+        "clinical_record",
+        "laboratory",
+        "ai_assistant",
+        "population_health",
+        "audit_trail",
+    } <= modules
+
+
+def test_the_modules_are_derived_from_the_application_and_not_a_literal():
+    """Remove a router and the module stops being advertised; that is the property being bought."""
+    from fastapi import APIRouter, FastAPI
+
+    from app.api.modules import enabled_modules
+
+    bare = FastAPI()
+    assert enabled_modules(bare) == []
+
+    router = APIRouter(tags=["population health"])
+
+    @router.get("/counts")
+    def counts() -> dict[str, str]:
+        return {}
+
+    bare.include_router(router)
+    assert enabled_modules(bare) == ["population_health"]

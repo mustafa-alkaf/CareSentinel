@@ -39,3 +39,6 @@ apps/web/public/demo.html
 # Usability study responses are participant data, even pseudonymous: only the example ships.
 data/usability/responses/*.json
 !data/usability/responses/example-*.json
+
+# Raw external datasets fetched by scripts/fetch_conditions.py: large, and not ours to redistribute.
+.data/

@@ -51,6 +51,9 @@ class Settings(BaseSettings):
     # Public symptom-disease dataset, and the baseline model trained from it by
     # `python -m scripts.train_baseline` (a build artifact, never committed).
     SYMPTOM_DATA_DIR: Path = REPOSITORY_ROOT / "data" / "symptom-disease"
+    #: The combined condition knowledge base (DDXPlus, the Columbia disease-symptom database and
+    #: the original symptom-disease set), built by scripts/build_condition_kb.py.
+    CONDITION_KB_DIR: Path = REPOSITORY_ROOT / "data" / "conditions"
     BASELINE_MODEL_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "baseline-svc.pkl"
     # The retrained, calibrated model from `python -m scripts.train_symptom_model`, with the
     # report that justifies it. Both are build artifacts and are never committed.

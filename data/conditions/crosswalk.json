@@ -1,0 +1,663 @@
+{
+  "version": "1.0.0",
+  "reviewed_by": "nobody",
+  "notice": "Hand-written mappings between three vocabularies that were never meant to meet. Every line is a judgement call and no clinician has checked any of them. They are committed, in one place, precisely so they can be argued with: a mapping that is wrong is visible here rather than buried in a script.",
+  "how_to_read_it": {
+    "findings": "A canonical finding, then the evidence in each source that means the same thing. A list means 'any of these counts as this finding' — DDXPlus records pain by anatomical site, so 'chest pain' is six of its values, not one. Where a source has nothing for a finding, it is absent rather than guessed at, and the posterior falls back to smoothing for conditions from that source.",
+    "conditions": "A condition name in DDXPlus or the symptom-disease set, then the disease in the Columbia database whose recorded frequency is taken as its real-world frequency. Only unambiguous pairs are listed: 'hepatitis A' is not mapped, because Columbia records an unspecified 'hepatitis' and splitting one count across three conditions would invent three numbers out of one."
+  },
+  "findings": {
+    "fever": {
+      "question": "Do you have a fever (either felt or measured with a thermometer)?",
+      "ddxplus": [
+        "E_91"
+      ],
+      "symptom_disease": [
+        "kaggle:high_fever",
+        "kaggle:mild_fever"
+      ]
+    },
+    "chills": {
+      "question": "Have you had chills or shivers?",
+      "ddxplus": [
+        "E_94"
+      ],
+      "symptom_disease": [
+        "kaggle:chills",
+        "kaggle:shivering"
+      ]
+    },
+    "cough": {
+      "question": "Do you have a cough?",
+      "ddxplus": [
+        "E_201"
+      ],
+      "symptom_disease": [
+        "kaggle:cough"
+      ]
+    },
+    "productive_cough": {
+      "question": "Do you have a cough that produces coloured or more abundant sputum than usual?",
+      "ddxplus": [
+        "E_77"
+      ],
+      "symptom_disease": [
+        "kaggle:phlegm",
+        "kaggle:mucoid_sputum",
+        "kaggle:rusty_sputum"
+      ]
+    },
+    "coughing_blood": {
+      "question": "Have you been coughing up blood?",
+      "ddxplus": [
+        "E_45"
+      ],
+      "symptom_disease": [
+        "kaggle:blood_in_sputum"
+      ]
+    },
+    "breathlessness": {
+      "question": "Are you experiencing shortness of breath or difficulty breathing in a significant way?",
+      "ddxplus": [
+        "E_66",
+        "E_64"
+      ],
+      "symptom_disease": [
+        "kaggle:breathlessness"
+      ]
+    },
+    "chest_pain": {
+      "question": "Do you have pain in your chest?",
+      "ddxplus": [
+        "E_55_@_V_101",
+        "E_55_@_V_29",
+        "E_55_@_V_55",
+        "E_55_@_V_56",
+        "E_55_@_V_170",
+        "E_55_@_V_171"
+      ],
+      "symptom_disease": [
+        "kaggle:chest_pain"
+      ]
+    },
+    "headache": {
+      "question": "Do you have pain in your head?",
+      "ddxplus": [
+        "E_55_@_V_25",
+        "E_55_@_V_62",
+        "E_55_@_V_89",
+        "E_55_@_V_124",
+        "E_55_@_V_166",
+        "E_55_@_V_167"
+      ],
+      "symptom_disease": [
+        "kaggle:headache"
+      ]
+    },
+    "abdominal_pain": {
+      "question": "Do you have pain in your abdomen?",
+      "ddxplus": [
+        "E_55_@_V_187",
+        "E_55_@_V_197",
+        "E_55_@_V_103",
+        "E_55_@_V_104",
+        "E_55_@_V_87",
+        "E_55_@_V_88"
+      ],
+      "symptom_disease": [
+        "kaggle:abdominal_pain",
+        "kaggle:stomach_pain",
+        "kaggle:belly_pain"
+      ]
+    },
+    "neck_pain": {
+      "question": "Do you have pain in your neck?",
+      "ddxplus": [
+        "E_55_@_V_26",
+        "E_55_@_V_53",
+        "E_55_@_V_54",
+        "E_55_@_V_38"
+      ],
+      "symptom_disease": [
+        "kaggle:neck_pain"
+      ]
+    },
+    "knee_pain": {
+      "question": "Do you have pain in your knee?",
+      "ddxplus": [
+        "E_55_@_V_92",
+        "E_55_@_V_93"
+      ],
+      "symptom_disease": [
+        "kaggle:knee_pain"
+      ]
+    },
+    "hip_pain": {
+      "question": "Do you have pain in your hip?",
+      "ddxplus": [
+        "E_55_@_V_99",
+        "E_55_@_V_100"
+      ],
+      "symptom_disease": [
+        "kaggle:hip_joint_pain"
+      ]
+    },
+    "back_pain": {
+      "question": "Do you have pain in your back?",
+      "ddxplus": [
+        "E_55_@_V_39",
+        "E_55_@_V_40",
+        "E_55_@_V_127",
+        "E_55_@_V_128"
+      ],
+      "symptom_disease": [
+        "kaggle:back_pain"
+      ]
+    },
+    "sore_throat": {
+      "question": "Do you have a sore throat?",
+      "ddxplus": [
+        "E_97"
+      ],
+      "symptom_disease": [
+        "kaggle:throat_irritation",
+        "kaggle:patches_in_throat"
+      ]
+    },
+    "nasal_congestion": {
+      "question": "Do you have nasal congestion or a clear runny nose?",
+      "ddxplus": [
+        "E_181"
+      ],
+      "symptom_disease": [
+        "kaggle:runny_nose",
+        "kaggle:congestion",
+        "kaggle:continuous_sneezing",
+        "kaggle:sinus_pressure"
+      ]
+    },
+    "loss_of_smell": {
+      "question": "Have you lost your sense of smell?",
+      "ddxplus": [
+        "E_103"
+      ],
+      "symptom_disease": [
+        "kaggle:loss_of_smell"
+      ]
+    },
+    "nausea_or_vomiting": {
+      "question": "Are you feeling nauseous or do you feel like vomiting?",
+      "ddxplus": [
+        "E_148",
+        "E_211"
+      ],
+      "symptom_disease": [
+        "kaggle:nausea",
+        "kaggle:vomiting"
+      ]
+    },
+    "diarrhoea": {
+      "question": "Have you had diarrhoea or an increase in stool frequency?",
+      "ddxplus": [
+        "E_51"
+      ],
+      "symptom_disease": [
+        "kaggle:diarrhoea"
+      ]
+    },
+    "blood_in_stool": {
+      "question": "Have you noticed blood in your stool?",
+      "ddxplus": [
+        "E_179",
+        "E_140"
+      ],
+      "symptom_disease": [
+        "kaggle:bloody_stool"
+      ]
+    },
+    "heartburn": {
+      "question": "Do you have a burning sensation that starts in your stomach and goes up into your throat?",
+      "ddxplus": [
+        "E_173"
+      ],
+      "symptom_disease": [
+        "kaggle:acidity",
+        "kaggle:indigestion"
+      ]
+    },
+    "abdominal_distension": {
+      "question": "Do you feel your abdomen is bloated or distended?",
+      "ddxplus": [
+        "E_30"
+      ],
+      "symptom_disease": [
+        "kaggle:distention_of_abdomen",
+        "kaggle:swelling_of_stomach"
+      ]
+    },
+    "fatigue": {
+      "question": "Do you constantly feel fatigued or do you have non-restful sleep?",
+      "ddxplus": [
+        "E_89",
+        "E_88",
+        "E_175"
+      ],
+      "symptom_disease": [
+        "kaggle:fatigue",
+        "kaggle:lethargy",
+        "kaggle:malaise"
+      ]
+    },
+    "loss_of_appetite": {
+      "question": "Have you recently had a loss of appetite?",
+      "ddxplus": [
+        "E_161",
+        "E_32"
+      ],
+      "symptom_disease": [
+        "kaggle:loss_of_appetite"
+      ]
+    },
+    "weight_loss": {
+      "question": "Have you had an involuntary weight loss over the last 3 months?",
+      "ddxplus": [
+        "E_162",
+        "E_174"
+      ],
+      "symptom_disease": [
+        "kaggle:weight_loss"
+      ]
+    },
+    "weight_gain": {
+      "question": "Have you gained weight recently?",
+      "ddxplus": [
+        "E_96"
+      ],
+      "symptom_disease": [
+        "kaggle:weight_gain"
+      ]
+    },
+    "sweating": {
+      "question": "Have you had significantly increased sweating?",
+      "ddxplus": [
+        "E_50"
+      ],
+      "symptom_disease": [
+        "kaggle:sweating"
+      ]
+    },
+    "palpitations": {
+      "question": "Do you feel your heart beating fast, irregularly, or do you feel palpitations?",
+      "ddxplus": [
+        "E_155",
+        "E_164"
+      ],
+      "symptom_disease": [
+        "kaggle:palpitations",
+        "kaggle:fast_heart_rate"
+      ]
+    },
+    "dizziness": {
+      "question": "Do you feel lightheaded and dizzy, or like you are about to faint?",
+      "ddxplus": [
+        "E_82",
+        "E_76"
+      ],
+      "symptom_disease": [
+        "kaggle:dizziness",
+        "kaggle:spinning_movements",
+        "kaggle:unsteadiness",
+        "kaggle:loss_of_balance"
+      ]
+    },
+    "loss_of_consciousness": {
+      "question": "Did you lose consciousness?",
+      "ddxplus": [
+        "E_159"
+      ],
+      "symptom_disease": [
+        "kaggle:coma"
+      ]
+    },
+    "confusion": {
+      "question": "Have you felt confused or disorientated lately?",
+      "ddxplus": [
+        "E_39"
+      ],
+      "symptom_disease": [
+        "kaggle:altered_sensorium",
+        "kaggle:lack_of_concentration"
+      ]
+    },
+    "slurred_speech": {
+      "question": "Do you have difficulty articulating words or speaking?",
+      "ddxplus": [
+        "E_63"
+      ],
+      "symptom_disease": [
+        "kaggle:slurred_speech"
+      ]
+    },
+    "one_sided_weakness": {
+      "question": "Do you have weakness or paralysis on one side of the body or face?",
+      "ddxplus": [
+        "E_156",
+        "E_176"
+      ],
+      "symptom_disease": [
+        "kaggle:weakness_of_one_body_side"
+      ]
+    },
+    "limb_weakness": {
+      "question": "Do you feel weakness in both arms and/or both legs?",
+      "ddxplus": [
+        "E_84"
+      ],
+      "symptom_disease": [
+        "kaggle:weakness_in_limbs",
+        "kaggle:muscle_weakness"
+      ]
+    },
+    "numbness_or_tingling": {
+      "question": "Do you have numbness, loss of sensation or tingling anywhere?",
+      "ddxplus": [
+        "E_177",
+        "E_93",
+        "E_157"
+      ],
+      "symptom_disease": [
+        "kaggle:drying_and_tingling_lips"
+      ]
+    },
+    "muscle_pain": {
+      "question": "Do you have diffuse (widespread) muscle pain?",
+      "ddxplus": [
+        "E_144"
+      ],
+      "symptom_disease": [
+        "kaggle:muscle_pain",
+        "kaggle:cramps"
+      ]
+    },
+    "stiff_neck": {
+      "question": "Do muscle spasms in your neck keep you from turning your head?",
+      "ddxplus": [
+        "E_192"
+      ],
+      "symptom_disease": [
+        "kaggle:stiff_neck",
+        "kaggle:movement_stiffness"
+      ]
+    },
+    "joint_swelling": {
+      "question": "Do you have swelling in one or more areas of your body?",
+      "ddxplus": [
+        "E_151"
+      ],
+      "symptom_disease": [
+        "kaggle:swelling_joints",
+        "kaggle:swollen_extremeties",
+        "kaggle:swollen_legs",
+        "kaggle:puffy_face_and_eyes"
+      ]
+    },
+    "skin_lesion": {
+      "question": "Do you have lesions, redness or problems on your skin related to what you are consulting for?",
+      "ddxplus": [
+        "E_129"
+      ],
+      "symptom_disease": [
+        "kaggle:skin_rash",
+        "kaggle:nodal_skin_eruptions",
+        "kaggle:red_spots_over_body",
+        "kaggle:blister",
+        "kaggle:pus_filled_pimples",
+        "kaggle:yellow_crust_ooze",
+        "kaggle:skin_peeling",
+        "kaggle:silver_like_dusting",
+        "kaggle:dischromic _patches"
+      ]
+    },
+    "itching": {
+      "question": "Do you have itching?",
+      "ddxplus": [
+        "E_169",
+        "E_170"
+      ],
+      "symptom_disease": [
+        "kaggle:itching",
+        "kaggle:internal_itching"
+      ]
+    },
+    "red_eyes": {
+      "question": "Have you noticed a diffuse redness in one or both eyes?",
+      "ddxplus": [
+        "E_74"
+      ],
+      "symptom_disease": [
+        "kaggle:redness_of_eyes"
+      ]
+    },
+    "watery_eyes": {
+      "question": "Do you feel that your eyes produce excessive tears?",
+      "ddxplus": [
+        "E_127"
+      ],
+      "symptom_disease": [
+        "kaggle:watering_from_eyes"
+      ]
+    },
+    "double_or_blurred_vision": {
+      "question": "Do you have double vision or disturbed vision?",
+      "ddxplus": [
+        "E_52"
+      ],
+      "symptom_disease": [
+        "kaggle:blurred_and_distorted_vision",
+        "kaggle:visual_disturbances"
+      ]
+    },
+    "difficulty_swallowing": {
+      "question": "Do you have difficulty swallowing or discomfort when swallowing?",
+      "ddxplus": [
+        "E_65"
+      ],
+      "symptom_disease": [
+        "kaggle:ulcers_on_tongue"
+      ]
+    },
+    "swollen_lymph_nodes": {
+      "question": "Do you have swollen or painful lymph nodes?",
+      "ddxplus": [
+        "E_9"
+      ],
+      "symptom_disease": [
+        "kaggle:swelled_lymph_nodes"
+      ]
+    },
+    "bruising_or_bleeding": {
+      "question": "Have you noticed any unusual bleeding or bruising?",
+      "ddxplus": [
+        "E_178"
+      ],
+      "symptom_disease": [
+        "kaggle:bruising",
+        "kaggle:stomach_bleeding"
+      ]
+    },
+    "anxiety": {
+      "question": "Do you feel anxious?",
+      "ddxplus": [
+        "E_16",
+        "E_81"
+      ],
+      "symptom_disease": [
+        "kaggle:anxiety",
+        "kaggle:restlessness"
+      ]
+    },
+    "low_mood": {
+      "question": "Have you ever been diagnosed with depression?",
+      "ddxplus": [
+        "E_80"
+      ],
+      "symptom_disease": [
+        "kaggle:depression",
+        "kaggle:mood_swings",
+        "kaggle:irritability"
+      ]
+    },
+    "pale_skin": {
+      "question": "Is your skin much paler than usual?",
+      "ddxplus": [
+        "E_154"
+      ],
+      "symptom_disease": [
+        "kaggle:yellowish_skin"
+      ]
+    },
+    "dark_urine_pale_stool": {
+      "question": "Do you have pale stools and dark urine?",
+      "ddxplus": [
+        "E_188"
+      ],
+      "symptom_disease": [
+        "kaggle:dark_urine",
+        "kaggle:yellow_urine",
+        "kaggle:yellowing_of_eyes"
+      ]
+    },
+    "known_diabetes": {
+      "question": "Do you have diabetes?",
+      "ddxplus": [
+        "E_69"
+      ],
+      "symptom_disease": [
+        "kaggle:irregular_sugar_level"
+      ]
+    },
+    "known_hypertension": {
+      "question": "Do you have high blood pressure or take medication for it?",
+      "ddxplus": [
+        "E_104",
+        "E_102"
+      ],
+      "symptom_disease": []
+    },
+    "overweight": {
+      "question": "Are you significantly overweight compared to people of the same height?",
+      "ddxplus": [
+        "E_70"
+      ],
+      "symptom_disease": [
+        "kaggle:obesity"
+      ]
+    },
+    "drinks_alcohol_heavily": {
+      "question": "Do you drink alcohol excessively or have an addiction to alcohol?",
+      "ddxplus": [
+        "E_78"
+      ],
+      "symptom_disease": [
+        "kaggle:history_of_alcohol_consumption"
+      ]
+    },
+    "known_asthma": {
+      "question": "Do you have asthma or have you ever used a bronchodilator?",
+      "ddxplus": [
+        "E_124"
+      ],
+      "symptom_disease": []
+    },
+    "known_hiv": {
+      "question": "Are you infected with HIV?",
+      "ddxplus": [
+        "E_2"
+      ],
+      "symptom_disease": []
+    },
+    "recent_contact_with_similar_illness": {
+      "question": "Have you been in contact with a person with similar symptoms in the past 2 weeks?",
+      "ddxplus": [
+        "E_41"
+      ],
+      "symptom_disease": []
+    },
+    "known_allergy_contact": {
+      "question": "Have you been in contact with, or eaten, something you are allergic to?",
+      "ddxplus": [
+        "E_42",
+        "E_12"
+      ],
+      "symptom_disease": []
+    },
+    "wheezing": {
+      "question": "Have you noticed a wheezing sound when you exhale?",
+      "ddxplus": [
+        "E_214",
+        "E_112"
+      ],
+      "symptom_disease": []
+    },
+    "choking_sensation": {
+      "question": "Do you feel like you are choking or suffocating?",
+      "ddxplus": [
+        "E_75",
+        "E_128"
+      ],
+      "symptom_disease": []
+    },
+    "excessive_hunger_or_thirst": {
+      "question": "Are you unusually hungry or passing a lot of urine?",
+      "ddxplus": [],
+      "symptom_disease": [
+        "kaggle:excessive_hunger",
+        "kaggle:increased_appetite",
+        "kaggle:polyuria",
+        "kaggle:dehydration"
+      ]
+    },
+    "urinary_symptoms": {
+      "question": "Do you have burning or discomfort when passing urine?",
+      "ddxplus": [],
+      "symptom_disease": [
+        "kaggle:burning_micturition",
+        "kaggle:bladder_discomfort",
+        "kaggle:foul_smell_of urine",
+        "kaggle:continuous_feel_of_urine",
+        "kaggle:spotting_ urination"
+      ]
+    }
+  },
+  "conditions": {
+    "_note": "condition name → the Columbia disease whose recorded frequency is used. Left out where the pairing would be a guess.",
+    "Hypertension": "hypertensive disease",
+    "Diabetes": "diabetes",
+    "Pneumonia": "pneumonia",
+    "Bronchial Asthma": "asthma",
+    "Heart attack": "myocardial infarction",
+    "Hypothyroidism": "hypothyroidism",
+    "Urinary tract infection": "infection urinary tract",
+    "GERD": "gastroesophageal reflux disease",
+    "Hepatitis B": "hepatitis B",
+    "Hepatitis C": "hepatitis C",
+    "Arthritis": "arthritis",
+    "Osteoarthristis": "degenerative polyarthritis",
+    "Peptic ulcer diseae": "ulcer peptic",
+    "AIDS": "acquired immuno -deficiency syndrome",
+    "Hypoglycemia": "hypoglycemia",
+    "Gastroenteritis": "gastroenteritis",
+    "Dimorphic hemmorhoids(piles)": "hemorrhoids",
+    "Migraine": "migraine disorders",
+    "Common Cold": "upper respiratory infection",
+    "Influenza": "influenza",
+    "URTI": "upper respiratory infection",
+    "Bronchitis": "bronchitis",
+    "Pulmonary embolism": "embolism pulmonary",
+    "Spontaneous pneumothorax": "pneumothorax",
+    "Acute pulmonary edema": "edema pulmonary",
+    "Anemia": "anemia",
+    "Acute COPD exacerbation / infection": "chronic obstructive airway disease",
+    "Possible NSTEMI / STEMI": "myocardial infarction"
+  }
+}

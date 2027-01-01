@@ -64,11 +64,13 @@ if [ ! -f "$WORK/demo.db" ]; then
   echo "▸ Building the demo clinic (a few minutes, once)"
   (
     cd "$API"
-    echo "  · training the symptom models"
-    .venv/bin/python -m scripts.train_baseline >/dev/null
-    .venv/bin/python -m scripts.train_symptom_model --repeats 1 >/dev/null
     echo "  · creating the schema"
     .venv/bin/alembic upgrade head >/dev/null
+    echo "  · training the symptom models"
+    .venv/bin/python -m scripts.train_baseline >/dev/null
+    # --register records the dataset and model versions, so System status names the model that is
+    # actually answering rather than reporting it as unregistered.
+    .venv/bin/python -m scripts.train_symptom_model --repeats 1 --register >/dev/null
     .venv/bin/python -m scripts.seed_database >/dev/null
     echo "  · importing the symptom catalogue and ICD-10"
     .venv/bin/python -m scripts.import_symptom_catalog >/dev/null

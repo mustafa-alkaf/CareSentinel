@@ -2,11 +2,12 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app import __version__
+from app.api.modules import enabled_modules
 from app.core.config import get_settings
 from app.db.session import get_db
 from app.ml.safety import DISCLAIMER_VERSION, SAFETY_MESSAGES
@@ -18,7 +19,7 @@ router = APIRouter(tags=["platform"])
 
 
 @router.get("/platform", response_model=PlatformResponse)
-def platform(db: Annotated[Session, Depends(get_db)]) -> PlatformResponse:
+def platform(request: Request, db: Annotated[Session, Depends(get_db)]) -> PlatformResponse:
     settings = get_settings()
     model = db.scalar(
         select(ModelVersion).where(ModelVersion.is_active.is_(True)).order_by(ModelVersion.created_at.desc())
@@ -30,7 +31,7 @@ def platform(db: Annotated[Session, Depends(get_db)]) -> PlatformResponse:
         application_name=settings.APP_NAME,
         api_version=__version__,
         environment=settings.APP_ENV,
-        enabled_modules=["foundation", "clinical_knowledge", "symptom_assessment", "patients", "scheduling", "queue"],
+        enabled_modules=enabled_modules(request.app),
         clinic_timezone=settings.CLINIC_TIMEZONE,
         model={"name": model.name if model else "Baseline SVC", "version": model.version if model else "unregistered"},
         dataset={
