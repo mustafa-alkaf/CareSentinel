@@ -18,6 +18,7 @@ python -m scripts.train_symptom_model      # retrained, calibrated model (option
 python -m scripts.import_symptom_catalog  # clinical catalogue from data/symptom-disease
 python -m scripts.import_icd10            # ICD-10-CM codes from data/icd10cm (needed for diagnoses)
 python -m scripts.seed_demo_clinic   # optional: fictional demo clinic
+python -m scripts.detect                  # run the outbreak detectors over yesterday's counts
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -66,7 +67,7 @@ scripts/          Seed, import, audit, training and experiment commands
 | `POST /api/v1/patients/{id}/copilot` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/encounters/{id}/scribe` | The doctor on that visit, while it is open |
 | `POST /api/v1/assistant/interview/decide` | Patient (about themselves), doctor, nurse |
-| `GET /api/v1/surveillance/definitions`, `/surveillance/counts` | Public health analyst, clinic admin |
+| `GET /api/v1/surveillance/definitions`, `/surveillance/counts`, `/surveillance/signals` | Public health analyst, clinic admin |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.

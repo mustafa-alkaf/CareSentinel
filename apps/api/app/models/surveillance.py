@@ -14,7 +14,7 @@ not a link — there is nothing to join it to.
 from datetime import date, datetime
 from enum import StrEnum
 
-from sqlalchemy import Date, DateTime, Index, String, UniqueConstraint, func
+from sqlalchemy import Date, DateTime, Float, Index, Integer, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -61,3 +61,49 @@ class SurveillanceEvent(UUIDPrimaryKeyMixin, Base):
     #: it — the definitions change, and a series counted under two of them is two series.
     definitions_version: Mapped[str] = mapped_column(String(40), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
+#: The stream a signal was raised on, where it is both of them together.
+ALL_SOURCES = "all"
+
+
+class OutbreakSignal(UUIDPrimaryKeyMixin, Base):
+    """One detector, one day, one alarm — kept as a record of what a method said.
+
+    A signal is not a claim that there is an outbreak. It is a record that a named method, with
+    named parameters, found a named day's count higher than the baseline it was using. Nothing
+    here is deleted or revised: a method that alarmed on a Tuesday alarmed on that Tuesday, and a
+    system that quietly removes the alarms nobody liked cannot be evaluated (ADR 0021).
+    """
+
+    __tablename__ = "outbreak_signals"
+    __table_args__ = (
+        # One alarm per day, syndrome, stream and detector, however often detection is re-run.
+        UniqueConstraint(
+            "occurred_on",
+            "syndrome",
+            "stream",
+            "detector",
+            name="uq_outbreak_signals_day_syndrome_stream_detector",
+        ),
+        Index("ix_outbreak_signals_syndrome_day", "syndrome", "occurred_on"),
+    )
+
+    #: The day the alarm is *about*, which is not the day it was raised.
+    occurred_on: Mapped[date] = mapped_column(Date, nullable=False, index=True)
+    syndrome: Mapped[str] = mapped_column(String(60), nullable=False)
+    #: `triage`, `encounter`, or `all` for both together.
+    stream: Mapped[str] = mapped_column(String(20), nullable=False)
+    detector: Mapped[str] = mapped_column(String(20), nullable=False)
+    #: What was counted, what the baseline expected, and what it would have taken to alarm.
+    observed: Mapped[int] = mapped_column(Integer, nullable=False)
+    expected: Mapped[float] = mapped_column(Float, nullable=False)
+    threshold: Mapped[float] = mapped_column(Float, nullable=False)
+    #: The method's own statistic, in its own units.
+    statistic: Mapped[float] = mapped_column(Float, nullable=False)
+    #: The parameters the detector ran with, so the alarm can be reproduced years later.
+    parameters: Mapped[str] = mapped_column(String(200), nullable=False)
+    #: The syndrome definitions the counts were made under.
+    definitions_version: Mapped[str] = mapped_column(String(40), nullable=False)
+    #: When detection ran. The gap between this and `occurred_on` is the time to detection.
+    detected_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())

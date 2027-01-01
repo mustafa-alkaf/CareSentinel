@@ -5,9 +5,9 @@ with a reason beside it. The reason is part of the contract rather than a nicety
 cannot tell "nobody came" from "we are not saying" will draw the second as the first.
 """
 
-from datetime import date
+from datetime import date, datetime
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from app.models.surveillance import EventSource
 from app.services.counts import Dimension, Interval, PublishedSeries
@@ -88,3 +88,29 @@ class SurveillanceDefinitions(BaseModel):
     age_bands: list[str]
     minimum_count: int
     syndromes: list[SyndromeRead]
+
+
+class SignalRead(BaseModel):
+    """One recorded alarm, with everything needed to reproduce or disbelieve it."""
+
+    model_config = ConfigDict(from_attributes=True)
+
+    occurred_on: date = Field(description="The day the alarm is about")
+    detected_at: datetime = Field(description="When detection ran; the gap is the time to detection")
+    syndrome: str
+    stream: str = Field(description="triage, encounter, or all for both together")
+    detector: str
+    observed: int
+    expected: float = Field(description="What the detector's baseline expected")
+    threshold: float = Field(description="The count at which it would have alarmed")
+    statistic: float = Field(description="The method's own statistic, in its own units")
+    parameters: str = Field(description="What the detector ran with")
+    definitions_version: str
+
+
+class SignalPage(BaseModel):
+    starting: date
+    ending: date
+    #: Said plainly beside every list of signals, because it is the thing most easily forgotten.
+    notice: str = "A signal is a count above a baseline, not an outbreak and not a diagnosis."
+    items: list[SignalRead]

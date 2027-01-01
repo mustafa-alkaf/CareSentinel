@@ -68,6 +68,31 @@ A few things are narrowed rather than solved, and are worth saying plainly: one 
 
 Aggregating to weeks is the cheap way to pay less for suppression: the same data that withholds seven daily counts withholds none of the weekly one. Every published series reports how many counts it withheld, so a chart can say so instead of looking like a quiet month.
 
+## Detection
+
+Five detectors run over the true counts. Four are published methods, reimplemented here rather than taken from a library so that the exact variant is visible and citable.
+
+| Detector | Baseline | What it is for | What it misses |
+| --- | --- | --- | --- |
+| **C1** | The previous 7 days | The CDC's Early Aberration Reporting System, after Hutwagner et al. (2003). A sharp single-day rise. | A slow rise: yesterday is in its baseline, so a week of creeping increase becomes normal |
+| **C2** | 7 days, ending 3 days ago | The same test with a two-day gap, so the start of an outbreak is not part of its own baseline | A rise too small for any single day |
+| **C3** | C2's statistic, over 3 days | Accumulates what each of three days had above one deviation. Finds the slow start. | Keeps alarming for two days after a spike has passed — by design |
+| **CUSUM** | C2's standardisation | A one-sided cumulative sum, reset after it alarms. Notices a small rise held for a week. | Sharp one-day spikes it has not had time to accumulate |
+| **Day of week** | The same weekday in recent weeks | A Monday judged against Mondays | Says nothing for its first five weeks |
+
+Each returns a score for **every** day — the baseline, the statistic, and the count it would have taken to alarm — not only for the days it alarmed on. A detector that reported only its alarms could not be evaluated, and a chart could not show how close a quiet week came.
+
+Two things found by writing the tests are worth recording, because both contradict what the design assumed:
+
+- **A seven-day baseline already holds one of each weekday**, so a clinic that is reliably busy on Mondays does *not* alarm every Monday under C1 or C2. What the weekday baseline buys is not the pattern but the width: against five Mondays of 20 a Monday of 24 stands out, and against a week averaging seven with a wide spread it does not.
+- **A flat baseline has no standard deviation**, against which any rise at all is infinitely many deviations. The floor (`SIGMA_FLOOR = 1.0`) is what stops a series of zeros alarming on its first single case. It is a choice, not a result, and it is the parameter to quarrel with first.
+
+`make detect` runs every detector over yesterday, and `python -m scripts.detect --from … --to …` backfills a span, oldest first, judging each day as it would have been judged on the day. Detection is a batch job: it reads six weeks of history per syndrome per stream, and the answer for a day does not change once the day is over.
+
+An alarm is recorded in `outbreak_signals` with its method, parameters, count, baseline, threshold, statistic, definitions version and the time detection ran — and is never revised or removed ([ADR 0021](adr/0021-a-signal-is-a-record-of-what-a-method-said.md)). The gap between `detected_at` and `occurred_on` is the time to detection, which is one of E3's measures. `GET /api/v1/surveillance/signals` lists them, with the sentence that matters attached: *a signal is a count above a baseline, not an outbreak and not a diagnosis.*
+
+A day before the clinic was recording is not a day on which nobody came. `recording_since()` floors each stream's lead-in at its own first recorded day, so a detector with less history than it needs returns no score instead of a guess, and a new installation raises nothing in its first weeks.
+
 ## Configuration
 
 | Setting | Default | Notes |
@@ -77,4 +102,4 @@ Aggregating to weeks is the cheap way to pay less for suppression: the same data
 
 ## Still to come
 
-Detection (EARS C1/C2/C3, CUSUM, a seasonal baseline) writing to `outbreak_signals`, short-range forecasting, the analyst dashboard and map, an outbreak simulator, and the E3 experiment: detection rate, time to detection, false alarms per month, and how much of each is lost to suppression.
+Short-range forecasting, the analyst dashboard and map, an outbreak simulator, and the E3 experiment: detection rate, time to detection, false alarms per month, and how much of each is lost to suppression. A Farrington-style seasonal baseline needs years of history this clinic does not have; the simulator is how E3 will get a series long enough to ask the question.

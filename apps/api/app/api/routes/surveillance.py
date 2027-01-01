@@ -18,9 +18,11 @@ from app.core.security import Role
 from app.core.time import utc_now
 from app.db.session import get_db
 from app.models.surveillance import ALL_PRESENTATIONS, EventSource
-from app.schemas.surveillance import CountSeries, SurveillanceDefinitions, SyndromeRead
-from app.services import counts
+from app.schemas.surveillance import CountSeries, SignalPage, SignalRead, SurveillanceDefinitions, SyndromeRead
+from app.services import counts, signals
+from app.services.detection import Detector
 from app.services.scheduling import local_date
+from app.services.signals import STREAMS
 from app.services.syndromes import SyndromeCatalogue, get_syndromes
 
 #: The longest span one request may ask for. Not a performance limit: a very long window asked for
@@ -99,3 +101,35 @@ def count_series(
     )
     published = counts.suppress(true, minimum_count=catalogue.privacy.minimum_count)
     return CountSeries.of(published, definitions_version=catalogue.version)
+
+
+@router.get("/signals", response_model=SignalPage)
+def outbreak_signals(
+    db: Db,
+    catalogue: Definitions,
+    starting: date | None = Query(None, description="First day; defaults to 30 days before ending"),
+    ending: date | None = Query(None, description="Last day; defaults to today"),
+    syndrome: str | None = Query(None, description="One syndrome, or all of them"),
+    stream: str | None = Query(None, description="triage, encounter, or all"),
+    detector: Detector | None = Query(None, description="One method, or all of them"),
+):
+    """Alarms recorded by the detectors, most recent day first.
+
+    These are what the methods said, kept as they said it. An alarm is a count above a baseline:
+    it is not an outbreak, it has not been reviewed by anybody, and the detectors disagree with
+    each other on purpose.
+    """
+    if syndrome is not None and syndrome != ALL_PRESENTATIONS and syndrome not in catalogue.keys:
+        raise HTTPException(status_code=404, detail=f"{syndrome!r} is not a syndrome in {catalogue.version}")
+    if stream is not None and stream not in STREAMS:
+        raise HTTPException(status_code=422, detail=f"stream must be one of {', '.join(STREAMS)}")
+
+    last = ending or local_date(utc_now())
+    first = starting or last - timedelta(days=29)
+    if first > last:
+        raise HTTPException(status_code=422, detail="the span ends before it starts")
+    if (last - first).days + 1 > MAX_DAYS:
+        raise HTTPException(status_code=422, detail=f"ask for at most {MAX_DAYS} days at a time")
+
+    found = signals.signals(db, starting=first, ending=last, syndrome=syndrome, stream=stream, detector=detector)
+    return SignalPage(starting=first, ending=last, items=[SignalRead.model_validate(row) for row in found])

@@ -24,3 +24,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0018](0018-an-explanation-cannot-change-the-decision-it-explains.md) | An explanation cannot change the decision it explains | Accepted |
 | [0019](0019-a-surveillance-event-carries-no-way-back-to-the-patient.md) | A surveillance event carries no way back to the patient | Accepted |
 | [0020](0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md) | Detection runs on true counts, and suppression happens on publication | Accepted |
+| [0021](0021-a-signal-is-a-record-of-what-a-method-said.md) | A signal is a record of what a method said, not a claim about an outbreak | Accepted |

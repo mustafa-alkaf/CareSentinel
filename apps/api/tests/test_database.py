@@ -72,6 +72,7 @@ def test_model_metadata_loads():
         "lab_orders",
         "lab_results",
         "surveillance_events",
+        "outbreak_signals",
     }
     assert required == set(Base.metadata.tables)
 
@@ -171,5 +172,26 @@ def test_migrations_build_a_schema_the_application_can_write_to(tmp_path):
             )
         )
         written = connection.execute(sa.text("SELECT created_at FROM llm_calls")).scalar_one()
+        # Same check for the surveillance tables, whose timestamps have the same default.
+        connection.execute(
+            sa.text(
+                "INSERT INTO surveillance_events "
+                "(id, occurred_on, source, source_digest, syndrome, age_band, district, sex, definitions_version) "
+                "VALUES ('event', '2027-01-01', 'encounter', 'digest', 'all_presentations', '25-44', 'SW1', "
+                "'female', 'test')"
+            )
+        )
+        connection.execute(
+            sa.text(
+                "INSERT INTO outbreak_signals "
+                "(id, occurred_on, syndrome, stream, detector, observed, expected, threshold, statistic, "
+                "parameters, definitions_version) "
+                "VALUES ('signal', '2027-01-01', 'all_presentations', 'all', 'c2', 40, 4.0, 7.0, 36.0, "
+                "'baseline=7,lag=2,deviations=3.0', 'test')"
+            )
+        )
+        counted = connection.execute(sa.text("SELECT created_at FROM surveillance_events")).scalar_one()
+        raised = connection.execute(sa.text("SELECT detected_at FROM outbreak_signals")).scalar_one()
     engine.dispose()
     assert written is not None
+    assert counted is not None and raised is not None
