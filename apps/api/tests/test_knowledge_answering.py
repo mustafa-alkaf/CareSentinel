@@ -20,8 +20,8 @@ from app.knowledge.answering import (
     lexical_support,
     unsupported_numbers,
 )
-from app.knowledge.corpus import build_corpus
-from app.knowledge.index import Retrieved, build_index, clear_cache, search_knowledge
+from app.knowledge.corpus import Passage, build_corpus
+from app.knowledge.index import build_index, clear_cache, search_knowledge
 from app.llm.gateway import Gateway, LoggingRecorder, ModelPolicy
 from app.llm.stub import StubBackend, hashed_vector, registered_tasks
 from app.llm.types import Completion, Embedding, Generation, Health, LlmUnavailable, Task, Vectors
@@ -219,13 +219,10 @@ def test_the_model_is_shown_the_passages_and_the_rules(db_session, gateway, back
 # --- Numbers ------------------------------------------------------------------------------------
 
 
-def _cited(text: str) -> tuple[Retrieved, ...]:
-    from app.knowledge.corpus import Passage
-
-    passage = Passage(kind="drug", source_id="x", title="X", body=text, path="p", source_version="1")
-    return (
-        Retrieved(passage=passage, score=1.0, cosine=1.0, bm25=1.0, vector_rank=1, lexical_rank=1, matched_terms=()),
-    )
+def _cited(text: str) -> tuple[Passage, ...]:
+    """The checks read passages, not search results: the triage explanation cites passages it
+    chose rather than passages it searched for, and is checked by exactly the same two functions."""
+    return (Passage(kind="drug", source_id="x", title="X", body=text, path="p", source_version="1"),)
 
 
 @pytest.mark.parametrize(

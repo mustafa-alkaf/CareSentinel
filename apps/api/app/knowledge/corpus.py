@@ -35,6 +35,7 @@ import csv
 import json
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from functools import lru_cache
 from hashlib import blake2b, sha256
 from pathlib import Path
 from typing import Any
@@ -54,7 +55,7 @@ from app.services.triage_rules import (
     get_ruleset,
 )
 
-__all__ = ["Corpus", "Passage", "build_corpus"]
+__all__ = ["Corpus", "Passage", "build_corpus", "get_corpus", "slug"]
 
 # A passage longer than this is split on paragraph boundaries. None of the current sources produce
 # one, but a corpus that silently truncated would be worse than one that splits.
@@ -115,6 +116,16 @@ class Corpus:
             seen[passage.reference] = passage.title
         if not self.passages:
             raise ValueError("the corpus is empty")
+
+    def select(self, references: Sequence[str]) -> tuple["Passage", ...]:
+        """The named passages, in the order named, skipping any reference the corpus does not hold.
+
+        Skipping rather than raising: a condition the urgency map knows and the catalogue does not
+        describe is a gap in the reference data, and an explanation built from the passages that do
+        exist is better than no explanation at all.
+        """
+        held = {passage.reference: passage for passage in self.passages}
+        return tuple(held[reference] for reference in dict.fromkeys(references) if reference in held)
 
     @property
     def checksum(self) -> str:
@@ -464,7 +475,7 @@ def _condition_passages(data_dir: Path) -> Iterable[Passage]:
         )
         yield Passage(
             kind="condition",
-            source_id=_slug(name),
+            source_id=slug(name),
             title=name.strip(),
             body="\n".join(lines),
             path=path,
@@ -538,7 +549,12 @@ def _dataset_version(data_dir: Path) -> str:
     return f"dataset-{digest.hexdigest()}"
 
 
-def _slug(name: str) -> str:
+def slug(name: str) -> str:
+    """The stable handle for a name: `(Vertigo) Paroxysmal Positional Vertigo` -> a reference id.
+
+    Public because a caller that already knows which entry it wants — the triage explanation knows
+    the condition its own classifier named — builds the reference itself rather than searching.
+    """
     return "-".join("".join(ch.lower() if ch.isalnum() else " " for ch in name).split())
 
 
@@ -550,7 +566,7 @@ def _urgency_passages(urgency: UrgencyMap) -> Iterable[Passage]:
     for condition in sorted(urgency.conditions.values(), key=lambda item: item.label):
         yield Passage(
             kind="urgency",
-            source_id=_slug(condition.label),
+            source_id=slug(condition.label),
             title=f"How soon to be seen with {condition.label.strip().lower()}",
             body=(
                 f"CareSentinel treats {condition.label.strip()} as {condition.urgency.value}: "
@@ -649,6 +665,12 @@ def corpus_summary(corpus: Corpus) -> dict[str, Any]:
         "characters": sum(len(passage.text) for passage in corpus.passages),
         "with_named_source": sum(1 for passage in corpus.passages if passage.origin),
     }
+
+
+@lru_cache
+def get_corpus() -> Corpus:
+    """The corpus, built once. It depends only on files that do not change while the API runs."""
+    return build_corpus()
 
 
 def as_json(corpus: Corpus) -> str:

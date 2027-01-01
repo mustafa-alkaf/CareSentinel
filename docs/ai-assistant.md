@@ -124,6 +124,8 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/llm/redaction.py`](../apps/api/app/llm/redaction.py) | What is removed before anything is written down. |
 | [`app/llm/recording.py`](../apps/api/app/llm/recording.py) | The `llm_calls` log and the figures read back from it. |
 | [`app/services/interview.py`](../apps/api/app/services/interview.py) | The adaptive symptom interview: reading a complaint, and what to ask next. |
+| [`app/services/triage_explanation.py`](../apps/api/app/services/triage_explanation.py) | Putting a decided triage level into plain words, and the gates on doing so. |
+| [`app/services/triage_session.py`](../apps/api/app/services/triage_session.py) | One triage end to end: transcript, rules, classifier, explanation, record. |
 | [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
 | [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
 | [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
@@ -214,3 +216,43 @@ ask" is true of every emergency and says nothing whatever about the history.
 
 With no model installed the complaint is matched word by word rather than read — strictly, so that
 "I feel awful" names nothing — and the reply says so. The questions are unaffected.
+
+## From an interview to a decision
+
+`POST /api/v1/assistant/interview/decide` takes the same transcript the interview returns and turns
+it into a triage decision. Three stages run in a fixed order, and the order is the point
+([ADR 0013](adr/0013-the-triage-pipeline-fuses-rules-and-model-by-a-written-rule.md)):
+
+1. **The red-flag rules**, which can raise the level and never lower it.
+2. **The calibrated classifier**, answering from its whole differential rather than its top guess,
+   because the urgency of a differential is set by the worst thing it could plausibly be. It is
+   shown only the symptoms it has a column for; the rest are reported as `unmapped_symptoms`,
+   since a red flag the classifier never heard about is a gap worth seeing.
+3. **The explanation**, which changes nothing.
+
+The level, whether a rule fired, the summary and each fired rule's id, title, level and source are
+recorded in `triage_results`. The explanation is not: it is a rendering of that record, and storing
+it would invite somebody to read it as the finding.
+
+The classifier's bundle is a build artifact rather than a committed file, so this endpoint answers
+503 with "run `make train`" on a machine where it has not been built.
+
+### What an explanation is allowed to say
+
+The passages behind a triage decision are **selected, not searched for**: the rules that fired, the
+urgency entry for each condition in the differential, and the description behind it. The decision
+names its own sources, so nothing here can be irrelevant. Four things then cost a model its
+sentence, and in each case the reviewed wording from the rules is shown instead
+([ADR 0018](adr/0018-an-explanation-cannot-change-the-decision-it-explains.md)):
+
+| Gate | What it refuses | `withheld` |
+|---|---|---|
+| The level | An explanation restating a different level from the one it was given. Compared as a field, not guessed at from the prose. | `disagreed_with_the_decision` |
+| Reassurance | "Probably nothing", "wait and see", "manage this at home" — at urgent or emergency only, where none of them can be correct. | `reassured` |
+| Dosing | Any dose. No passage behind a triage decision contains one, so it was invented. Thresholds — 7 points, 38.0°C, 92% — are untouched. | `named_a_dose` |
+| Citations | An explanation citing nothing it was given. | `unsupported` |
+
+Refusing is cheap here, which is what lets the gates be strict: every red-flag rule carries advice
+written for the person it is about, so dropping a model's sentence loses the plain language and
+nothing else. That is why the offline path needs no special case — with no model installed the
+answer cites nothing, the citation gate drops it, and the reviewed advice is shown.

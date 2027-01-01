@@ -1,14 +1,17 @@
 """Authentication and authorization dependencies for route handlers."""
 
+import pickle
 import uuid
 from collections.abc import Callable
 from dataclasses import replace
+from functools import lru_cache
 from typing import Annotated
 
 from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
+from app.core.config import get_settings
 from app.core.security import (
     IdentityProviderUnavailableError,
     InvalidTokenError,
@@ -20,7 +23,9 @@ from app.db.session import get_db
 from app.llm.gateway import Gateway
 from app.llm.gateway import get_gateway as process_gateway
 from app.llm.recording import DatabaseRecorder
+from app.ml.bundle import load_bundle
 from app.services.identity import sync_user
+from app.services.triage_pipeline import ConditionRanker
 
 bearer_scheme = HTTPBearer(auto_error=False, description="Keycloak access token")
 UNAUTHORIZED_HEADERS = {"WWW-Authenticate": "Bearer"}
@@ -86,8 +91,30 @@ def get_gateway(request: Request, db: Annotated[Session, Depends(get_db)]) -> Ga
     return replace(process_gateway(), recorder=DatabaseRecorder(db, request_id=request_id))
 
 
+@lru_cache
+def _symptom_ranker() -> ConditionRanker:
+    """The retrained, calibrated classifier, loaded once per process.
+
+    Its bundle is a build artifact rather than a committed file, so it may simply not be there:
+    that is an operational state with an instruction attached, not a server fault, and the caller
+    is told to run `make train` rather than shown a stack trace.
+    """
+    return load_bundle(get_settings().SYMPTOM_MODEL_PATH)
+
+
+def get_ranker() -> ConditionRanker:
+    try:
+        return _symptom_ranker()
+    except (OSError, TypeError, ValueError, pickle.UnpicklingError) as error:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="The symptom model has not been built on this machine. Run `make train` to build it.",
+        ) from error
+
+
 CurrentUserId = Annotated[uuid.UUID, Depends(current_user_id)]
 CurrentPrincipal = Annotated[Principal, Depends(get_current_principal)]
 OptionalPrincipal = Annotated[Principal | None, Depends(get_optional_principal)]
 DbSession = Annotated[Session, Depends(get_db)]
 LlmGateway = Annotated[Gateway, Depends(get_gateway)]
+SymptomRanker = Annotated[ConditionRanker, Depends(get_ranker)]

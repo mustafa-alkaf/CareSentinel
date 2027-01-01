@@ -38,6 +38,7 @@ from enum import StrEnum
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.knowledge.corpus import Passage
 from app.knowledge.index import MIN_COSINE, Retrieved, SearchResult, search_knowledge, terms
 from app.llm.gateway import Gateway
 from app.llm.stub import STUB_NOTICE, responder
@@ -277,8 +278,8 @@ def answer_from_corpus(
         citations=tuple(cited),
         shown=found.results,
         invented_citations=(),
-        unsupported_numbers=unsupported_numbers(answer, cited),
-        support=lexical_support(answer, question, cited),
+        unsupported_numbers=unsupported_numbers(answer, [item.passage for item in cited]),
+        support=lexical_support(answer, question, [item.passage for item in cited]),
         corpus_version=found.corpus_version,
         embedding_model=found.embedding_model,
         backend=completion.backend,
@@ -287,14 +288,14 @@ def answer_from_corpus(
     )
 
 
-def unsupported_numbers(answer: str, cited: Sequence[Retrieved]) -> tuple[str, ...]:
+def unsupported_numbers(answer: str, cited: Sequence[Passage]) -> tuple[str, ...]:
     """Numbers in the answer that appear in none of the cited passages.
 
     The check a reader cannot do without the passages in front of them, and the failure that
     matters most here: a wrong sentence about ciprofloxacin is recoverable, a wrong dose is not.
     Small counting numbers are ignored, because "three cautions" does not need a 3 in a passage.
     """
-    source = " ".join(item.passage.text for item in cited)
+    source = " ".join(passage.text for passage in cited)
     present = set(_NUMBER.findall(source))
     unsupported = [
         number
@@ -311,7 +312,7 @@ def _normalised(number: str) -> str:
     return number.rstrip("0").rstrip(".") if "." in number else number
 
 
-def lexical_support(answer: str, question: str, cited: Sequence[Retrieved]) -> float:
+def lexical_support(answer: str, question: str, cited: Sequence[Passage]) -> float:
     """Share of the answer's own content words that appear in the passages it cites.
 
     Words from the question are excluded: an answer repeating the question back is not thereby
@@ -323,8 +324,8 @@ def lexical_support(answer: str, question: str, cited: Sequence[Retrieved]) -> f
     if not words:
         return 0.0
     source = set()
-    for item in cited:
-        source.update(terms(item.passage.text))
+    for passage in cited:
+        source.update(terms(passage.text))
     return sum(1 for word in words if word in source) / len(words)
 
 

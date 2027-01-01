@@ -6,11 +6,14 @@ Everything the next turn needs comes back in the reply, so nothing about a half-
 is kept here.
 """
 
+import uuid
+
 from fastapi import APIRouter, Depends, HTTPException
 from fastapi import status as http_status
 
-from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, require_roles
+from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, SymptomRanker, require_roles
 from app.core.security import Role
+from app.knowledge.corpus import Passage
 from app.llm.gateway import Gateway
 from app.schemas.interview import (
     ExtractionRead,
@@ -19,6 +22,8 @@ from app.schemas.interview import (
     InterviewTurnRead,
     VocabularyRead,
 )
+from app.schemas.knowledge import PassageRead
+from app.schemas.triage import CandidateRead, ExplanationRead, TriageRead, TriageRequest
 from app.services import interview as interviewing
 from app.services.clinical_views import red_flag_view
 from app.services.interview import (
@@ -33,6 +38,7 @@ from app.services.interview import (
 )
 from app.services.triage import Question
 from app.services.triage_rules import Ruleset, get_ruleset
+from app.services.triage_session import Triaged, record_triage, run_triage, unanswered_questions
 
 router = APIRouter(prefix="/assistant/interview", tags=["assistant"])
 
@@ -114,18 +120,22 @@ def _turn_read(turn: InterviewTurn, *, ruleset: Ruleset) -> InterviewTurnRead:
         stop_reason=turn.stop_reason.value if turn.stop_reason else None,
         history_is_complete=turn.history_is_complete,
         red_flags=red_flag_view(turn.assessment, ruleset),
-        extraction=ExtractionRead(
-            present=list(turn.transcript.extraction.present),
-            denied=list(turn.transcript.extraction.denied),
-            unrecognised=list(turn.transcript.extraction.unrecognised),
-            contradictory=list(turn.transcript.extraction.contradictory),
-            backend=turn.transcript.extraction.backend,
-            model=turn.transcript.extraction.model,
-        ),
+        extraction=_extraction_read(turn.transcript.extraction),
         cannot_ask=[_question_read(question) for question in turn.cannot_ask],
         questions_asked=turn.transcript.questions_asked,
         questions_remaining=max(interviewing.MAX_QUESTIONS - turn.transcript.questions_asked, 0),
         notice=" ".join(notices),
+    )
+
+
+def _extraction_read(extraction: Extraction) -> ExtractionRead:
+    return ExtractionRead(
+        present=list(extraction.present),
+        denied=list(extraction.denied),
+        unrecognised=list(extraction.unrecognised),
+        contradictory=list(extraction.contradictory),
+        backend=extraction.backend,
+        model=extraction.model,
     )
 
 
@@ -136,4 +146,104 @@ def _question_read(question: Question) -> InterviewQuestion:
         level=question.level,
         rule_ids=list(question.rule_ids),
         kind=question.key.partition(":")[0],
+    )
+
+
+@router.post(
+    "/decide",
+    response_model=TriageRead,
+    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE))],
+)
+def decide(
+    payload: TriageRequest,
+    principal: CurrentPrincipal,
+    db: DbSession,
+    gateway: LlmGateway,
+    ranker: SymptomRanker,
+) -> TriageRead:
+    """Turn a finished interview into a triage decision, and explain it.
+
+    The rules run first and can only raise the level; the classifier then answers from its whole
+    differential rather than its top guess; the explanation comes last and changes nothing
+    (ADR 0013). The decision is recorded — the level, what fired and the summary — and the words are not.
+    """
+    if payload.audience is Audience.CLINICIAN and not principal.has_any_role(Role.DOCTOR, Role.NURSE):
+        raise HTTPException(status_code=http_status.HTTP_403_FORBIDDEN, detail=PATIENT_CANNOT_MEASURE)
+
+    ruleset = get_ruleset()
+    extraction = _extraction(payload, gateway, ruleset)
+    transcript = Transcript(
+        complaint=payload.complaint.strip(),
+        age_years=payload.age_years,
+        extraction=extraction,
+        replies=tuple(Reply(key=reply.key, answer=reply.answer, value=reply.value) for reply in payload.replies),
+    )
+    triaged = run_triage(
+        transcript,
+        gateway=gateway,
+        ranker=ranker,
+        audience=payload.audience,
+        ruleset=ruleset,
+        history_is_complete=payload.history_is_complete,
+    )
+    assessment = record_triage(
+        db,
+        triaged,
+        session_identifier=payload.session_identifier,
+        source=payload.source,
+        disclaimer_acknowledged=payload.disclaimer_acknowledged,
+    )
+    return _triage_read(triaged, extraction, assessment_id=assessment.id, ruleset=ruleset)
+
+
+def _triage_read(triaged: Triaged, extraction: Extraction, *, assessment_id: uuid.UUID, ruleset: Ruleset) -> TriageRead:
+    explained = triaged.explanation
+    return TriageRead(
+        assessment_id=assessment_id,
+        level=triaged.level,
+        decided_by=triaged.result.decided_by,
+        summary=triaged.result.summary(),
+        explanation=ExplanationRead(
+            text=explained.explanation,
+            written_by_model=explained.written_by_model,
+            withheld=explained.withheld.value if explained.withheld else None,
+            citations=[_passage_read(passage) for passage in explained.citations],
+            unsupported_numbers=list(explained.unsupported_numbers),
+            support=round(explained.support, 3),
+            needs_review=explained.needs_review,
+            warnings=list(explained.warnings),
+            corpus_version=explained.corpus_version,
+            backend=explained.backend,
+            model=explained.model,
+            duration_ms=round(explained.duration_ms, 1),
+        ),
+        red_flags=red_flag_view(triaged.red_flags, ruleset) if triaged.red_flags is not None else None,
+        differential=[
+            CandidateRead(
+                label=candidate.label, probability=round(candidate.probability, 4), rank=candidate.rank, urgency=level
+            )
+            for candidate, level in triaged.result.differential
+        ],
+        abstained=triaged.result.abstained,
+        safety_netted=triaged.result.safety_netted,
+        extraction=_extraction_read(extraction),
+        unmapped_symptoms=list(triaged.symptoms.unmapped),
+        unanswered=list(unanswered_questions(triaged)),
+        history_is_complete=triaged.history_is_complete,
+        ruleset_version=triaged.ruleset_version,
+        notice=ruleset.notice,
+    )
+
+
+def _passage_read(passage: Passage) -> PassageRead:
+    return PassageRead(
+        reference=passage.reference,
+        kind=passage.kind,
+        title=passage.title,
+        body=passage.body,
+        citation=passage.citation,
+        path=passage.path,
+        source_version=passage.source_version,
+        origin=passage.origin,
+        tags=list(passage.tags),
     )

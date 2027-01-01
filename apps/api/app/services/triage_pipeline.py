@@ -11,7 +11,8 @@ The rule, in order:
    a differential is set by the worst thing it could plausibly be, so the level is the most urgent
    among the candidates it gives real weight to.
 3. **Abstention is not reassurance.** When the model has no candidate it is confident enough to
-   name, the pipeline returns "needs an appointment in the next few days", never "routine".
+   name -- or was given nothing to name one from -- the pipeline returns "needs an appointment in
+   the next few days", never "routine".
 4. **Optionally, an undecided emergency rule puts a floor under the answer.** A rule nobody has
    answered the questions for is not the same as a rule that is false. Whether safety-netting on
    those is worth its over-triage is measured, not assumed; it is an arm of E1.
@@ -120,7 +121,13 @@ def run(
     differential: tuple[tuple[Candidate, UrgencyLevel | None], ...] = ()
     if config.use_model and ranker is not None:
         symptoms = model_symptoms if model_symptoms is not None else sorted(presentation.symptoms)
-        differential = _differential(ranker, symptoms, urgency, config.inclusion_threshold)
+        # An all-zero feature vector is not a presentation. Asked one, this classifier does not
+        # abstain -- it names whichever class wins on zeros and gives it a probability of 1.0,
+        # which the fusion rule below would read as a differential and act on. Found by running
+        # a real complaint the rules have no vocabulary for: nothing reached the classifier, and
+        # it answered "Dimorphic hemmorhoids(piles)", certain, about somebody with a rash.
+        if symptoms:
+            differential = _differential(ranker, symptoms, urgency, config.inclusion_threshold)
 
     model_level = highest(level for _, level in differential if level is not None)
     abstained = config.use_model and ranker is not None and model_level is None

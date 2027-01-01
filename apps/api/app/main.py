@@ -15,7 +15,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
 from app.db.session import engine
-from app.knowledge.corpus import build_corpus
+from app.knowledge.corpus import get_corpus
 from app.llm.gateway import get_gateway
 from app.schemas.health import RootResponse
 from app.services.condition_urgency import get_urgency_map
@@ -43,7 +43,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # Assembling it here also fails fast on reference data the corpus cannot be built from, and
     # puts the version an answer would cite in the log beside the data it was built from. Whether
     # that corpus has been *embedded* needs the database, and `/assistant/status` reports it.
-    corpus = build_corpus()
+    corpus = get_corpus()
     logger.info(
         "application_started",
         extra={

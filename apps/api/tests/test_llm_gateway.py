@@ -366,7 +366,7 @@ def test_a_long_prompt_is_clipped_in_the_log_and_says_how_much_was_dropped(db_se
 
 def test_stub_answers_are_counted_separately_so_they_cannot_pass_as_results(db_session):
     recorder = DatabaseRecorder(db_session)
-    ask(StubBackend(), recorder=recorder).ask(Task.TRIAGE_EXPLANATION, [Message("user", "fever")], Extraction)
+    ask(StubBackend(), recorder=recorder).ask(_unwritten_task(), [Message("user", "fever")], Extraction)
     [stats] = task_stats(db_session)
     assert stats.stubbed == 1 and stats.models == ("stub",)
 
@@ -620,11 +620,12 @@ def test_status_needs_a_signed_in_user(client):
 
 def test_only_clinic_administrators_see_how_the_assistant_has_been_behaving(client, make_token, db_session):
     recorder = DatabaseRecorder(db_session)
-    ask(StubBackend(), recorder=recorder).ask(Task.TRIAGE_EXPLANATION, [Message("user", "fever")], Extraction)
+    task = _unwritten_task()
+    ask(StubBackend(), recorder=recorder).ask(task, [Message("user", "fever")], Extraction)
 
     doctor = client.get("/api/v1/assistant/status", headers={"Authorization": f"Bearer {make_token(['doctor'])}"})
     assert doctor.json()["recent"] == []
 
     admin = client.get("/api/v1/assistant/status", headers={"Authorization": f"Bearer {make_token(['clinic_admin'])}"})
     [stats] = admin.json()["recent"]
-    assert stats["task"] == "triage_explanation" and stats["calls"] == 1 and stats["stubbed"] == 1
+    assert stats["task"] == task.value and stats["calls"] == 1 and stats["stubbed"] == 1

@@ -29,6 +29,9 @@ class StubRanker:
 
 ALONE = PipelineConfig("model-only", "the model on its own", use_rules=False)
 HYBRID = PipelineConfig("hybrid", "rules then the model")
+# Something for the classifier to read. The StubRanker ignores it, but the pipeline will not call
+# a classifier with nothing to classify, so a fusion-rule test has to give it something.
+SOMETHING = Presentation(symptoms=frozenset({"cough"}))
 
 
 # --- The condition urgency map ----------------------------------------------------------
@@ -168,26 +171,44 @@ def test_a_red_flag_that_fires_decides_the_level_whatever_the_model_says():
 
 def test_the_differential_is_led_by_the_worst_thing_it_could_be():
     """A likely cold beside a possible heart attack is still a possible heart attack."""
-    result = run(Presentation(), ALONE, StubRanker(("Common Cold", 0.80), ("Heart attack", 0.15)))
+    result = run(SOMETHING, ALONE, StubRanker(("Common Cold", 0.80), ("Heart attack", 0.15)))
     assert result.level is UrgencyLevel.EMERGENCY and result.decided_by == "model"
     assert [candidate.label for candidate, _ in result.differential] == ["Common Cold", "Heart attack"]
 
 
 def test_a_candidate_below_the_inclusion_threshold_does_not_raise_the_level():
-    result = run(Presentation(), ALONE, StubRanker(("Common Cold", 0.95), ("Heart attack", 0.05)))
+    result = run(SOMETHING, ALONE, StubRanker(("Common Cold", 0.95), ("Heart attack", 0.05)))
     assert result.level is UrgencyLevel.ROUTINE
     assert [candidate.label for candidate, _ in result.differential] == ["Common Cold"]
 
 
 def test_abstention_is_not_reassurance():
-    result = run(Presentation(), ALONE, StubRanker())
+    result = run(SOMETHING, ALONE, StubRanker())
     assert result.abstained and result.level is UrgencyLevel.SOON
     assert result.decided_by == "abstention"
     assert "needs to be seen" in result.summary()
 
 
+def test_a_classifier_with_nothing_to_classify_is_never_asked():
+    """An all-zero feature vector is not a presentation, and the trained classifier does not
+    abstain when given one: it names whichever class wins on zeros and calls it certain. That
+    would be read as a differential, so the call is not made and the answer is an abstention."""
+    called: list[list[str]] = []
+
+    class Watching(StubRanker):
+        def top(self, symptoms, k=5):
+            called.append(symptoms)
+            return super().top(symptoms, k)
+
+    result = run(Presentation(observations={"heart_rate": 70}), ALONE, Watching(("Common Cold", 1.0)))
+
+    assert called == []
+    assert result.abstained and result.level is UrgencyLevel.SOON
+    assert result.decided_by == "abstention"
+
+
 def test_a_condition_the_urgency_map_does_not_know_cannot_raise_the_level():
-    result = run(Presentation(), ALONE, StubRanker(("Something Else", 0.99)))
+    result = run(SOMETHING, ALONE, StubRanker(("Something Else", 0.99)))
     assert result.unmapped_conditions == ("Something Else",)
     assert result.abstained and result.level is UrgencyLevel.SOON
 

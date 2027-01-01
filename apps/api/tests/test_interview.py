@@ -601,3 +601,119 @@ def test_an_emergency_comes_back_with_the_rule_that_fired(client, patient):
     assert body["red_flags"]["fired"]
     assert body["red_flags"]["fired"][0]["advice"]
     assert body["red_flags"]["notice"]
+
+
+# --- From an interview to a decision ---------------------------------------------------------
+
+
+@pytest.fixture
+def ranked():
+    """A stand-in classifier. The real bundle is a build artifact, and a test that needed one
+    would be a test of the training pipeline rather than of this endpoint."""
+    from app.api.deps import get_ranker
+    from app.main import app as fastapi_app
+    from app.ml.bundle import Candidate
+
+    class Ranker:
+        def top(self, symptoms: list[str], k: int = 5) -> tuple[Candidate, ...]:
+            return (Candidate(label="Heart attack", probability=0.62, rank=1),)
+
+    fastapi_app.dependency_overrides[get_ranker] = Ranker
+    yield Ranker()
+    fastapi_app.dependency_overrides.pop(get_ranker, None)
+
+
+def _decide(client, headers, **extra):
+    payload = {"complaint": ANGINA, "disclaimer_acknowledged": True, **extra}
+    return client.post("/api/v1/assistant/interview/decide", json=payload, headers=headers)
+
+
+def test_a_transcript_becomes_a_decision_with_the_rules_behind_it(client, patient, ranked):
+    body = _decide(
+        client,
+        patient,
+        replies=[
+            {"key": "symptom:chest_pain", "answer": "yes"},
+            {"key": "symptom:pain_radiating_to_arm_or_jaw", "answer": "yes"},
+            {"key": "symptom:sweating", "answer": "yes"},
+            {"key": "symptom:nausea", "answer": "yes"},
+        ],
+    ).json()
+
+    assert body["level"] == "emergency"
+    assert body["decided_by"] == "red_flag"
+    assert body["red_flags"]["fired"]
+    assert body["explanation"]["text"]
+    assert body["assessment_id"]
+    assert body["notice"]
+
+
+def test_the_decision_is_recorded_and_the_words_are_not(client, patient, ranked, db_session):
+    """A model's sentence is a rendering of the record, not part of it."""
+    from app.models.assessment import TriageResult
+
+    body = _decide(client, patient, replies=[{"key": "symptom:chest_pain", "answer": "yes"}]).json()
+
+    stored = db_session.query(TriageResult).one()
+    assert str(stored.assessment_id) == body["assessment_id"]
+    assert stored.urgency_level.value == body["level"]
+    assert stored.summary == body["summary"]
+    assert body["explanation"]["text"] not in (stored.summary, *[str(rule) for rule in stored.matched_rules])
+
+
+def test_a_triage_without_the_disclaimer_is_refused(client, patient, ranked):
+    response = client.post(
+        "/api/v1/assistant/interview/decide",
+        json={"complaint": ANGINA, "disclaimer_acknowledged": False},
+        headers=patient,
+    )
+
+    assert response.status_code == 422
+
+
+def test_an_incomplete_interview_says_so_on_the_decision(client, patient, ranked):
+    """The cap, or a patient who cannot be asked for measurements, leaves the history incomplete —
+    and the answer has to carry that rather than read as a conclusion."""
+    body = _decide(client, patient).json()
+
+    assert not body["history_is_complete"]
+    assert body["unanswered"]
+
+
+def test_the_classifier_never_sees_a_symptom_it_has_no_column_for(client, patient, ranked):
+    body = _decide(
+        client,
+        patient,
+        replies=[{"key": "symptom:non_blanching_rash", "answer": "yes"}],
+    ).json()
+
+    assert "non_blanching_rash" in body["unmapped_symptoms"]
+
+
+def test_the_differential_reports_conditions_with_how_soon_they_are_seen(client, patient, ranked):
+    body = _decide(client, patient, replies=[{"key": "symptom:chest_pain", "answer": "yes"}]).json()
+
+    assert body["differential"]
+    assert body["differential"][0]["label"] == "Heart attack"
+    assert body["differential"][0]["urgency"]
+
+
+def test_deciding_needs_a_token(client, ranked):
+    assert _decide(client, {}).status_code == 401
+
+
+def test_a_patient_cannot_ask_for_the_clinician_audience_here_either(client, patient, ranked):
+    assert _decide(client, patient, audience="clinician").status_code == 403
+
+
+def test_without_a_trained_model_the_endpoint_says_what_to_run(client, patient, monkeypatch):
+    """The bundle is a build artifact, so it may simply not be there. That is an instruction, not
+    a server fault."""
+    from app.api import deps
+
+    monkeypatch.setattr(deps, "_symptom_ranker", lambda: (_ for _ in ()).throw(FileNotFoundError("no bundle")))
+
+    response = _decide(client, patient)
+
+    assert response.status_code == 503
+    assert "make train" in response.json()["detail"]
