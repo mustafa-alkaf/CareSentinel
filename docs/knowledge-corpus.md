@@ -5,13 +5,13 @@ corpus is not scraped text: it is assembled from the reference data the clinic a
 every passage names the file, the version and the entry it came from, and a reviewer can open that
 entry and judge whether the answer was fair to it.
 
-Assembled by [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py). Embedding it and
-searching it is the next piece of work; this page describes what the corpus holds and how it was
-decided.
+Assembled by [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) and searched through
+[`app/knowledge/index.py`](../apps/api/app/knowledge/index.py). This page describes what the corpus
+holds, how it was decided, and how a passage is found.
 
 ## What is in it
 
-286 passages, version `2026.12+2fe891fd`:
+286 passages, version `2026.12+8f263931`:
 
 | Kind | Passages | From | Example question it answers |
 |---|---:|---|---|
@@ -106,13 +106,51 @@ columns cannot be checked this way: "consult doctor", "rest", "follow up" and "s
 every row equally, which is its own kind of finding, and why those columns are kept but labelled as
 general information rather than advice.
 
+## How a passage is found
+
+Search is **hybrid**: a cosine over the embeddings and Okapi BM25 over the words, combined by
+reciprocal rank fusion. Half the questions asked of this corpus are names — `ciprofloxacin`,
+`NEWS2`, `potassium` — and an entry is not similar to its own name, it *is* its name, which is the
+case an embedding model handles worst and a lexical index handles best. [ADR
+0015](adr/0015-retrieval-is-hybrid-and-exact.md) records the whole decision, including why the
+ranking runs in the application on both database engines and why no approximate index is built.
+
+Three things the search reports, because an answer built on it has to be able to repeat them:
+
+- **Which embedding model found the passages.** With no model installed the vector half is hashed
+  word counts, which cannot connect "my chest feels tight" to a passage about chest pain. Such an
+  index is stored under the name `stub`, contributes no candidates of its own, and every result
+  says so. Install a model and a real index is built beside it, under its own name.
+- **Both scores, separately.** A passage found by its name and a passage found by its meaning are
+  different kinds of match, and a clinician can see which happened.
+- **Nothing, when there is nothing.** A query the corpus cannot answer returns no passages rather
+  than the nearest of 286 unrelated ones. That is what lets the assistant say it does not know, and
+  it is the answer no guardrail further down can recover if retrieval never gives it.
+
+Two observed failures shaped the ranking, both fixed and both covered by a test. Plain BM25 ranked
+two drug classes that *mention* ciprofloxacin above ciprofloxacin's own monograph, so a word in a
+passage's title now counts three times. It also put the glucose panel above the panel that actually
+reports potassium, on the strength of "reference" and "range" alone, so a passage matching more of
+the query's distinct words is now preferred over one matching fewer of them more often.
+
+A third failure was in the corpus rather than the search. Interaction rules are written between
+drug *classes* — one rule covers every anticoagulant against every NSAID — so the rule that answers
+"warfarin and ibuprofen together" named neither drug and could not be found by either. Class sides
+are now expanded into the medicines they cover, so the rule is findable by the names people use.
+
 ## Rebuilding it
 
 ```bash
-cd apps/api
-python -m scripts.audit_dataset_advice            # check the source data
-python -m scripts.audit_dataset_advice --report ../../docs/experiments/dataset-advice-audit.json
+make knowledge          # embed the corpus into the database
+make knowledge-check    # has the reference data changed since the index was built?
+make audit-data         # re-run the dataset audit below
 ```
+
+`make knowledge` is idempotent: an unchanged corpus under an unchanged model embeds nothing and
+writes nothing. Each build registers the corpus in `dataset_versions` with its checksum and the
+version of every file behind it, the way a trained model is registered — so an answer can be traced
+to the exact corpus it came from, and `/assistant/status` can say whether the stored index is still
+current.
 
 Assembly is deterministic: no clock, no randomness, and the same inputs give the same version, so
 the corpus a result was produced from can always be rebuilt.

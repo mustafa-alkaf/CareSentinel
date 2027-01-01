@@ -58,6 +58,7 @@ from app.models.clinical_knowledge import (
 )
 from app.models.governance import Consent, ConsentType, DatasetVersion, InferenceLog, LlmCall, ModelVersion
 from app.models.identity import PatientProfile, Role, User, UserRole
+from app.models.knowledge import KnowledgeChunk
 from app.models.labs import LabOrder, LabOrderStatus, LabPriority, LabResult, ResultFlag
 from app.models.medication import AlertKind, AlertSeverity, Prescription, PrescriptionAlert, PrescriptionStatus
 

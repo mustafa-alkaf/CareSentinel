@@ -16,8 +16,19 @@ ollama pull llama3.1:8b         # generation: interviews, summaries, explanation
 ollama pull nomic-embed-text    # embeddings: retrieval over the knowledge base
 ```
 
-Nothing else is required: with Ollama running, the API finds it at `http://localhost:11434` and
-uses it. `GET /api/v1/assistant/status` reports what it found.
+With Ollama running, the API finds it at `http://localhost:11434` and uses it.
+`GET /api/v1/assistant/status` reports what it found.
+
+One step does need running after installing, or changing, the embedding model:
+
+```bash
+make knowledge          # embed the reference corpus so the assistant can search it
+make knowledge-check    # is the stored index still current?
+```
+
+An index built by one embedding model cannot be searched with another's vectors, so each is stored
+separately and `/assistant/status` reports which one is in place, how many passages it holds, and
+whether the reference data has changed since it was built.
 
 On this project's reference machine — an Apple M3 with 16 GB — `llama3.1:8b` answers a structured
 request in a few seconds and leaves room for Postgres, Keycloak and a browser. A larger model fits
@@ -112,3 +123,21 @@ Redaction applies to the log, never to the prompt. The model is sent what it nee
 | [`app/llm/stub.py`](../apps/api/app/llm/stub.py) | Deterministic offline answers and embeddings. |
 | [`app/llm/redaction.py`](../apps/api/app/llm/redaction.py) | What is removed before anything is written down. |
 | [`app/llm/recording.py`](../apps/api/app/llm/recording.py) | The `llm_calls` log and the figures read back from it. |
+| [`app/knowledge/corpus.py`](../apps/api/app/knowledge/corpus.py) | The passages the assistant may answer from, and their citations. |
+| [`app/knowledge/index.py`](../apps/api/app/knowledge/index.py) | Embedding the corpus, and hybrid search over it. |
+| [`app/db/types.py`](../apps/api/app/db/types.py) | The vector column: pgvector on PostgreSQL, a JSON array on SQLite. |
+
+## Retrieval
+
+`GET /api/v1/assistant/knowledge/search?q=...` is the retrieval step on its own, with no model
+writing over the top of it — a clinician can see exactly what the assistant would be given before
+trusting what it says about it, and it is what the E2 grounding experiment measures.
+
+Search combines a cosine over the embeddings with BM25 over the words, and reports both scores
+separately, the corpus version, and which embedding model found the passages. With no model
+installed the vector half is hashed word counts and contributes nothing, so the search is lexical
+only and says so. A question the corpus cannot answer returns no passages at all; a question asked
+before `make knowledge` has been run answers 503, because an empty result would wrongly say the
+corpus has nothing on the subject. [ADR 0015](adr/0015-retrieval-is-hybrid-and-exact.md) records
+why retrieval is exact and ranks in the application, and
+[docs/knowledge-corpus.md](knowledge-corpus.md) describes what is in the corpus.

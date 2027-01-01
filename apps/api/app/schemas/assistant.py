@@ -17,6 +17,22 @@ class TaskStatsRead(BaseModel):
     stubbed: int
 
 
+class KnowledgeIndexRead(BaseModel):
+    """Whether the reference corpus has been embedded, and whether it is still current.
+
+    `stale` is the one a clinic needs: an index built before the last change to the formulary will
+    answer, and will answer out of date, which is worse than not answering.
+    """
+
+    built: bool
+    stale: bool
+    chunks: int
+    corpus_version: str
+    embedding_model: str
+    embedding_backend: str
+    dimensions: int
+
+
 class AssistantStatus(BaseModel):
     """Whether the assistant has a model behind it, and what it is.
 
@@ -34,3 +50,4 @@ class AssistantStatus(BaseModel):
     notice: str
     detail: str = ""
     recent: list[TaskStatsRead] = []
+    knowledge: KnowledgeIndexRead | None = None

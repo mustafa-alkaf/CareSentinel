@@ -4,12 +4,15 @@ Every screen that shows an AI answer has to say where the answer came from, whic
 be able to ask. This is where it asks.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import status as http_status
 
-from app.api.deps import CurrentPrincipal, DbSession, LlmGateway
+from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, require_roles
 from app.core.security import Role
+from app.knowledge.index import embedding_identity, index_status, search_knowledge
 from app.llm.recording import task_stats
-from app.schemas.assistant import AssistantStatus, TaskStatsRead
+from app.schemas.assistant import AssistantStatus, KnowledgeIndexRead, TaskStatsRead
+from app.schemas.knowledge import KnowledgeSearchRead, PassageRead, RetrievedRead
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
@@ -17,6 +20,14 @@ AVAILABLE_NOTICE = "Answers are drafted by a local model and must be checked bef
 UNAVAILABLE_NOTICE = (
     "No local language model is installed, so the assistant is answering from fixed templates "
     "rather than generating anything. Install one to enable the AI features."
+)
+STUBBED_INDEX_NOTICE = (
+    "These passages were found by word overlap, not by meaning: no embedding model is installed. "
+    "Every passage shown is still the real reference entry it cites."
+)
+STALE_INDEX_NOTICE = (
+    "The reference data has changed since this index was built, so a recently edited entry may be "
+    "missing or out of date. Rebuild it with `make knowledge`."
 )
 
 
@@ -40,6 +51,7 @@ def status(gateway: LlmGateway, principal: CurrentPrincipal, db: DbSession) -> A
             )
             for stats in task_stats(db)
         ]
+    stored = index_status(db, embedding_model=embedding_identity(gateway))
     return AssistantStatus(
         available=available,
         backend=health.backend,
@@ -50,4 +62,82 @@ def status(gateway: LlmGateway, principal: CurrentPrincipal, db: DbSession) -> A
         notice=AVAILABLE_NOTICE if available else UNAVAILABLE_NOTICE,
         detail=health.detail,
         recent=recent,
+        knowledge=KnowledgeIndexRead(
+            built=stored.built,
+            stale=stored.stale,
+            chunks=stored.chunks,
+            corpus_version=stored.corpus_version,
+            embedding_model=stored.embedding_model,
+            embedding_backend=stored.embedding_backend,
+            dimensions=stored.dimensions,
+        ),
+    )
+
+
+@router.get(
+    "/knowledge/search",
+    response_model=KnowledgeSearchRead,
+    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))],
+)
+def search(
+    db: DbSession,
+    gateway: LlmGateway,
+    q: str = Query(min_length=2, max_length=400, description="What to look for"),
+    limit: int = Query(6, ge=1, le=20),
+    kind: list[str] | None = Query(None, description="Restrict to these passage kinds"),
+) -> KnowledgeSearchRead:
+    """Search the reference corpus, and say how each passage was found.
+
+    This is the retrieval step on its own, with no model writing over the top of it: a clinician
+    can see exactly what the assistant would be given before trusting what it says about it. It is
+    also what the grounding experiment measures, which is why it reports both scores and the
+    embedding model rather than a single opaque relevance number.
+    """
+    try:
+        found = search_knowledge(db, gateway, q, limit=limit, kinds=kind)
+    except LookupError as error:
+        # Nothing indexed is an operational fault, not an empty result. Saying "no passages match"
+        # here would tell a clinician the corpus has nothing on a subject it may cover fully.
+        raise HTTPException(status_code=http_status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+
+    stored = index_status(db, embedding_model=found.embedding_model)
+    notices = [
+        notice
+        for notice, applies in (
+            (STUBBED_INDEX_NOTICE, found.embedding_backend == "stub"),
+            (STALE_INDEX_NOTICE, stored.stale),
+        )
+        if applies
+    ]
+    return KnowledgeSearchRead(
+        query=found.query,
+        results=[
+            RetrievedRead(
+                passage=PassageRead(
+                    reference=item.passage.reference,
+                    kind=item.passage.kind,
+                    title=item.passage.title,
+                    body=item.passage.body,
+                    citation=item.passage.citation,
+                    path=item.passage.path,
+                    source_version=item.passage.source_version,
+                    origin=item.passage.origin,
+                    tags=list(item.passage.tags),
+                ),
+                score=round(item.score, 6),
+                cosine=round(item.cosine, 4),
+                bm25=round(item.bm25, 3),
+                vector_rank=item.vector_rank,
+                lexical_rank=item.lexical_rank,
+                matched_terms=list(item.matched_terms),
+            )
+            for item in found.results
+        ],
+        grounded=found.grounded,
+        corpus_version=found.corpus_version,
+        embedding_model=found.embedding_model,
+        embedding_backend=found.embedding_backend,
+        searched=found.searched,
+        duration_ms=round(found.duration_ms, 1),
+        notice=" ".join(notices),
     )

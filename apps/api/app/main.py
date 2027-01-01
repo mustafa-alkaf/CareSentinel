@@ -15,6 +15,7 @@ from app.core.logging import configure_logging
 from app.core.middleware import install_request_middleware
 from app.core.telemetry import configure_tracing
 from app.db.session import engine
+from app.knowledge.corpus import build_corpus
 from app.llm.gateway import get_gateway
 from app.schemas.health import RootResponse
 from app.services.condition_urgency import get_urgency_map
@@ -39,6 +40,10 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     # decision between a local model and the offline fallback is made, and it belongs in the log
     # that says what this process is running.
     assistant = get_gateway().health()
+    # Assembling it here also fails fast on reference data the corpus cannot be built from, and
+    # puts the version an answer would cite in the log beside the data it was built from. Whether
+    # that corpus has been *embedded* needs the database, and `/assistant/status` reports it.
+    corpus = build_corpus()
     logger.info(
         "application_started",
         extra={
@@ -50,6 +55,8 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
             "llm_backend": assistant.backend,
             "llm_models": list(assistant.models),
             "llm_missing_models": list(assistant.missing),
+            "knowledge_corpus": corpus.version,
+            "knowledge_passages": len(corpus.passages),
         },
     )
     yield

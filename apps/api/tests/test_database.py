@@ -50,6 +50,7 @@ def test_model_metadata_loads():
         "model_versions",
         "inference_logs",
         "llm_calls",
+        "knowledge_chunks",
         "consents",
         "audit_events",
         "condition_aliases",

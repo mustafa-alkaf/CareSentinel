@@ -110,3 +110,113 @@ def test_partial_unique_indexes_hold_on_postgres(pg_session):
         pg_session.add(primary())
     with pytest.raises(IntegrityError), pg_session.begin_nested():
         pg_session.add(primary())
+
+
+@pytest.mark.postgres
+def test_vectors_are_stored_in_pgvector_and_ranked_the_same_way_by_both_engines(pg_session):
+    """The index ranks in the application; PostgreSQL can rank the same vectors with `<=>`.
+
+    Those two have to agree, or an answer shown to a clinician would differ from the one an
+    experiment measured. This checks three things at once: the column really is pgvector and not a
+    string that happens to hold brackets, a vector survives the round trip, and ordering by
+    cosine distance in SQL produces exactly the order the in-process cosine does.
+    """
+    from sqlalchemy import Float, bindparam, select, text
+
+    from app.db.types import EmbeddingVector
+    from app.knowledge.index import KnowledgeIndex
+    from app.models.knowledge import KnowledgeChunk
+
+    assert pg_session.execute(text("SELECT 1 FROM pg_extension WHERE extname = 'vector'")).scalar_one_or_none(), (
+        "the vector extension is not installed on the test database"
+    )
+    column = pg_session.execute(
+        text(
+            "SELECT format_type(atttypid, atttypmod) FROM pg_attribute "
+            "WHERE attrelid = 'knowledge_chunks'::regclass AND attname = 'embedding'"
+        )
+    ).scalar_one()
+    assert column == "vector"
+
+    vectors = {
+        "drug:a": (0.9, 0.1, 0.0),
+        "drug:b": (0.1, 0.9, 0.2),
+        "drug:c": (0.0, 0.2, 0.98),
+        "drug:d": (0.6, 0.6, 0.0),
+    }
+    for reference, vector in vectors.items():
+        pg_session.add(
+            KnowledgeChunk(
+                corpus_version="pgtest",
+                reference=reference,
+                kind="drug",
+                source_id=reference.split(":")[1],
+                title=reference,
+                body="body",
+                path="data/test.json",
+                source_version="1",
+                origin="",
+                tags_json=[],
+                content_sha256="0" * 64,
+                embedding_model="pgtest-embed",
+                embedding_backend="pgtest",
+                dimensions=3,
+                embedding=vector,
+            )
+        )
+    pg_session.flush()
+
+    stored = (
+        pg_session.execute(
+            select(KnowledgeChunk).where(KnowledgeChunk.corpus_version == "pgtest").order_by(KnowledgeChunk.reference)
+        )
+        .scalars()
+        .all()
+    )
+    assert [chunk.embedding for chunk in stored] == [vectors[chunk.reference] for chunk in stored]
+
+    query = (0.8, 0.3, 0.1)
+    in_sql = (
+        pg_session.execute(
+            select(KnowledgeChunk.reference)
+            .where(KnowledgeChunk.corpus_version == "pgtest")
+            .order_by(
+                KnowledgeChunk.embedding.op("<=>", return_type=Float)(
+                    bindparam("query", value=query, type_=EmbeddingVector())
+                ),
+                KnowledgeChunk.reference,
+            )
+        )
+        .scalars()
+        .all()
+    )
+
+    index = KnowledgeIndex.of(
+        corpus_version="pgtest",
+        embedding_model="pgtest-embed",
+        embedding_backend="pgtest",
+        dimensions=3,
+        passages=[_pg_passage(chunk.reference) for chunk in stored],
+        vectors=[chunk.embedding for chunk in stored],
+    )
+    in_python = [
+        reference
+        for reference, _ in sorted(
+            (
+                (stored[position].reference, score)
+                for position, score in index._cosines(query, range(len(stored))).items()
+            ),
+            key=lambda pair: (-pair[1], pair[0]),
+        )
+    ]
+
+    assert in_sql == in_python
+
+
+def _pg_passage(reference: str):
+    from app.knowledge.corpus import Passage
+
+    kind, _, source_id = reference.partition(":")
+    return Passage(
+        kind=kind, source_id=source_id, title=reference, body="body", path="data/test.json", source_version="1"
+    )

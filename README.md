@@ -19,7 +19,7 @@ The full plan, research questions and roadmap are in [docs/project-plan.md](docs
 | 0: Foundation (SSO with roles, audit trail, one-command start, CI, tracing) | Done |
 | **1: Clinic core** | **In progress.** Patients, scheduling, the live queue, the clinical record (visits, vitals with NEWS2, notes, ICD-10 diagnoses, allergies, timeline), prescribing with safety checks and laboratory tests are done. Synthetic-population import and FHIR are next. |
 | **2: ML rebuild and red-flag rules** | **Done.** Red-flag rule engine, retraining pipeline with a calibration comparison, and the E1 vignette benchmark: the hybrid of rules and model under-triages none of the 41 vignettes, where either alone misses 47–60% of emergencies ([docs/e1-triage.md](docs/e1-triage.md)). |
-| **3: AI assistant** | **In progress.** The knowledge corpus and the model gateway are in: every language-model call goes through one place, answers are typed and validated, each call is logged with its identifiers removed, and with no model installed the assistant answers from deterministic templates and says so ([docs/ai-assistant.md](docs/ai-assistant.md)). Knowledge retrieval, the interview, summaries, the copilot and the scribe are next. |
+| **3: AI assistant** | **In progress.** The model gateway, the knowledge corpus and retrieval over it are in: every language-model call goes through one place, answers are typed and validated, each call is logged with its identifiers removed, the corpus is embedded and searchable with citations, and with no model installed the assistant answers from deterministic templates and says so ([docs/ai-assistant.md](docs/ai-assistant.md)). Grounded answering, the interview, summaries, the copilot and the scribe are next. |
 | 4: Population health · 5: Evaluation | Planned |
 
 What works today:
@@ -40,6 +40,8 @@ What works today:
 - **Red-flag triage rules:** 47 reviewable rules ([data/triage](data/triage)) run before any model and can only raise urgency. Anything nobody has asked about counts as *unknown*, not absent, so a rule that cannot be decided is reported along with the questions that would decide it, instead of quietly not firing ([ADR 0012](docs/adr/0012-red-flag-rules-run-before-any-model.md)). The visit screen shows the result beside the allergy banner: what fired, with the advice and the guideline behind it, and the questions still to ask.
 - **A knowledge corpus with checkable citations:** 286 passages assembled from the clinic's own reference data — the red-flag rules, the formulary, the laboratory catalogue, the condition catalogue, the urgency map and NEWS2 — each naming the file, the version and the entry it came from. Auditing the public dataset first turned up a real defect: its medication column is **shifted by one row** across thirteen conditions, so *Heart attack* is listed with compression stockings and leg elevation, and vertigo with isotretinoin. The legacy application showed that column to users; the corpus excludes it, and `make audit-data` reproduces the finding ([docs/knowledge-corpus.md](docs/knowledge-corpus.md)).
 - **A model gateway that runs with or without a model:** AI calls go through one interface over local Ollama models. Callers ask for a typed answer, and get one or an exception: the schema constrains the model's decoding and validates the reply, and an answer in the wrong shape is sent back once with what was wrong with it. Every call is logged with its duration and its identifiers stripped by shape and by name. With nothing installed, the assistant answers deterministically and every screen says so, so the project runs on a clean machine and in CI ([ADR 0014](docs/adr/0014-every-model-call-goes-through-one-gateway.md)).
+- **Hybrid retrieval with citations:** the corpus is embedded into PostgreSQL with pgvector and searched by cosine similarity and BM25 together, fused by reciprocal rank fusion. Every result names the file, version and entry behind it, reports both scores separately, and says which embedding model found it — and a question the corpus cannot answer returns nothing at all, which is what lets the assistant say it does not know ([ADR 0015](docs/adr/0015-retrieval-is-hybrid-and-exact.md)).
+
 - **Baseline symptom check** and the clinical knowledge catalogue from the original project.
 
 ## Quick start (Docker)
@@ -52,6 +54,8 @@ docker compose up --build
 ```
 
 The first start takes a few minutes: it builds the images, imports the Keycloak realm, migrates the database and loads the clinical catalogue and the ICD-10-CM codes.
+
+One optional step, once the stack is up: `make knowledge` embeds the reference corpus so the assistant can search it. Without it everything else works and `/assistant/status` reports that nothing is indexed.
 
 | Service | URL |
 |---|---|
@@ -124,6 +128,6 @@ See [docs/adr](docs/adr) for the reasoning behind these choices.
 
 [docs/symptom-model.md](docs/symptom-model.md) covers the retrained model: why a clean split of this dataset cannot measure anything, how the candidates are compared under degraded symptom reporting, and why calibration had to be measured rather than assumed. [docs/e1-triage.md](docs/e1-triage.md) covers the triage experiment that compares both models, the rules, and the two together. The recorded runs are in [docs/experiments](docs/experiments).
 
-[docs/knowledge-corpus.md](docs/knowledge-corpus.md) covers what the assistant is allowed to answer from, and the dataset audit that decided it. [docs/ai-assistant.md](docs/ai-assistant.md) covers the language models: how to install one, what the assistant does when none is installed, and what is written down about each call.
+[docs/knowledge-corpus.md](docs/knowledge-corpus.md) covers what the assistant is allowed to answer from, how a passage is found, and the dataset audit that decided what was left out. [docs/ai-assistant.md](docs/ai-assistant.md) covers the language models: how to install one, what the assistant does when none is installed, and what is written down about each call.
 
 The symptom assessment still uses a linear SVC trained from [data/symptom-disease](data/symptom-disease) by `python -m scripts.train_baseline` (`make baseline`). The model is a build artifact: it is never committed, the Docker image trains it at build time, and the tests train their own copy. It is the baseline that the triage research is evaluated against; its limitations are documented in [docs/baseline-model.md](docs/baseline-model.md).

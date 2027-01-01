@@ -59,6 +59,12 @@ jobs:
           alembic check
           alembic downgrade base
           alembic upgrade head
+      - name: The knowledge index builds against pgvector, and building it again changes nothing
+        env:
+          LLM_BACKEND: stub
+        run: |
+          python -m scripts.build_knowledge_index
+          python -m scripts.build_knowledge_index --check
       - run: pytest
 
   web:

@@ -18,3 +18,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0012](0012-red-flag-rules-run-before-any-model.md) | Red-flag rules run before any model, in three-valued logic | Accepted |
 | [0013](0013-the-triage-pipeline-fuses-rules-and-model-by-a-written-rule.md) | The triage pipeline fuses rules and model by a written rule, and abstention is not reassurance | Accepted |
 | [0014](0014-every-model-call-goes-through-one-gateway.md) | Every language-model call goes through one gateway, and an answer says where it came from | Accepted |
+| [0015](0015-retrieval-is-hybrid-and-exact.md) | Retrieval is hybrid and exact, and ranks in the application | Accepted |

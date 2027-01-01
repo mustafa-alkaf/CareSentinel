@@ -304,13 +304,20 @@ def _formulary_passages(formulary: Any) -> Iterable[Passage]:
         )
 
     for interaction in formulary.rules:
+        # Most interaction rules are written between drug *classes*, which is what makes them
+        # worth having: one rule covers every anticoagulant against every NSAID. But a clinician
+        # asks about warfarin and ibuprofen, and a passage that says only "anticoagulant with
+        # NSAID" cannot be found by either name — the rule that answers the question was invisible
+        # to a search for it. So each class side is expanded into the medicines it covers.
+        applies = _applies_to(interaction, formulary)
         yield Passage(
             kind="interaction",
             source_id=interaction.id,
             title=f"Interaction: {_side(interaction.a, formulary)} with {_side(interaction.b, formulary)}",
             body=(
                 f"Severity: {interaction.severity.value}.\n"
-                f"Effect: {interaction.effect}\n"
+                + (f"{applies}\n" if applies else "")
+                + f"Effect: {interaction.effect}\n"
                 f"Advice: {interaction.advice}\n"
                 + (
                     "A contraindicated pair is refused outright; a major alert needs a written reason, "
@@ -327,6 +334,33 @@ def _formulary_passages(formulary: Any) -> Iterable[Passage]:
 
 def _class_members(formulary: Any, code: str) -> list[str]:
     return sorted(drug.name for drug in formulary.drugs.values() if code in drug.classes)
+
+
+def _applies_to(interaction: Any, formulary: Any) -> str:
+    """Name the medicines a class-level interaction actually covers, so it can be found by them.
+
+    Empty when both sides already name individual drugs: the title says it, and repeating it would
+    only weight those names twice.
+    """
+    if not any(item.startswith("class:") for item in (*interaction.a, *interaction.b)):
+        return ""
+    left, right = _side_members(interaction.a, formulary), _side_members(interaction.b, formulary)
+    if not left or not right:
+        return ""
+    return f"Applies to any of: {', '.join(left)} — taken with any of: {', '.join(right)}."
+
+
+def _side_members(side: Sequence[str], formulary: Any) -> list[str]:
+    """Every medicine on one side of a rule: the drug itself, or a class's members."""
+    names: set[str] = set()
+    for item in side:
+        kind, _, code = item.partition(":")
+        if kind == "class":
+            names.update(_class_members(formulary, code))
+        elif (drug := formulary.drugs.get(item)) is not None:
+            # A drug side is a bare code, with no prefix to strip — as `_side` also assumes.
+            names.add(drug.name)
+    return sorted(names)
 
 
 def _side(side: Sequence[str], formulary: Any) -> str:
