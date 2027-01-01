@@ -8,6 +8,7 @@ import { CALLBACK_PATH } from '../auth/config';
 const Dashboard = lazy(() => import('../pages/DashboardPage'));
 const Assessment = lazy(() => import('../features/assessments/pages/AssessmentPage'));
 const Result = lazy(() => import('../features/assessments/pages/ResultPage'));
+const Interview = lazy(() => import('../features/assistant/pages/InterviewPage'));
 const Symptoms = lazy(() =>
   import('../pages/CatalogPages').then((m) => ({ default: m.SymptomsPage })),
 );
@@ -48,6 +49,14 @@ export function AppRouter() {
           <Route path="dashboard" element={<Dashboard />} />
           <Route path="symptom-assessment" element={<Assessment />} />
           <Route path="symptom-assessment/results/:assessmentId" element={<Result />} />
+          <Route
+            path="symptom-interview"
+            element={
+              <RequireAuth roles={['patient', 'doctor', 'nurse']}>
+                <Interview />
+              </RequireAuth>
+            }
+          />
           <Route path="clinical-knowledge/symptoms" element={<Symptoms />} />
           <Route path="clinical-knowledge/conditions" element={<Conditions />} />
           <Route path="clinical-knowledge/conditions/:conditionId" element={<Condition />} />

@@ -561,3 +561,50 @@ label {
   font-size: 1.1rem;
   margin: 0 0 0.5rem;
 }
+
+/* --- AI assistant ---------------------------------------------------------------- */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.interview-question {
+  padding: 1rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid #dfe3e8;
+  background: var(--surface, #fff);
+}
+.interview-question .card-heading {
+  font-size: 1.35rem;
+  line-height: 1.35;
+}
+.interview-question .toolbar {
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+.decision {
+  padding: 0.9rem 1.1rem;
+  border-radius: 6px;
+  border: 1px solid transparent;
+}
+.decision--urgent {
+  background: #fdecea;
+  border-color: #f5c2bd;
+  color: #8a1c12;
+}
+.decision--quiet {
+  background: #edf7ed;
+  border-color: #c3e6c3;
+  color: #1e4620;
+}
+.decision .card-heading {
+  font-size: 1.3rem;
+}
+.assistant-answer {
+  white-space: pre-wrap;
+}

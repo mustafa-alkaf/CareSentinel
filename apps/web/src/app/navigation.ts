@@ -18,6 +18,12 @@ export const NAVIGATION: NavSection[] = [
     items: [
       { label: 'Dashboard', icon: 'pi pi-home', path: '/dashboard' },
       { label: 'Symptom check', icon: 'pi pi-search', path: '/symptom-assessment' },
+      {
+        label: 'Guided interview',
+        icon: 'pi pi-comments',
+        path: '/symptom-interview',
+        roles: ['patient', 'doctor', 'nurse'],
+      },
     ],
   },
   {

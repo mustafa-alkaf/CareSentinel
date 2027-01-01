@@ -359,3 +359,30 @@ symptom, and guessing the section would move a finding into a heading a doctor t
 
 Dictation is not built. The plan's local Whisper step would add an audio upload and a second model
 to download; the typed path is the same feature without it, and the endpoint takes text either way.
+
+## In the browser
+
+`/symptom-interview` is the interview and the decision, for a patient or for a clinician taking the
+history. The transcript lives in the page, not on the server — the API keeps no interview
+([`app/schemas/interview.py`](../apps/api/app/schemas/interview.py)) — so leaving the page throws
+the answers away instead of leaving a half-finished interview in a table with somebody's symptoms
+in it. Reloading starts again, which is the trade being made on purpose.
+
+Three things the screen must show, and does:
+
+- **The question as the rule was reviewed with it.** The wording is not editable and not
+  regenerated between turns ([ADR 0017](adr/0017-the-model-neither-chooses-nor-words-a-question.md)),
+  and the rules waiting on the answer are named under it.
+- **A measurement is measured.** An `observation:` question gets a number field and a "not
+  measured" button, never yes/no. A patient signed in as a patient is not offered the clinician
+  interview at all, and the API refuses it regardless.
+- **Why there is no sentence.** When a model's explanation was thrown out, the reason is shown in
+  words — `disagreed_with_the_decision`, `named_a_dose`, `unsupported` and the rest each have a
+  sentence in [`labels.ts`](../apps/web/src/features/assistant/labels.ts). An empty space where an
+  explanation would be reads as agreement.
+
+Everything grounded is rendered by the same components in
+[`components/Grounding.tsx`](../apps/web/src/features/assistant/components/Grounding.tsx): the
+warnings, the support figure, the record rows, the reference passages with their citation
+sentences, and a provenance line naming the backend, the model and how long it took. With no model
+installed that line says `no model installed` rather than nothing.
