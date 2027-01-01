@@ -34,6 +34,21 @@ def base():
     return get_knowledge_base()
 
 
+#: The DDXPlus release is a 670 MB download fetched by `scripts/fetch_conditions.py`, so it is not
+#: in the repository and is not on a CI runner. The two tests that need real patients skip without
+#: it — checking for the file rather than for an empty result, because reading a missing path
+#: raises before it can return nothing.
+DDXPLUS = Path(__file__).resolve().parents[3] / ".data" / "conditions-raw" / "ddxplus"
+
+
+@pytest.fixture(scope="module")
+def real_patients():
+    path = DDXPLUS / "release_validate_patients"
+    if not path.exists():
+        pytest.skip(f"{path} is absent — run `python -m scripts.fetch_conditions` for these two")
+    return list(read_patients(path, limit=200))
+
+
 def write_patients(directory: Path, rows: list[dict[str, str]]) -> Path:
     path = directory / "release_validate_patients"
     with path.open("w", newline="", encoding="utf-8") as handle:
@@ -148,32 +163,17 @@ def test_an_answered_patient_whose_truth_is_nowhere_is_recorded_as_missed(base):
     assert report.as_dict()["counts"]["answered_but_truth_not_in_five"] == 1
 
 
-def test_truncating_the_interview_changes_the_answer(base):
+def test_truncating_the_interview_changes_the_answer(base, real_patients):
     """The whole point of the curve: a patient who has said two things is a different case."""
-    patients = list(
-        read_patients(
-            Path(__file__).resolve().parents[3] / ".data" / "conditions-raw" / "ddxplus" / "release_validate_patients",
-            limit=200,
-        )
-    )
-    if not patients:
-        pytest.skip("the DDXPlus release is not on this machine")
+    patients = real_patients
     few = evaluate(patients, knowledge_base=base, findings_limit=2)
     many = evaluate(patients, knowledge_base=base, findings_limit=12)
     assert few.evaluable == many.evaluable
     assert few.top1 < many.top1, "more findings should not make it worse"
 
 
-def test_one_finding_is_refused_across_the_whole_split(base):
-    patients = list(
-        read_patients(
-            Path(__file__).resolve().parents[3] / ".data" / "conditions-raw" / "ddxplus" / "release_validate_patients",
-            limit=200,
-        )
-    )
-    if not patients:
-        pytest.skip("the DDXPlus release is not on this machine")
-    report = evaluate(patients, knowledge_base=base, findings_limit=1)
+def test_one_finding_is_refused_across_the_whole_split(base, real_patients):
+    report = evaluate(real_patients, knowledge_base=base, findings_limit=1)
     assert report.answered == 0
     assert report.abstained == report.evaluable
 
