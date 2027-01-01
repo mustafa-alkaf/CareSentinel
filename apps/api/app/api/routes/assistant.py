@@ -9,10 +9,17 @@ from fastapi import status as http_status
 
 from app.api.deps import CurrentPrincipal, DbSession, LlmGateway, require_roles
 from app.core.security import Role
-from app.knowledge.index import embedding_identity, index_status, search_knowledge
+from app.knowledge.answering import answer_from_corpus
+from app.knowledge.index import Retrieved, embedding_identity, index_status, search_knowledge
 from app.llm.recording import task_stats
 from app.schemas.assistant import AssistantStatus, KnowledgeIndexRead, TaskStatsRead
-from app.schemas.knowledge import KnowledgeSearchRead, PassageRead, RetrievedRead
+from app.schemas.knowledge import (
+    GroundedAnswerRead,
+    KnowledgeQuestion,
+    KnowledgeSearchRead,
+    PassageRead,
+    RetrievedRead,
+)
 
 router = APIRouter(prefix="/assistant", tags=["assistant"])
 
@@ -111,28 +118,7 @@ def search(
     ]
     return KnowledgeSearchRead(
         query=found.query,
-        results=[
-            RetrievedRead(
-                passage=PassageRead(
-                    reference=item.passage.reference,
-                    kind=item.passage.kind,
-                    title=item.passage.title,
-                    body=item.passage.body,
-                    citation=item.passage.citation,
-                    path=item.passage.path,
-                    source_version=item.passage.source_version,
-                    origin=item.passage.origin,
-                    tags=list(item.passage.tags),
-                ),
-                score=round(item.score, 6),
-                cosine=round(item.cosine, 4),
-                bm25=round(item.bm25, 3),
-                vector_rank=item.vector_rank,
-                lexical_rank=item.lexical_rank,
-                matched_terms=list(item.matched_terms),
-            )
-            for item in found.results
-        ],
+        results=[_retrieved_read(item) for item in found.results],
         grounded=found.grounded,
         corpus_version=found.corpus_version,
         embedding_model=found.embedding_model,
@@ -140,4 +126,63 @@ def search(
         searched=found.searched,
         duration_ms=round(found.duration_ms, 1),
         notice=" ".join(notices),
+    )
+
+
+@router.post(
+    "/knowledge/ask",
+    response_model=GroundedAnswerRead,
+    dependencies=[Depends(require_roles(Role.DOCTOR, Role.NURSE))],
+)
+def ask(payload: KnowledgeQuestion, db: DbSession, gateway: LlmGateway) -> GroundedAnswerRead:
+    """Answer a reference question from the corpus, with the passages it rests on.
+
+    The answer is never returned alone. Whether it was answered or refused, the passages retrieved
+    for the question come back with it, because an answer without them is a clinical assertion from
+    an unnamed source and a refusal without them throws away the entries the question did match.
+    """
+    try:
+        grounded = answer_from_corpus(db, gateway, payload.question, kinds=payload.kind)
+    except LookupError as error:
+        raise HTTPException(status_code=http_status.HTTP_503_SERVICE_UNAVAILABLE, detail=str(error)) from error
+
+    return GroundedAnswerRead(
+        question=grounded.question,
+        answer=grounded.answer,
+        answered=grounded.answered,
+        refusal=grounded.refusal.value if grounded.refusal else None,
+        citations=[_retrieved_read(item) for item in grounded.citations],
+        shown=[_retrieved_read(item) for item in grounded.shown],
+        unsupported_numbers=list(grounded.unsupported_numbers),
+        support=round(grounded.support, 3),
+        needs_review=grounded.needs_review,
+        warnings=list(grounded.warnings),
+        corpus_version=grounded.corpus_version,
+        embedding_model=grounded.embedding_model,
+        backend=grounded.backend,
+        model=grounded.model,
+        duration_ms=round(grounded.duration_ms, 1),
+    )
+
+
+def _retrieved_read(item: Retrieved) -> RetrievedRead:
+    """One retrieved passage, with its citation and both the scores that found it."""
+    return RetrievedRead(
+        passage=PassageRead(
+            reference=item.passage.reference,
+            kind=item.passage.kind,
+            title=item.passage.title,
+            body=item.passage.body,
+            citation=item.passage.citation,
+            path=item.passage.path,
+            source_version=item.passage.source_version,
+            origin=item.passage.origin,
+            tags=list(item.passage.tags),
+        ),
+        score=round(item.score, 6),
+        cosine=round(item.cosine, 4),
+        bm25=round(item.bm25, 3),
+        vector_rank=item.vector_rank,
+        lexical_rank=item.lexical_rank,
+        matched_terms=list(item.matched_terms),
     )

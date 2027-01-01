@@ -58,7 +58,7 @@ scripts/          Seed, import, audit and comparison commands
 | `WS /api/v1/queue/events` | Staff (token sent as the first message) |
 | `GET /api/v1/model-versions`, `/dataset-versions` | Clinic admin, public health analyst |
 | `GET /api/v1/assistant/status` | Any signed-in user (per-task figures: clinic admin) |
-| `GET /api/v1/assistant/knowledge/search` | Doctor, nurse |
+| `GET /api/v1/assistant/knowledge/search`, `POST /assistant/knowledge/ask` | Doctor, nurse |
 | `GET /api/v1/audit-events` | Clinic admin |
 
 Any request that carries a bearer token is authenticated and audited, even on public endpoints; an invalid token is rejected with 401. If Keycloak's signing keys are unreachable the API returns 503.

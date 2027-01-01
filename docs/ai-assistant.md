@@ -141,3 +141,34 @@ before `make knowledge` has been run answers 503, because an empty result would 
 corpus has nothing on the subject. [ADR 0015](adr/0015-retrieval-is-hybrid-and-exact.md) records
 why retrieval is exact and ranks in the application, and
 [docs/knowledge-corpus.md](knowledge-corpus.md) describes what is in the corpus.
+
+## Answering, and what is checked afterwards
+
+`POST /api/v1/assistant/knowledge/ask` answers a reference question from those passages. An answer
+is returned **with the passages it cites, or it is not returned** — four gates, each refusing
+rather than softening ([ADR 0016](adr/0016-an-answer-is-shown-with-what-it-rests-on.md)):
+
+| Gate | What it refuses | Reason code |
+|---|---|---|
+| Retrieval | A question no passage matches. No model is called at all. | `not_in_corpus` |
+| Shape | An answer that is not a valid `GroundedAnswer`. Repaired once first. | — |
+| Citations | An answer citing nothing, or only references it invented. Its text is never shown. | `unsupported` |
+| The model's own verdict | The model saying the passages do not contain the answer. | `not_in_passages` |
+
+A model that cannot be reached gives `model_failed`, and the passages come back anyway. So does
+every refusal: the reference entries the question *did* match are usually what the clinician
+wanted, and throwing them away to show an error would be the wrong trade.
+
+Two things are measured on every answer and enforced on none:
+
+- **Numbers.** Every number in the answer is checked against the cited passages; one that appears
+  in none of them is named in the warning a clinician reads. A wrong sentence about ciprofloxacin
+  is recoverable; a wrong dose is not. It warns rather than refuses, because "three cautions" does
+  not need a digit in a passage.
+- **Lexical support**, the share of the answer's own wording found in its cited passages. This
+  measures how checkable an answer is, not whether it is right — a faithful paraphrase scores
+  lower than a useless copy — so a low score flags the answer for review and never blocks it.
+
+With no model installed the feature degrades instead of disappearing: retrieval still works, so
+the closest reference entry is returned, quoted, cited, and labelled in its own text as a
+quotation that was matched to the question rather than read against it.

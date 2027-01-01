@@ -50,3 +50,44 @@ class KnowledgeSearchRead(BaseModel):
     searched: int = Field(description="How many passages were ranked")
     duration_ms: float
     notice: str = ""
+
+
+class GroundedAnswerRead(BaseModel):
+    """An answer from the corpus, with everything needed to judge it.
+
+    The passages are always present, answered or refused. An answer without them would be a
+    clinical assertion from an unnamed source, and a refusal without them would throw away the
+    reference entries the question did match.
+    """
+
+    question: str
+    answer: str
+    #: False when no answer was given; `refusal` then says which check stopped it.
+    answered: bool
+    refusal: str | None = None
+    #: The passages the answer cites, in the order it cited them.
+    citations: list[RetrievedRead] = []
+    #: Everything retrieval offered the model, cited or not.
+    shown: list[RetrievedRead] = []
+    #: Numbers in the answer that appear in none of the passages it cites.
+    unsupported_numbers: list[str] = []
+    #: Share of the answer's own wording found in its cited passages, 0 to 1.
+    support: float
+    #: True when there is a reason to read the passages before trusting the answer.
+    needs_review: bool
+    #: Sentences to show beside the answer. Never empty when `needs_review` is true.
+    warnings: list[str] = []
+    corpus_version: str
+    embedding_model: str
+    #: `stub` means no language model wrote this answer.
+    backend: str
+    model: str
+    duration_ms: float
+
+
+class KnowledgeQuestion(BaseModel):
+    """A reference question for the assistant."""
+
+    question: str = Field(min_length=3, max_length=400)
+    #: Restrict the passages considered to these kinds, e.g. `["drug", "interaction"]`.
+    kind: list[str] | None = None
