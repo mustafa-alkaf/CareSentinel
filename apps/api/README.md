@@ -20,6 +20,7 @@ python -m scripts.import_icd10            # ICD-10-CM codes from data/icd10cm (n
 python -m scripts.seed_demo_clinic   # optional: fictional demo clinic
 python -m scripts.detect                  # run the outbreak detectors over yesterday's counts
 python -m scripts.seed_surveillance       # optional: a generated surveillance history for the screens
+python -m scripts.api_surface             # regenerate docs/api-surface.md (--check in CI)
 uvicorn app.main:app --reload --port 8000
 ```
 
@@ -38,32 +39,39 @@ app/ml/           Framework-independent inference for the baseline SVC model
 app/llm/          The model gateway: one way in for every language-model call
 app/knowledge/    The reference corpus, embedded, and hybrid search over it
 alembic/          Migrations (the only way the schema changes)
+app/api/surface.py  The API's own permission table, read off its route guards (ADR 0022)
 scripts/          Seed, import, audit, training and experiment commands
 ```
 
 ## Endpoints
+
+Every route and the guard it carries is generated from the application into
+[docs/api-surface.md](../../docs/api-surface.md) (`make api-surface`), which is the authority on
+what is open. The table below adds what a generated one cannot see: the rules a handler decides
+for itself, such as needing a care relationship or being the doctor on that visit.
 
 | Endpoint | Access |
 |---|---|
 | `GET /api/v1/health`, `/platform`, `/symptoms`, `/conditions[/{id}]` | Public |
 | `POST /api/v1/assessments/predict`, `GET /assessments/{id}[/result]` | Public (anonymous symptom check) |
 | `GET /api/v1/me` | Any signed-in user |
-| `GET /api/v1/departments`, `/practitioners`, `/practitioners/{id}/schedule`, `/practitioners/{id}/slots?date=` | Any signed-in user |
+| `GET /api/v1/departments`, `/practitioners`, `/practitioners/{id}/schedule`, `/practitioners/{id}/slots?date=` | Any role (patients book from the directory; an account with no role yet is refused) |
 | `POST /api/v1/departments`, `POST /practitioners`, `PUT /practitioners/{id}/schedule` | Clinic admin |
 | `GET /api/v1/practitioners/me` | Staff linked to a practitioner record |
 | `GET, POST /api/v1/patients`, `GET, PATCH /patients/{id}`, `GET /patients/{id}/appointments` | Staff |
 | `GET, POST, PUT /api/v1/patients/me` | Patient (own profile) |
 | `POST /api/v1/appointments` | Front desk (for any patient) or patient (for themselves) |
-| `GET /api/v1/appointments/mine`, `GET /appointments/{id}`, `POST /appointments/{id}/cancel` | Staff, or the patient who owns it |
+| `GET /api/v1/appointments/mine` | Patient (their own) |
+| `GET /api/v1/appointments/{id}`, `POST /appointments/{id}/cancel` | Staff, or the patient who owns it |
 | `POST /api/v1/appointments/{id}/check-in`, `/no-show` | Receptionist, nurse, clinic admin |
 | `POST /api/v1/appointments/{id}/start`, `/complete` | The assigned doctor only |
 | `GET /api/v1/queue?date=&practitioner_id=` | Staff |
 | `WS /api/v1/queue/events` | Staff (token sent as the first message) |
 | `GET /api/v1/model-versions`, `/dataset-versions` | Clinic admin, public health analyst |
-| `GET /api/v1/assistant/status` | Any signed-in user (per-task figures: clinic admin) |
+| `GET /api/v1/assistant/status` | Patient, doctor, nurse, clinic admin (per-task figures: clinic admin) |
 | `GET /api/v1/assistant/knowledge/search`, `POST /assistant/knowledge/ask` | Doctor, nurse |
 | `POST /api/v1/assistant/interview` | Patient (about themselves), doctor, nurse (`audience: clinician` is staff only) |
-| `GET /api/v1/assistant/interview/vocabulary` | Any signed-in user |
+| `GET /api/v1/assistant/interview/vocabulary` | Patient, doctor, nurse |
 | `GET /api/v1/patients/{id}/pre-visit` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/patients/{id}/copilot` | Doctor, nurse, with a care relationship |
 | `POST /api/v1/encounters/{id}/scribe` | The doctor on that visit, while it is open |

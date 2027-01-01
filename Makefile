@@ -3,7 +3,7 @@
 API := apps/api
 WEB := apps/web
 
-.PHONY: help setup up up-observability down logs api web test lint format e2e baseline audit-data knowledge knowledge-check ground detect detect-evaluate train evaluate
+.PHONY: help setup up up-observability down logs api web test lint format e2e baseline audit-data knowledge knowledge-check ground detect detect-evaluate train evaluate api-surface
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -68,6 +68,9 @@ knowledge-check: ## Report whether the stored knowledge index matches the curren
 
 ground: ## Run E2 (retrieval and grounding over the question set) and record the result
 	cd $(API) && .venv/bin/python -m scripts.evaluate_grounding --report ../../docs/experiments/e2-grounding.json
+
+api-surface: ## Regenerate docs/api-surface.md, the permission table read off the API itself
+	cd $(API) && .venv/bin/python -m scripts.api_surface
 
 detect: ## Run the outbreak detectors over yesterday's counts and record any alarms
 	cd $(API) && .venv/bin/python -m scripts.detect

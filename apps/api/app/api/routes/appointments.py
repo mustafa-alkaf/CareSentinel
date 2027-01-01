@@ -14,7 +14,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 
-from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, get_current_principal
+from app.api.deps import CurrentPrincipal, CurrentUserId, DbSession, get_current_principal, require_roles
 from app.core.security import FRONT_DESK_ROLES, STAFF_ROLES, Principal, Role
 from app.core.time import as_utc, utc_now
 from app.models.clinic import Appointment, AppointmentSource, AppointmentStatus
@@ -108,7 +108,7 @@ def book(payload: AppointmentCreate, db: DbSession, principal: CurrentPrincipal,
     return _commit_and_notify(db, appointment)
 
 
-@router.get("/mine", response_model=list[AppointmentRead])
+@router.get("/mine", response_model=list[AppointmentRead], dependencies=[Depends(require_roles(Role.PATIENT))])
 def my_appointments(db: DbSession, user_id: CurrentUserId) -> list[AppointmentRead]:
     patient = patient_service.patient_for_user(db, user_id)
     if patient is None:

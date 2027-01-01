@@ -25,3 +25,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0019](0019-a-surveillance-event-carries-no-way-back-to-the-patient.md) | A surveillance event carries no way back to the patient | Accepted |
 | [0020](0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md) | Detection runs on true counts, and suppression happens on publication | Accepted |
 | [0021](0021-a-signal-is-a-record-of-what-a-method-said.md) | A signal is a record of what a method said, not a claim about an outbreak | Accepted |
+| [0022](0022-the-permission-table-is-read-off-the-api-not-written-beside-it.md) | The permission table is read off the API, not written beside it | Accepted |

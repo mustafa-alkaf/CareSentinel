@@ -37,7 +37,11 @@ STALE_INDEX_NOTICE = (
 )
 
 
-@router.get("/status", response_model=AssistantStatus)
+@router.get(
+    "/status",
+    response_model=AssistantStatus,
+    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE, Role.CLINIC_ADMIN))],
+)
 def status(gateway: LlmGateway, principal: CurrentPrincipal, db: DbSession) -> AssistantStatus:
     """Whether a model is answering, and — for clinic administrators — how recent calls have gone."""
     health = gateway.health()

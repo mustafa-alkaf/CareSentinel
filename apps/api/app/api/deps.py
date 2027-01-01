@@ -13,6 +13,7 @@ from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.config import get_settings
 from app.core.security import (
+    KNOWN_ROLES,
     IdentityProviderUnavailableError,
     InvalidTokenError,
     Principal,
@@ -64,14 +65,32 @@ def get_current_principal(
 
 
 def require_roles(*roles: str) -> Callable[[Principal], Principal]:
-    """Allow the request only if the caller holds at least one of ``roles``."""
+    """Allow the request only if the caller holds at least one of ``roles``.
+
+    The roles are recorded on the returned dependency as ``required_roles`` so that the
+    permission table in `app.api.surface` can be read off the application itself rather
+    than maintained by hand beside it.
+    """
 
     def dependency(principal: Annotated[Principal, Depends(get_current_principal)]) -> Principal:
         if not principal.has_any_role(*roles):
             raise HTTPException(status.HTTP_403_FORBIDDEN, "You do not have permission for this action")
         return principal
 
+    dependency.required_roles = tuple(sorted(str(role) for role in roles))  # type: ignore[attr-defined]
     return dependency
+
+
+def require_any_role() -> Callable[[Principal], Principal]:
+    """Allow any caller the clinic has given a part to play, and nobody else.
+
+    Keycloak will issue a perfectly valid token to an account that exists and has not been
+    given a role yet — a staff member half set up, or a registration that stopped partway.
+    Such a caller is authenticated and entitled to nothing. Routes everyone needs, such as
+    the directory a patient books from, say so with this rather than by asking only for a
+    token, so that "anyone who is signed in" never quietly means "anyone with an account".
+    """
+    return require_roles(*sorted(KNOWN_ROLES))
 
 
 def current_user_id(request: Request, principal: Annotated[Principal, Depends(get_current_principal)]) -> uuid.UUID:

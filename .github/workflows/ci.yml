@@ -53,6 +53,8 @@ jobs:
         run: python -m scripts.train_symptom_model --repeats 1
       - name: The triage experiment runs end to end
         run: python -m scripts.evaluate_triage
+      - name: The published permission table matches the API
+        run: python -m scripts.api_surface --check
       - name: Migrations apply, roll back and match the models
         run: |
           alembic upgrade head

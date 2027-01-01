@@ -52,8 +52,12 @@ PATIENT_CANNOT_MEASURE = (
 PREAMBLE_NOTICE = "The sentence above the question was written by a local model; the question itself was not."
 
 
-@router.get("/vocabulary", response_model=VocabularyRead)
-def vocabulary(_: CurrentPrincipal) -> VocabularyRead:
+@router.get(
+    "/vocabulary",
+    response_model=VocabularyRead,
+    dependencies=[Depends(require_roles(Role.PATIENT, Role.DOCTOR, Role.NURSE))],
+)
+def vocabulary() -> VocabularyRead:
     """Every symptom the interview can record. A name outside this list is never recorded."""
     ruleset = get_ruleset()
     return VocabularyRead(ruleset_version=ruleset.version, symptoms=dict(interviewing.vocabulary(ruleset)))

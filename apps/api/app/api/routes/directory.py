@@ -7,7 +7,7 @@ from uuid import UUID
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy.exc import IntegrityError
 
-from app.api.deps import CurrentUserId, DbSession, get_current_principal, require_roles
+from app.api.deps import CurrentUserId, DbSession, get_current_principal, require_any_role, require_roles
 from app.core.config import get_settings
 from app.core.security import STAFF_ROLES, Role
 from app.models.clinic import Department, Practitioner, PractitionerRole
@@ -25,6 +25,9 @@ from app.services.scheduling import available_slots
 
 router = APIRouter(tags=["clinic directory"], dependencies=[Depends(get_current_principal)])
 admin_only = Depends(require_roles(Role.CLINIC_ADMIN))
+# Patients book from the directory, so every role reads it — but a token with no role at all
+# is an account mid-setup, and the clinic's departments and doctors are not a public list.
+any_role = Depends(require_any_role())
 
 
 def _practitioner(db: DbSession, practitioner_id: UUID) -> Practitioner:
@@ -34,7 +37,7 @@ def _practitioner(db: DbSession, practitioner_id: UUID) -> Practitioner:
     return practitioner
 
 
-@router.get("/departments", response_model=list[DepartmentRead])
+@router.get("/departments", response_model=list[DepartmentRead], dependencies=[any_role])
 def departments(db: DbSession) -> list[Department]:
     return service.list_departments(db)
 
@@ -51,7 +54,7 @@ def create_department(payload: DepartmentCreate, db: DbSession) -> Department:
     return department
 
 
-@router.get("/practitioners", response_model=list[PractitionerRead])
+@router.get("/practitioners", response_model=list[PractitionerRead], dependencies=[any_role])
 def practitioners(
     db: DbSession, department_id: UUID | None = None, role: PractitionerRole | None = None
 ) -> list[Practitioner]:
