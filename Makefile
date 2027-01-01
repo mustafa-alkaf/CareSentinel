@@ -3,7 +3,7 @@
 API := apps/api
 WEB := apps/web
 
-.PHONY: help setup up up-observability down logs api web test lint format e2e baseline audit-data knowledge knowledge-check ground detect detect-evaluate train evaluate api-surface
+.PHONY: help setup up up-observability down logs api web test lint format e2e baseline audit-data knowledge knowledge-check ground detect detect-evaluate train evaluate api-surface load
 
 help: ## Show this help
 	@grep -E '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  \033[36m%-18s\033[0m %s\n", $$1, $$2}'
@@ -50,6 +50,9 @@ format: ## Auto-format all code
 
 e2e: ## Browser tests against a real API (temporary SQLite database, no Docker needed)
 	./scripts/run-e2e.sh
+
+load: ## Run E4 (the load test) against a real API and record docs/experiments/e4-load.json
+	./scripts/run-load.sh
 
 baseline: ## Retrain the baseline symptom classifier and check its reference predictions
 	cd $(API) && .venv/bin/python -m scripts.train_baseline && .venv/bin/python -m scripts.check_baseline_predictions

@@ -21,6 +21,11 @@ from tests.test_signals import quiet_weeks
 START = date(2026, 1, 5)  # a Monday
 
 
+def _series(counts: list[int]) -> list[Observation]:
+    """A series with exactly these counts, so a test can change one day and nothing else."""
+    return [Observation(on=START + timedelta(days=index), count=count) for index, count in enumerate(counts)]
+
+
 def generated(days: int = 150, *, mean: float = 12.0, seed: int = 5, **extra) -> list[Observation]:
     return series_of(simulate(days=days, baseline=Baseline(daily_mean=mean), seed=seed, **extra), starting=START)
 
@@ -230,3 +235,77 @@ def test_an_unknown_syndrome_is_a_404(client, analyst):
     response = client.get(f"{API}/surveillance/forecast", params={"syndrome": "plague"}, headers=analyst)
 
     assert response.status_code == 404
+
+
+# --- Reusing a fit -------------------------------------------------------------------------
+# E4 found the forecast endpoint spending most of its time re-fitting the model at twenty
+# backtest origins on every request. These check that reusing the answer is both faster and
+# impossible to serve stale.
+
+
+def test_the_same_history_is_only_fitted_once():
+    from app.services.forecast import forget_projections, projection, projection_statistics
+
+    forget_projections()
+    series = _series([12, 9, 14, 11, 13, 5, 4] * 12)
+    first = projection(series, horizon=7)
+    again = projection(series, horizon=7)
+
+    assert again is first, "a second ask for the same history refitted the model"
+    statistics = projection_statistics()
+    assert (statistics["hits"], statistics["misses"]) == (1, 1)
+
+
+def test_a_changed_count_is_a_different_history_and_is_fitted_again():
+    """The cache is keyed on the series, so a correction cannot be served from before it.
+
+    This is the property the design rests on: nothing has to remember to clear anything, because
+    a count corrected this afternoon produces a different key this afternoon.
+    """
+    from app.services.forecast import forget_projections, projection, projection_statistics
+
+    forget_projections()
+    counts = [12, 9, 14, 11, 13, 5, 4] * 12
+    before = projection(_series(counts), horizon=7)
+
+    counts[-8] += 30  # yesterday was busier than first recorded
+    after = projection(_series(counts), horizon=7)
+
+    assert after is not before
+    assert after.forecast.days[0].expected != before.forecast.days[0].expected
+    assert projection_statistics()["misses"] == 2
+
+
+def test_a_different_horizon_or_method_is_not_the_same_answer():
+    from app.services.forecast import Method, forget_projections, projection
+
+    forget_projections()
+    series = _series([12, 9, 14, 11, 13, 5, 4] * 12)
+    week = projection(series, horizon=7)
+    fortnight = projection(series, horizon=14)
+    naive = projection(series, horizon=7, method=Method.SEASONAL_NAIVE)
+
+    assert len(week.forecast.days) == 7
+    assert len(fortnight.forecast.days) == 14
+    assert naive.forecast.method is Method.SEASONAL_NAIVE
+    assert week.forecast.method is Method.POISSON
+
+
+def test_a_history_too_short_to_forecast_still_raises_every_time():
+    """An exception is not an answer to cache, and re-raising costs nothing: nothing was fitted."""
+    from app.services.forecast import NotEnoughHistory, forget_projections, projection
+
+    forget_projections()
+    short = _series([3, 4, 5])
+    for _ in range(3):
+        with pytest.raises(NotEnoughHistory):
+            projection(short, horizon=7)
+
+
+def test_a_history_long_enough_to_fit_but_too_short_to_hold_any_back_has_no_accuracy():
+    from app.services.forecast import LEAST_HISTORY, forget_projections, projection
+
+    forget_projections()
+    projected = projection(_series([10] * LEAST_HISTORY), horizon=7)
+    assert projected.forecast.days
+    assert projected.accuracy is None, "a method cannot report error it has not been measured on"

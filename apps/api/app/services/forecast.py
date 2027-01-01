@@ -24,6 +24,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, timedelta
 from enum import StrEnum
+from functools import lru_cache
 from statistics import fmean
 from typing import Any
 
@@ -225,3 +226,69 @@ def _features(index: int, day: date) -> list[float]:
     """
     weekday = [1.0 if day.weekday() == which else 0.0 for which in range(6)]
     return [*weekday, index / 7.0]
+
+
+# --- Reusing a fit ------------------------------------------------------------------------
+# E4 measured the forecast endpoint at 362 ms where every other endpoint was under 30 ms, and at
+# nearly a second once several analysts asked at once. The cause is not the forecast: one fit
+# takes about 1.5 ms. It is the backtest, which walks an origin forward through 180 days and
+# fits the model again at every step — roughly twenty fits, redone for every request.
+#
+# The answer to "how wrong has this method been on this history" is a property of the history,
+# not of the request that asked. So it is computed once and kept.
+
+
+@dataclass(frozen=True, slots=True)
+class Projection:
+    """A forecast and how wrong the method that made it has been."""
+
+    forecast: Forecast
+    #: None when there is history enough to forecast but not enough to hold any of it back.
+    accuracy: Backtest | None
+
+
+def projection(
+    series: Sequence[Observation],
+    *,
+    horizon: int = 7,
+    method: Method = Method.POISSON,
+    interval: float = INTERVAL,
+) -> Projection:
+    """`forecast` and `backtest` together, computed once per distinct history.
+
+    The cache is keyed on **the series itself**, not on a syndrome and a date. That is what makes
+    it impossible to serve a stale answer: a count corrected this afternoon changes the series,
+    which changes the key, and nothing has to remember to clear anything. Keying on "the last 180
+    days of influenza-like illness" would have been smaller and would have needed an invalidation
+    rule, which is the kind of rule that is right until somebody backfills a day.
+    """
+    return _projection(tuple((item.on, item.count) for item in series), horizon, method, interval)
+
+
+@lru_cache(maxsize=256)
+def _projection(
+    observations: tuple[tuple[date, int], ...],
+    horizon: int,
+    method: Method,
+    interval: float,
+) -> Projection:
+    series = [Observation(on=on, count=count) for on, count in observations]
+    # Raised rather than cached: an exception is not memoised by lru_cache, and re-raising on a
+    # series too short to forecast costs nothing, because nothing was fitted.
+    made = forecast(series, horizon=horizon, method=method, interval=interval)
+    try:
+        measured: Backtest | None = backtest(series, horizon=horizon, method=method, interval=interval)
+    except NotEnoughHistory:
+        measured = None
+    return Projection(forecast=made, accuracy=measured)
+
+
+def forget_projections() -> None:
+    """Drop every cached projection. For tests, and for a process that wants its memory back."""
+    _projection.cache_clear()
+
+
+def projection_statistics() -> dict[str, int]:
+    """Hits, misses and size, so a test can show the cache is doing what it claims."""
+    info = _projection.cache_info()
+    return {"hits": info.hits, "misses": info.misses, "size": info.currsize}

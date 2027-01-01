@@ -181,14 +181,13 @@ def forecast_series(
         series = [item for item in series if item.on >= since]
 
     try:
-        made = forecast.forecast(series, horizon=horizon, method=method)
+        # The forecast and the error it has made, computed once per distinct history and then
+        # reused: the backtest fits the model at twenty origins, and the answer belongs to the
+        # history rather than to the request that asked for it (see app/services/forecast.py).
+        projected = forecast.projection(series, horizon=horizon, method=method)
     except forecast.NotEnoughHistory as absent:
         raise HTTPException(status_code=422, detail=str(absent)) from absent
-
-    try:
-        measured = forecast.backtest(series, horizon=horizon, method=method)
-    except forecast.NotEnoughHistory:
-        measured = None
+    made, measured = projected.forecast, projected.accuracy
 
     minimum = catalogue.privacy.minimum_count
     return ForecastRead(

@@ -5,7 +5,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import TYPE_CHECKING, Annotated
 
-from pydantic import field_validator
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 from sqlalchemy.engine import make_url
 
@@ -30,6 +30,21 @@ class Settings(BaseSettings):
     API_V1_PREFIX: str = "/api/v1"
     DATABASE_URL: str = "postgresql+psycopg://caresentinel:caresentinel-dev@localhost:5432/caresentinel"
     DATABASE_ECHO: bool = False
+    # Every endpoint here is a synchronous function, so it runs in a worker thread and holds a
+    # database connection for the whole request. The number of threads allowed to serve requests
+    # at once is therefore set *to* the pool size (see app/main.py): a request that has to wait
+    # should wait a moment for a thread, not thirty seconds for a connection and then fail.
+    # E4 found this the hard way — at four times the realistic load the pool's default of 5 plus
+    # 10 overflow ran out and requests died of a pool timeout (docs/e4-load.md).
+    DATABASE_POOL_SIZE: int = 20
+    # A request in flight needs **two** connections, not one: its own session, and the audit
+    # event the middleware writes for it — which happens while the request's own session is still
+    # open, as E4 discovered when the audit writes were the ones that timed out. So the overflow
+    # is at least the pool size, and a validator below refuses a configuration where it is not.
+    DATABASE_MAX_OVERFLOW: int = 20
+    # Fail fast rather than after SQLAlchemy's default of 30 seconds. A caller who cannot be
+    # served would rather be told now.
+    DATABASE_POOL_TIMEOUT_SECONDS: float = 10.0
     CORS_ORIGINS: Annotated[list[str], NoDecode] = ["http://localhost:5173", "http://127.0.0.1:5173"]
     LOG_LEVEL: str = "INFO"
 
@@ -114,6 +129,15 @@ class Settings(BaseSettings):
     # OpenTelemetry tracing is enabled only when an OTLP endpoint is configured.
     OTEL_EXPORTER_OTLP_ENDPOINT: str | None = None
     OTEL_SERVICE_NAME: str = "caresentinel-api"
+
+    @model_validator(mode="after")
+    def validate_pool_has_room_for_the_audit_writes(self) -> "Settings":
+        if self.DATABASE_MAX_OVERFLOW < self.DATABASE_POOL_SIZE:
+            raise ValueError(
+                "DATABASE_MAX_OVERFLOW must be at least DATABASE_POOL_SIZE: a request in flight "
+                "holds its own connection while the audit event for it is written on another."
+            )
+        return self
 
     @field_validator("RATE_LIMIT_ASSISTANT_REQUESTS", "RATE_LIMIT_PUBLIC_REQUESTS")
     @classmethod

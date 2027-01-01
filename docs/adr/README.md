@@ -26,3 +26,4 @@ Short records of significant decisions: the context, the decision, and its conse
 | [0020](0020-detection-runs-on-true-counts-and-suppression-happens-on-publication.md) | Detection runs on true counts, and suppression happens on publication | Accepted |
 | [0021](0021-a-signal-is-a-record-of-what-a-method-said.md) | A signal is a record of what a method said, not a claim about an outbreak | Accepted |
 | [0022](0022-the-permission-table-is-read-off-the-api-not-written-beside-it.md) | The permission table is read off the API, not written beside it | Accepted |
+| [0023](0023-a-cached-answer-is-keyed-on-the-data-it-was-computed-from.md) | A cached answer is keyed on the data it was computed from | Accepted |

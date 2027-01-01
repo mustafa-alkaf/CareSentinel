@@ -99,6 +99,7 @@ All settings are environment variables (see `.env.example` and `app/core/config.
 | `HTTPS_ONLY` | Send `Strict-Transport-Security`. Set it where something terminates TLS in front of the API; leaving it off on a laptop is deliberate ([app/core/headers.py](app/core/headers.py)) |
 | `API_DOCS_ENABLED` | Serve `/docs` and `/redoc`, which load Swagger UI from a CDN. `/openapi.json` is unaffected |
 | `RATE_LIMIT_ENABLED`, `RATE_LIMIT_WINDOW_SECONDS`, `RATE_LIMIT_ASSISTANT_REQUESTS`, `RATE_LIMIT_PUBLIC_REQUESTS` | Rate limits on the endpoints that occupy the local model and on the public symptom checker, counted per process ([app/core/limits.py](app/core/limits.py)) |
+| `DATABASE_POOL_SIZE`, `DATABASE_MAX_OVERFLOW`, `DATABASE_POOL_TIMEOUT_SECONDS` | How many requests are served at once, and the room above that for the audit write each one makes while its own session is still open. The overflow must be at least the pool size or the API refuses to start ([docs/e4-load.md](../../docs/e4-load.md)) |
 | `SYNDROME_DEFINITIONS_PATH`, `SURVEILLANCE_DIGEST_KEY` | The reviewed syndrome definitions, and the key behind the digest that counts a visit once ([docs/surveillance.md](../../docs/surveillance.md)) |
 
 ## Checks
@@ -110,6 +111,17 @@ TEST_DATABASE_URL=postgresql+psycopg://caresentinel:caresentinel-dev@localhost:5
 ```
 
 Authentication tests sign real RS256 tokens with a throwaway key, so the complete validation path is exercised without Keycloak.
+
+The load test runs against a real server rather than the test client:
+
+```bash
+../../scripts/run-load.sh                              # 10 requests in flight for 30 seconds
+../../scripts/run-load.sh --concurrency 40 --seconds 30
+```
+
+It builds a temporary SQLite clinic, starts uvicorn, calls fifteen endpoints in rotation and writes
+percentiles to `docs/experiments/e4-load.json`. What the numbers mean, and the two problems the first
+runs found, are in [docs/e4-load.md](../../docs/e4-load.md).
 
 ## Migrations
 

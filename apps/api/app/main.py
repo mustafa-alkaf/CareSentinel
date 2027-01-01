@@ -5,6 +5,7 @@ import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
+import anyio.to_thread
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -35,6 +36,13 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_: FastAPI) -> AsyncIterator[None]:
     queue_notifier.bind(asyncio.get_running_loop())
+    # Every endpoint is a synchronous function, so Starlette runs it in a worker thread, and each
+    # one holds a database connection for the whole request. Starlette allows 40 such threads by
+    # default and the pool holds fewer, so past a certain load requests queued for a connection
+    # and failed on a pool timeout instead of queueing for a thread and being served late — which
+    # is what E4 measured at four times the realistic load. Setting the two from one number makes
+    # that impossible: the queue forms in front of the threads, where waiting is cheap and fair.
+    anyio.to_thread.current_default_thread_limiter().total_tokens = settings.DATABASE_POOL_SIZE
     # Fail fast: prescribing, result flagging and the red-flag rules must never run with
     # broken clinical data.
     formulary, catalogue, red_flags = get_formulary(), get_catalogue(), get_ruleset()

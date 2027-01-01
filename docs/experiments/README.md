@@ -9,6 +9,9 @@ traced to the run that produced it and a change in the numbers shows up as a dif
 | [e1-triage.json](e1-triage.json) | `make evaluate` (`python -m scripts.evaluate_triage --report …`) | [../e1-triage.md](../e1-triage.md) |
 | [e2-grounding.json](e2-grounding.json) | `make ground` (`python -m scripts.evaluate_grounding --report …`) | [../e2-grounding.md](../e2-grounding.md) |
 | [dataset-advice-audit.json](dataset-advice-audit.json) | `python -m scripts.audit_dataset_advice --report …` | [../knowledge-corpus.md](../knowledge-corpus.md) |
+| [e3-detection.json](e3-detection.json) | `make detect-evaluate` (`python -m scripts.evaluate_detection --report …`) | [../e3-detection.md](../e3-detection.md) |
+| [e4-load.json](e4-load.json) | `make load` (`./scripts/run-load.sh`) | [../e4-load.md](../e4-load.md) |
+| [e4-load-busy.json](e4-load-busy.json) | `./scripts/run-load.sh --concurrency 40 --seconds 30 --report …` | [../e4-load.md](../e4-load.md) |
 
 The recorded E2 run has **no language model behind its grounding half**: none is installed on
 this machine, so those figures describe the offline template, and the file says so in
@@ -30,3 +33,9 @@ Two caveats on re-running:
   different machine; anything larger is worth investigating.
 - CI runs the pipeline on every push to check that it works end to end, with one repeat instead of
   five. It does not assert these numbers, for the reason above.
+
+The two E4 files are the exception to "deterministic for a given machine": they are timings, and a
+timing is a property of the machine, the database and everything else running on it. They were
+recorded on an Apple M3 with 16 GB against a temporary SQLite database, with the API, the database
+and the load generator all on that one machine. The comparison *between* endpoints is what the
+experiment is for and survives a change of machine; the absolute milliseconds do not.

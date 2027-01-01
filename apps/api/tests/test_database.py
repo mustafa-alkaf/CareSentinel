@@ -195,3 +195,17 @@ def test_migrations_build_a_schema_the_application_can_write_to(tmp_path):
     engine.dispose()
     assert written is not None
     assert counted is not None and raised is not None
+
+
+def test_the_pool_is_sized_for_a_real_database_and_left_alone_for_the_in_memory_one():
+    """SQLite in memory is one connection by definition; SQLAlchemy refuses sizing arguments for it.
+
+    The tests run on that database, so if the sizing were passed unconditionally every test in the
+    suite would fail at import — which is how this was found.
+    """
+    sizing = session_module.POOL_SIZING
+    if session_module._SINGLE_CONNECTION:
+        assert sizing == {}
+    else:
+        assert set(sizing) == {"pool_size", "max_overflow", "pool_timeout"}
+        assert sizing["max_overflow"] >= sizing["pool_size"]

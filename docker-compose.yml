@@ -83,6 +83,10 @@ services:
       HTTPS_ONLY: ${HTTPS_ONLY:-false}
       API_DOCS_ENABLED: ${API_DOCS_ENABLED:-true}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
+      # Requests served at once, and room above it for the audit write each one makes while its
+      # own session is still open. See docs/e4-load.md.
+      DATABASE_POOL_SIZE: ${DATABASE_POOL_SIZE:-20}
+      DATABASE_MAX_OVERFLOW: ${DATABASE_MAX_OVERFLOW:-20}
     ports:
       - "8000:8000"
     extra_hosts:

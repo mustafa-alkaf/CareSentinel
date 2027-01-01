@@ -14,11 +14,31 @@ settings = get_settings()
 SQLITE_BUSY_TIMEOUT = 30
 _SQLITE = settings.DATABASE_URL.startswith("sqlite")
 
+#: An in-memory SQLite database *is* its single connection — open a second one and you are looking
+#: at a different, empty database — so SQLAlchemy keeps one per thread and refuses pool sizing for
+#: it. That is the test and notebook database; everything else (PostgreSQL, and the SQLite file the
+#: end-to-end and load runs use) gets a real pool and the sizing below.
+_SINGLE_CONNECTION = _SQLITE and (":memory:" in settings.DATABASE_URL or "mode=memory" in settings.DATABASE_URL)
+
+#: Sized against the number of threads that may serve requests at once, which `app.main` sets to
+#: match: a synchronous handler holds its connection for the whole request, so the pool is the real
+#: concurrency limit whether or not anybody configured it to be.
+POOL_SIZING: dict[str, Any] = (
+    {}
+    if _SINGLE_CONNECTION
+    else {
+        "pool_size": settings.DATABASE_POOL_SIZE,
+        "max_overflow": settings.DATABASE_MAX_OVERFLOW,
+        "pool_timeout": settings.DATABASE_POOL_TIMEOUT_SECONDS,
+    }
+)
+
 engine = create_engine(
     settings.DATABASE_URL,
     echo=settings.DATABASE_ECHO,
     pool_pre_ping=True,
     connect_args={"timeout": SQLITE_BUSY_TIMEOUT} if _SQLITE else {},
+    **POOL_SIZING,
 )
 
 
