@@ -62,6 +62,7 @@ class Settings(BaseSettings):
     # Clinical vignettes for the E1 triage experiment.
     VIGNETTES_PATH: Path = REPOSITORY_ROOT / "data" / "vignettes" / "vignettes.yaml"
     E1_REPORT_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "e1-triage.json"
+    E3_REPORT_PATH: Path = REPOSITORY_ROOT / "apps" / "api" / "artifacts" / "e3-detection.json"
 
     # OpenID Connect (Keycloak). Tokens are validated locally against the issuer's signing keys.
     OIDC_ISSUER: str = "http://localhost:8080/realms/caresentinel"

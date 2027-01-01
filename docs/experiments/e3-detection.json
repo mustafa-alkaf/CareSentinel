@@ -1,0 +1,1004 @@
+{
+  "experiment": "E3: syndromic detection on simulated outbreaks",
+  "runs_per_scenario": 200,
+  "minimum_count": 5,
+  "arms": [
+    "true counts",
+    "published counts"
+  ],
+  "notice": "Simulated series with Poisson noise. A real clinic is over-dispersed relative to Poisson, which makes these false-alarm rates optimistic.",
+  "results": [
+    {
+      "scenario": "control",
+      "describes": "no outbreak",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 236,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.2046
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 232,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.2035
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 976,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.8663
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 83,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0728
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1058,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.9981
+        }
+      ]
+    },
+    {
+      "scenario": "control",
+      "describes": "no outbreak",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 143,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.124
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 133,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1167
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 590,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.5237
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 49,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.043
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1150,
+          "scored_days": 31800,
+          "false_alarms_per_month": 1.0849
+        }
+      ]
+    },
+    {
+      "scenario": "step, small",
+      "describes": "step, 10 days, peak 0.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 41,
+          "detection_rate": 0.205,
+          "mean_days_late": 3.3415,
+          "median_days_late": 6,
+          "false_alarms": 181,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.1569
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 41,
+          "detection_rate": 0.205,
+          "mean_days_late": 1.9756,
+          "median_days_late": 1,
+          "false_alarms": 179,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.157
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 112,
+          "detection_rate": 0.56,
+          "mean_days_late": 2.3214,
+          "median_days_late": 1.0,
+          "false_alarms": 840,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.7456
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 75,
+          "detection_rate": 0.375,
+          "mean_days_late": 2.9467,
+          "median_days_late": 2,
+          "false_alarms": 69,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0605
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 192,
+          "detection_rate": 0.96,
+          "mean_days_late": 2.3021,
+          "median_days_late": 2.0,
+          "false_alarms": 805,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7594
+        }
+      ]
+    },
+    {
+      "scenario": "step, small",
+      "describes": "step, 10 days, peak 0.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 34,
+          "detection_rate": 0.17,
+          "mean_days_late": 4.0294,
+          "median_days_late": 6.0,
+          "false_alarms": 107,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.0928
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 29,
+          "detection_rate": 0.145,
+          "mean_days_late": 2.069,
+          "median_days_late": 1,
+          "false_alarms": 92,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0807
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 95,
+          "detection_rate": 0.475,
+          "mean_days_late": 2.2632,
+          "median_days_late": 1,
+          "false_alarms": 491,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.4358
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 56,
+          "detection_rate": 0.28,
+          "mean_days_late": 3.2321,
+          "median_days_late": 2.5,
+          "false_alarms": 34,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0298
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 188,
+          "detection_rate": 0.94,
+          "mean_days_late": 2.3989,
+          "median_days_late": 2.0,
+          "false_alarms": 880,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.8302
+        }
+      ]
+    },
+    {
+      "scenario": "step, large",
+      "describes": "step, 10 days, peak 1.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 149,
+          "detection_rate": 0.745,
+          "mean_days_late": 0.255,
+          "median_days_late": 0,
+          "false_alarms": 211,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.1829
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 183,
+          "detection_rate": 0.915,
+          "mean_days_late": 0.4372,
+          "median_days_late": 0,
+          "false_alarms": 191,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1675
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 0.33,
+          "median_days_late": 0.0,
+          "false_alarms": 874,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.7757
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 1.065,
+          "median_days_late": 1.0,
+          "false_alarms": 75,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0658
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 0.235,
+          "median_days_late": 0.0,
+          "false_alarms": 741,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.6991
+        }
+      ]
+    },
+    {
+      "scenario": "step, large",
+      "describes": "step, 10 days, peak 1.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 134,
+          "detection_rate": 0.67,
+          "mean_days_late": 0.3209,
+          "median_days_late": 0.0,
+          "false_alarms": 111,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.0962
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 167,
+          "detection_rate": 0.835,
+          "mean_days_late": 0.497,
+          "median_days_late": 0,
+          "false_alarms": 99,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0868
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 0.46,
+          "median_days_late": 0.0,
+          "false_alarms": 493,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.4376
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 199,
+          "detection_rate": 0.995,
+          "mean_days_late": 1.2412,
+          "median_days_late": 1,
+          "false_alarms": 32,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0281
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 0.245,
+          "median_days_late": 0.0,
+          "false_alarms": 843,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7953
+        }
+      ]
+    },
+    {
+      "scenario": "ramp, small",
+      "describes": "ramp, 14 days, peak 0.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 43,
+          "detection_rate": 0.215,
+          "mean_days_late": 8.0465,
+          "median_days_late": 6,
+          "false_alarms": 185,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.1604
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 42,
+          "detection_rate": 0.21,
+          "mean_days_late": 8.0,
+          "median_days_late": 7.0,
+          "false_alarms": 192,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1684
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 85,
+          "detection_rate": 0.425,
+          "mean_days_late": 6.3647,
+          "median_days_late": 7,
+          "false_alarms": 833,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.7393
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 34,
+          "detection_rate": 0.17,
+          "mean_days_late": 7.2941,
+          "median_days_late": 8.0,
+          "false_alarms": 62,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0544
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 174,
+          "detection_rate": 0.87,
+          "mean_days_late": 6.7414,
+          "median_days_late": 7.0,
+          "false_alarms": 814,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7679
+        }
+      ]
+    },
+    {
+      "scenario": "ramp, small",
+      "describes": "ramp, 14 days, peak 0.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 39,
+          "detection_rate": 0.195,
+          "mean_days_late": 8.2564,
+          "median_days_late": 6,
+          "false_alarms": 103,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.0893
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 31,
+          "detection_rate": 0.155,
+          "mean_days_late": 8.7097,
+          "median_days_late": 8,
+          "false_alarms": 113,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0991
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 69,
+          "detection_rate": 0.345,
+          "mean_days_late": 6.7101,
+          "median_days_late": 7,
+          "false_alarms": 495,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.4393
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 27,
+          "detection_rate": 0.135,
+          "mean_days_late": 7.963,
+          "median_days_late": 8,
+          "false_alarms": 36,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0316
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 165,
+          "detection_rate": 0.825,
+          "mean_days_late": 6.5455,
+          "median_days_late": 7,
+          "false_alarms": 896,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.8453
+        }
+      ]
+    },
+    {
+      "scenario": "ramp, large",
+      "describes": "ramp, 14 days, peak 1.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 143,
+          "detection_rate": 0.715,
+          "mean_days_late": 7.7622,
+          "median_days_late": 6,
+          "false_alarms": 190,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.1647
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 129,
+          "detection_rate": 0.645,
+          "mean_days_late": 7.5891,
+          "median_days_late": 7,
+          "false_alarms": 182,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1596
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 184,
+          "detection_rate": 0.92,
+          "mean_days_late": 6.462,
+          "median_days_late": 7.0,
+          "false_alarms": 830,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.7367
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 189,
+          "detection_rate": 0.945,
+          "mean_days_late": 7.9683,
+          "median_days_late": 8,
+          "false_alarms": 67,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0588
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 4.115,
+          "median_days_late": 4.0,
+          "false_alarms": 756,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7132
+        }
+      ]
+    },
+    {
+      "scenario": "ramp, large",
+      "describes": "ramp, 14 days, peak 1.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 141,
+          "detection_rate": 0.705,
+          "mean_days_late": 7.8298,
+          "median_days_late": 6,
+          "false_alarms": 103,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.0893
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 119,
+          "detection_rate": 0.595,
+          "mean_days_late": 7.8824,
+          "median_days_late": 8,
+          "false_alarms": 100,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0877
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 176,
+          "detection_rate": 0.88,
+          "mean_days_late": 6.9375,
+          "median_days_late": 7.0,
+          "false_alarms": 524,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.4651
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 185,
+          "detection_rate": 0.925,
+          "mean_days_late": 8.2216,
+          "median_days_late": 8,
+          "false_alarms": 29,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0254
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 4.53,
+          "median_days_late": 5.0,
+          "false_alarms": 819,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7726
+        }
+      ]
+    },
+    {
+      "scenario": "epidemic curve",
+      "describes": "epidemic, 21 days, peak 1.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 118,
+          "detection_rate": 0.59,
+          "mean_days_late": 5.2881,
+          "median_days_late": 6.0,
+          "false_alarms": 188,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.163
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 118,
+          "detection_rate": 0.59,
+          "mean_days_late": 4.9237,
+          "median_days_late": 6.0,
+          "false_alarms": 195,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1711
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 196,
+          "detection_rate": 0.98,
+          "mean_days_late": 4.0663,
+          "median_days_late": 4.0,
+          "false_alarms": 821,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.7287
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 4.7,
+          "median_days_late": 5.0,
+          "false_alarms": 56,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0491
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 2.655,
+          "median_days_late": 3.0,
+          "false_alarms": 674,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.6358
+        }
+      ]
+    },
+    {
+      "scenario": "epidemic curve",
+      "describes": "epidemic, 21 days, peak 1.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 112,
+          "detection_rate": 0.56,
+          "mean_days_late": 5.5536,
+          "median_days_late": 6.0,
+          "false_alarms": 97,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.0841
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 102,
+          "detection_rate": 0.51,
+          "mean_days_late": 5.5392,
+          "median_days_late": 6.0,
+          "false_alarms": 115,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.1009
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 189,
+          "detection_rate": 0.945,
+          "mean_days_late": 4.545,
+          "median_days_late": 4,
+          "false_alarms": 524,
+          "scored_days": 33800,
+          "false_alarms_per_month": 0.4651
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 5.085,
+          "median_days_late": 6.0,
+          "false_alarms": 34,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.0298
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 200,
+          "detection_rate": 1.0,
+          "mean_days_late": 2.69,
+          "median_days_late": 3.0,
+          "false_alarms": 742,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7
+        }
+      ]
+    },
+    {
+      "scenario": "rare syndrome, control",
+      "describes": "no outbreak",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 778,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.6746
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 796,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.6982
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 2800,
+          "scored_days": 33800,
+          "false_alarms_per_month": 2.4852
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 364,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.3193
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 771,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.7274
+        }
+      ]
+    },
+    {
+      "scenario": "rare syndrome, control",
+      "describes": "no outbreak",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1782,
+          "scored_days": 34600,
+          "false_alarms_per_month": 1.5451
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1749,
+          "scored_days": 34200,
+          "false_alarms_per_month": 1.5342
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 5101,
+          "scored_days": 33800,
+          "false_alarms_per_month": 4.5275
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1039,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.9114
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 0,
+          "detection_rate": null,
+          "mean_days_late": null,
+          "median_days_late": null,
+          "false_alarms": 1462,
+          "scored_days": 31800,
+          "false_alarms_per_month": 1.3792
+        }
+      ]
+    },
+    {
+      "scenario": "rare syndrome, step",
+      "describes": "step, 10 days, peak 1.5\u00d7 the daily mean",
+      "arm": "true counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 139,
+          "detection_rate": 0.695,
+          "mean_days_late": 1.0935,
+          "median_days_late": 0,
+          "false_alarms": 721,
+          "scored_days": 34600,
+          "false_alarms_per_month": 0.6251
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 158,
+          "detection_rate": 0.79,
+          "mean_days_late": 1.3671,
+          "median_days_late": 1.0,
+          "false_alarms": 707,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.6202
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 191,
+          "detection_rate": 0.955,
+          "mean_days_late": 1.0681,
+          "median_days_late": 1,
+          "false_alarms": 2487,
+          "scored_days": 33800,
+          "false_alarms_per_month": 2.2074
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 182,
+          "detection_rate": 0.91,
+          "mean_days_late": 1.8077,
+          "median_days_late": 2.0,
+          "false_alarms": 297,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.2605
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 198,
+          "detection_rate": 0.99,
+          "mean_days_late": 1.1364,
+          "median_days_late": 1.0,
+          "false_alarms": 600,
+          "scored_days": 31800,
+          "false_alarms_per_month": 0.566
+        }
+      ]
+    },
+    {
+      "scenario": "rare syndrome, step",
+      "describes": "step, 10 days, peak 1.5\u00d7 the daily mean",
+      "arm": "published counts",
+      "detectors": [
+        {
+          "detector": "c1",
+          "runs": 200,
+          "detected": 132,
+          "detection_rate": 0.66,
+          "mean_days_late": 0.6515,
+          "median_days_late": 0.0,
+          "false_alarms": 1633,
+          "scored_days": 34600,
+          "false_alarms_per_month": 1.4159
+        },
+        {
+          "detector": "c2",
+          "runs": 200,
+          "detected": 156,
+          "detection_rate": 0.78,
+          "mean_days_late": 0.8397,
+          "median_days_late": 0.0,
+          "false_alarms": 1556,
+          "scored_days": 34200,
+          "false_alarms_per_month": 1.3649
+        },
+        {
+          "detector": "c3",
+          "runs": 200,
+          "detected": 190,
+          "detection_rate": 0.95,
+          "mean_days_late": 0.7947,
+          "median_days_late": 0.0,
+          "false_alarms": 4546,
+          "scored_days": 33800,
+          "false_alarms_per_month": 4.0349
+        },
+        {
+          "detector": "cusum",
+          "runs": 200,
+          "detected": 183,
+          "detection_rate": 0.915,
+          "mean_days_late": 1.4918,
+          "median_days_late": 1,
+          "false_alarms": 893,
+          "scored_days": 34200,
+          "false_alarms_per_month": 0.7833
+        },
+        {
+          "detector": "day_of_week",
+          "runs": 200,
+          "detected": 198,
+          "detection_rate": 0.99,
+          "mean_days_late": 1.2475,
+          "median_days_late": 1.0,
+          "false_alarms": 1108,
+          "scored_days": 31800,
+          "false_alarms_per_month": 1.0453
+        }
+      ]
+    }
+  ]
+}
